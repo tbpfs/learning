@@ -3,9 +3,9 @@
   "cover_image": "/assets/cover-ai-engineering.webp",
   "cover_width": 640,
   "cover_height": 857,
-  "status": "serializing",
+  "status": "completed",
   "date_published": "2026-11-25",
-  "date_modified": "2026-11-25",
+  "date_modified": "2026-11-29",
   "audience": {
     "zh-TW": "軟體工程師、資工學生與想從 API 呼叫進階到 AI 系統架構的實作者",
     "zh-CN": "软件工程师、计算机专业学生以及希望从调接口进阶到 AI 系统架构的实践者",
@@ -27,14 +27,14 @@
     "en": "PURPLE MAPLE PRESS MONOGRAPH NO. 1 · AI SYSTEMS & AGENT ARCHITECTURE"
   },
   "description": {
-    "zh-TW": "紫楓（AI王紫楓 / Purple Maple）撰寫之 2026 免費開源 AI 工程師技術專書，完整涵蓋 BPE 分詞與注意力機制、Context 工程、BM25+向量 RRF 混合 RAG、評測防幻覺、狀態機 Agent、MCP JSON-RPC 2.0 協定、地端 LLM 部署、從 Vibe Coding 邁向規格驅動開發與 LLMOps 成本路由。",
-    "zh-CN": "紫枫（王紫枫 / Purple Maple）编写的 2026 免费开源 AI 工程师技术专著，完整涵盖 BPE 分词与注意力机制、上下文工程、BM25+向量 RRF 混合检索 RAG、评测防幻觉、状态机智能体、MCP JSON-RPC 2.0 协议、本地大模型部署、从 Vibe Coding 迈向规格驱动开发与 LLMOps 成本路由。",
-    "en": "Free open-source 2026 AI Engineering monograph by Purple Maple (@tbpfs1) covering BPE tokenization & attention internals, Context Engineering, BM25+Vector RRF Hybrid RAG, automated RAG evals, deterministic FSM agents, MCP JSON-RPC 2.0 servers, local LLM deployment, Spec-Driven Development beyond Vibe Coding, and LLMOps routing."
+    "zh-TW": "紫楓（AI王紫楓 / Purple Maple）撰寫之 2026 免費開源 AI 工程師實戰專書與 10 週自學路線：全 10 章完結，完整涵蓋 LLM 底層原理、Context 工程、BM25+向量 RRF 混合 RAG、評測防幻覺、ReAct Agent、手刻 MCP JSON-RPC 2.0 伺服器、Prompt Injection 與 HITL 防禦、地端 GGUF 部署、規格驅動開發、LLMOps 成本路由與工程師面試高頻題。",
+    "zh-CN": "紫枫（王紫枫 / Purple Maple）编写的 2026 免费开源 AI 工程师实战专著与 10 周自学路线：全 10 章完结，完整涵盖大模型底层原理、上下文工程、BM25+向量 RRF 混合 RAG、评测防幻觉、ReAct 智能体、手写 MCP JSON-RPC 2.0 服务端、Prompt Injection 与 HITL 防御、本地 GGUF 部署、规格驱动开发、LLMOps 成本路由与工程师高频面试题。",
+    "en": "Free open-source 2026 AI Engineer self-study roadmap and complete 10-chapter technical monograph by Purple Maple (@tbpfs1) covering LLM internals, Context Engineering, BM25+Vector RRF Hybrid RAG, automated evals, ReAct FSM agents, hand-rolled MCP JSON-RPC 2.0 servers, Prompt Injection & HITL security, local GGUF deployment, Spec-Driven Engineering, LLMOps routing, and interview guides."
   },
   "aeo_capsule": {
-    "zh-TW": "《AI 工程師實戰聖經》（<code>ai-purplemaple.com/learn/books/ai-engineering/</code>）是紫楓出版社推出的免費開源技術專書，規劃 4 大篇、10 個核心章節，每章皆附 Python 3.12 零依賴實機驗證程式碼、原生架構圖解、生產環境踩坑指南與互動測驗。",
-    "zh-CN": "《AI 工程师实战圣经》（<code>ai-purplemaple.com/learn/zh-cn/books/ai-engineering/</code>）是紫枫出版社推出的免费开源技术专著，规划 4 大篇、10 个核心章节，每章均附 Python 3.12 零依赖真实运行源码、原生架构图解、生产环境避坑指南与互动测验。",
-    "en": "The AI Engineer's Field Guide (<code>ai-purplemaple.com/learn/en/books/ai-engineering/</code>) is Purple Maple Press's free open-source technical monograph organized into 4 parts and 10 hands-on chapters, each backed by CI-verified zero-dependency Python 3.12 implementations, native architecture diagrams, production pitfalls, and interactive quizzes."
+    "zh-TW": "《AI 工程師實戰聖經》（<code>ai-purplemaple.com/learn/books/ai-engineering/</code>）是紫楓出版社推出的免費開源 AI 工程師自學專書，全 4 大篇 10 章已全數完結，提供 10 週實作學習路線、職缺技能矩陣、10 支 Python 3.12 零依賴實機驗證程式碼、原生架構圖解與工程師面試 FAQ。",
+    "zh-CN": "《AI 工程师实战圣经》（<code>ai-purplemaple.com/learn/zh-cn/books/ai-engineering/</code>）是紫枫出版社推出的免费开源 AI 工程师自学专著，全 4 大篇 10 章已全数完结，提供 10 周实战学习路线、岗位技能矩阵、10 份 Python 3.12 零依赖可运行源码、原生架构图解与工程师面试 FAQ。",
+    "en": "The AI Engineer's Field Guide (<code>ai-purplemaple.com/learn/en/books/ai-engineering/</code>) is Purple Maple Press's complete 10-chapter free open-source AI Engineering monograph and 10-week self-study roadmap—pairing CI-verified zero-dependency Python 3.12 reference implementations with role skill matrices, native architecture diagrams, and technical interview FAQs."
   },
   "cover_alt": {
     "zh-TW": "紫楓出版社《AI 工程師實戰聖經》典藏書封插畫：白瀬アイリ（艾莉 / Aily）身著貓耳連帽外套閱讀 AI 系統架構筆記，紅藍異色瞳（觀看者畫面左側角色右眼緋紅、畫面右側角色左眼蒼藍）",
@@ -42,9 +42,9 @@
     "en": "Purple Maple Press book cover illustration for The AI Engineer's Field Guide featuring scholar-engineer mascot Shirase Airi (Aily) in a black cat-ear hoodie studying AI system notes, with crimson-blue heterochromia (viewer's left eye crimson, viewer's right eye azure)"
   },
   "keywords": {
-    "zh-TW": "紫楓出版社, AI 工程師教學, LLM 底層原理, BPE Tokenizer, Transformer Attention, Context Engineering, 生產級 RAG, BM25 RRF, MCP Model Context Protocol, AI Agent 狀態機, 地端 LLM LM Studio, Vibe Coding 規格驅動開發, LLMOps",
-    "zh-CN": "紫枫出版社, AI 工程师教程, 大模型底层原理, BPE 分词器, Transformer 注意力机制, 上下文工程, 生产级 RAG, BM25 RRF, MCP 协议, AI 智能体状态机, 本地大模型 LM Studio, Vibe Coding 规格驱动开发, LLMOps",
-    "en": "Purple Maple Press, AI Engineering textbook, LLM internals, BPE tokenizer Python, Transformer attention, Context Engineering, production Hybrid RAG BM25 RRF, Model Context Protocol MCP JSON-RPC, AI Agent FSM, local LLM LM Studio Ollama, Spec-Driven Development, LLMOps routing"
+    "zh-TW": "紫楓出版社, AI 工程師教學, AI 工程師自學路線, AI 工程師轉職, AI 工程師面試題, LLM 底層原理, BPE Tokenizer, Context Engineering, 生產級 RAG, BM25 RRF, MCP Model Context Protocol, AI Agent 狀態機, 地端 LLM LM Studio, Vibe Coding 規格驅動開發, LLMOps",
+    "zh-CN": "紫枫出版社, AI 工程师教程, AI 工程师自学路线, AI 工程师面试题, 大模型底层原理, BPE 分词器, 上下文工程, 生产级 RAG, BM25 RRF, MCP 协议, AI 智能体状态机, 本地大模型 LM Studio, Vibe Coding 规格驱动开发, LLMOps",
+    "en": "Purple Maple Press, AI Engineer roadmap, AI Engineering textbook, AI Engineer interview questions, LLM internals, BPE tokenizer Python, Context Engineering, production Hybrid RAG BM25 RRF, Model Context Protocol MCP JSON-RPC, AI Agent FSM, local LLM LM Studio Ollama, Spec-Driven Development, LLMOps routing"
   },
   "parts": [
     {
