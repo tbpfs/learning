@@ -217,7 +217,8 @@ class TestLearningExamples(unittest.TestCase):
             self.assertIn("折疊面板", html_text)
             for forbidden_tok in ("核心速答：", "本章速答", "grok_note", "chapter-badge", "折疊面版", "@purplemaple_tb", "tbpfs1.blogspot.com"):
                 self.assertNotIn(forbidden_tok, html_text, f"index.html leaked forbidden string: {forbidden_tok}")
-            self.assertIn("https://www.books.com.tw/exep/assp.php/tbpfs1/", html_text)
+            self.assertIn("https://www.books.com.tw/exep/assp.php/tbpfs1/search.books.com.tw/search/query/key/", html_text)
+            self.assertNotIn("exep/prod_search.php", html_text)
             self.assertIn('rel="sponsored noopener noreferrer"', html_text)
             self.assertIn("affiliate_click", html_text)
 
@@ -298,7 +299,8 @@ class TestLearningExamples(unittest.TestCase):
                 self.assertIn("dateModified", graph_types["TechArticle"])
                 self.assertEqual(graph_types["TechArticle"]["speakable"]["@type"], "SpeakableSpecification")
                 self.assertIn('class="aeo-capsule"', ch_html)
-                self.assertIn("https://www.books.com.tw/exep/assp.php/tbpfs1/", ch_html)
+                self.assertIn("https://www.books.com.tw/exep/assp.php/tbpfs1/search.books.com.tw/search/query/key/", ch_html)
+                self.assertNotIn("exep/prod_search.php", ch_html)
                 self.assertIn('rel="sponsored noopener noreferrer"', ch_html)
                 self.assertIn("embedUrl", graph_types["VideoObject"])
                 self.assertIn("https://www.youtube.com/embed/", ch_html)
@@ -708,6 +710,29 @@ class TestLearningExamples(unittest.TestCase):
             self.assertLessEqual(len(m_t.group(1).strip()), 36, f"zh-TW home title too long: {m_t.group(1)}")
             self.assertLessEqual(len(m_d.group(1).strip()), 120, f"zh-TW home desc too long: {m_d.group(1)}")
             self.assertIn("white-space: nowrap;", zh_home)
+
+    def test_books_ap_search_url_sanitization(self) -> None:
+        from affiliate_config import build_books_ap_search_url
+
+        u = build_books_ap_search_url("資料結構 演算法 Python 面試")
+        self.assertTrue(
+            u.startswith("https://www.books.com.tw/exep/assp.php/tbpfs1/search.books.com.tw/search/query/key/"),
+            u,
+        )
+        self.assertIn("/cat/all?utm_source=tbpfs1&utm_medium=ap-books", u)
+        self.assertNotIn("exep/prod_search.php", u)
+        self.assertNotIn("https://search.books.com.tw", u)
+
+        # Path-breaking delimiters such as `/` must be neutralized to spaces (raw %2F causes /web/404)
+        u_slash = build_books_ap_search_url("Python/C++ & AI? #1")
+        self.assertNotIn("%2F", u_slash)
+        self.assertNotIn("%3F", u_slash)
+        self.assertNotIn("%23", u_slash)
+        self.assertIn("/key/Python%20C%20AI%201/cat/all?", u_slash)
+
+        # Empty or delimiter-only input degrades cleanly to AP homepage
+        u_empty = build_books_ap_search_url("///")
+        self.assertTrue(u_empty.startswith("https://www.books.com.tw/exep/assp.php/tbpfs1/?utm_source="))
 
 
 if __name__ == "__main__":
