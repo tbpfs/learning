@@ -8,20 +8,39 @@ Taiwan / global affiliate networks (Affiliates.One, iChannels, Hahow, Udemy, Kob
 from __future__ import annotations
 
 import os
+import re
 from dataclasses import dataclass
-from urllib.parse import quote_plus
+from urllib.parse import quote
 
 BOOKS_AP_ID = os.environ.get("PM_BOOKS_AP_ID", "tbpfs1").strip() or "tbpfs1"
 BOOKS_AP_CAMPAIGN = os.environ.get("PM_BOOKS_AP_CAMPAIGN", "ap-202611").strip() or "ap-202611"
+_BOOKS_PATH_UNSAFE_RE = re.compile(r"[/\\?#%&+]+")
+
+
+def _sanitize_books_search_keyword(keyword: str) -> str:
+    """Replace URL path/query delimiters with spaces so /key/{kw}/cat/all never 404s."""
+    return " ".join(_BOOKS_PATH_UNSAFE_RE.sub(" ", keyword).split())
 
 
 def build_books_ap_search_url(keyword: str) -> str:
-    """Build a zero-404 Books.com.tw AP (博客來策略聯盟) search redirect URL."""
-    encoded = quote_plus(keyword.strip())
+    """Build a verified Books.com.tw AP (博客來策略聯盟) search redirect URL.
+
+    Passing scheme-less `search.books.com.tw/search/query/key/{kw}/cat/all`
+    under `assp.php/{id}/` cleanly redirects to live search results while
+    preserving AP tracking & UTM params (legacy `exep/prod_search.php` fails).
+    """
+    cleaned = _sanitize_books_search_keyword(keyword)
+    if not cleaned:
+        return (
+            f"https://www.books.com.tw/exep/assp.php/{BOOKS_AP_ID}/"
+            f"?utm_source={BOOKS_AP_ID}&utm_medium=ap-books"
+            f"&utm_content=recommend&utm_campaign={BOOKS_AP_CAMPAIGN}"
+        )
+    encoded = quote(cleaned, safe="")
     return (
         f"https://www.books.com.tw/exep/assp.php/{BOOKS_AP_ID}/"
-        f"exep/prod_search.php?key={encoded}&cat=all"
-        f"&utm_source={BOOKS_AP_ID}&utm_medium=ap-books"
+        f"search.books.com.tw/search/query/key/{encoded}/cat/all"
+        f"?utm_source={BOOKS_AP_ID}&utm_medium=ap-books"
         f"&utm_content=recommend&utm_campaign={BOOKS_AP_CAMPAIGN}"
     )
 
