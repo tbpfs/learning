@@ -431,6 +431,7 @@ UI_ZH_TW: dict[str, Any] = {
     "press_section_heading": "紫楓出版社（Purple Maple Press）技術專書書架",
     "press_section_intro": "比照歐萊禮（O'Reilly）與 MIT Press 教科書標準打造的免費開源技術專書系列：每章皆附實機驗證 Python 3.12 零依賴程式碼、原生架構圖解、生產環境踩坑指南與互動測驗。",
     "book_status_serializing": "連載中（已上線 {pub}/{total} 章）",
+    "book_status_completed": "全書完結（共 {total} 章免費開放）",
     "book_status_complete": "全書完結（共 7 章）",
     "book_cta_open": "翻開專書目錄 →",
     "book_cta_start_ch01": "從 Ch.01 開始讀",
@@ -2725,7 +2726,11 @@ def render_bookshelf_section(
         pub_count = len(book.published_chapter_ids)
         total_count = len(book.outlines)
         book_href = page_root_href(locale_code, f"books/{meta.id}/")
-        status_label = ui["book_status_serializing"].format(pub=pub_count, total=total_count)
+        status_label = (
+            ui["book_status_completed"].format(pub=pub_count, total=total_count)
+            if total_count > 0 and pub_count >= total_count
+            else ui["book_status_serializing"].format(pub=pub_count, total=total_count)
+        )
         ch01_cta = ""
         if book.published_chapter_ids:
             first_id = book.published_chapter_ids[0]
@@ -2879,6 +2884,182 @@ def render_ai_coding_showcase(locale_code: str) -> str:
       </section>"""
 
 
+def get_book_cover_faqs(locale_code: str, book_id: str) -> tuple[tuple[str, str], ...]:
+    """Return localized FAQ pairs for a Press book cover page (synced verbatim to FAQPage JSON-LD)."""
+    if book_id != "ai-engineering":
+        return ()
+    if locale_code == "zh-CN":
+        return (
+            (
+                "转行或自学 AI 工程师需要深厚的数学与从零训练模型背景吗？",
+                "不需要把纯数学推演当作第一步。当前企业大量招聘的是能将大模型、私有知识库（RAG）、工具调用（MCP／Agent）与成本监控稳定接入业务系统的 AI 应用与系统工程师。只要具备基础 Python 语法与 HTTP／JSON 概念，即可按本书 Part I 至 Part IV 的 10 周路线由浅入深掌握核心工程能力。",
+            ),
+            (
+                "2026 年企业面试 AI 工程师最看重哪四大实战能力？",
+                "第一是可控的结构化输出与上下文工程（Ch.01–02）；第二是结合 BM25 与向量的混合检索 RAG 及 Recall@K、幻觉量化评测（Ch.03–04）；第三是可控状态机 Agent、MCP JSON-RPC 2.0 协议与防提示词注入／HITL 审批安全防线（Ch.05–07）；第四是本地 GGUF 显存调度、规格驱动验收与双层模型路由降本（Ch.08–10）。",
+            ),
+            (
+                "这本免费专著与市面上只讲 LangChain 或学习资源清单的教程有什么区别？",
+                "市面上多数文章只列工具清单或示范调用黑箱 SDK，换个框架便不知如何排障。本书全部 10 章均提供零外部依赖的 Python 3.12 标准库源码并在 CI 自动验证输出，带你亲手写通 BPE 分词、RRF 混合检索、ReAct 状态机、迷你 MCP 服务端与 Token Bucket 限流器，彻底看懂底层机制。",
+            ),
+            (
+                "没有高昂云端 API 或多卡 GPU 预算，也能完成能写进简历的实战作品吗？",
+                "完全可以。全书 10 份示例均支持离线与零付费运行，Ch.08 专门拆解消费级单卡如何通过 GGUF 量化显存精算、LM Studio／Ollama 与 SHA-256 断点缓存跑通本地推理，搭配 Ch.09 自动化契约测试与 Ch.10 双层路由成本账本，即可打包成高含金量的 GitHub 作品集。",
+            ),
+        )
+    if locale_code == "en":
+        return (
+            (
+                "Do I need a PhD or deep model-pretraining math to become a production AI Engineer?",
+                "No. Most production AI Engineering roles focus on integrating foundation models, Hybrid RAG pipelines, MCP tool servers, safety gates, and cost/latency controls into reliable software systems. With solid Python fundamentals and basic HTTP/JSON fluency, you can follow the 10-week Part I-IV roadmap end to end.",
+            ),
+            (
+                "Which four hands-on capabilities matter most in 2026 AI Engineer technical interviews?",
+                "First, deterministic structured outputs and Context Engineering (Ch.01-02); second, BM25 + Vector RRF Hybrid RAG backed by Recall@K, MRR, and faithfulness evals (Ch.03-04); third, bounded ReAct FSM agents, MCP JSON-RPC 2.0 servers, and Indirect Prompt Injection / HITL guardrails (Ch.05-07); fourth, local GGUF VRAM budgeting, Spec-Driven quality gates, and tiered LLMOps routing (Ch.08-10).",
+            ),
+            (
+                "How does this free monograph differ from framework wrappers or generic roadmap link lists?",
+                "Instead of wrapping black-box SDKs or linking out to scattered tutorials, every single chapter ships a CI-verified, zero-dependency Python 3.12 reference implementation—hand-rolling BPE tokenization, RRF hybrid retrieval, ReAct FSMs, a JSON-RPC 2.0 MCP server, and a Token Bucket limiter so you understand the primitives underneath every framework.",
+            ),
+            (
+                "Can I build portfolio-ready AI projects without expensive cloud GPU or API bills?",
+                "Yes. All 10 scripts run completely offline in CI, and Ch.08 shows how to run quantized GGUF models on a single consumer GPU with accurate VRAM math, LM Studio/Ollama, and SHA-256 checkpoint caching—paired with Ch.09 contract harnesses and Ch.10 cost ledgers for resume-grade GitHub projects.",
+            ),
+        )
+    return (
+        (
+            "轉職或自學 AI 工程師，需要先精通微積分或從零訓練模型嗎？",
+            "不需要把純數學推導當作起點。目前台灣與全球企業需求最大宗的是能把大型語言模型、企業知識庫（RAG）、MCP 工具協定與成本監控穩定串進現有產品的「AI 應用／系統工程師」。只要具備基礎 Python 語法與 HTTP／JSON 觀念，就能照本專書 Part I 至 Part IV 的 10 週實作路線系統化進階。",
+        ),
+        (
+            "2026 年企業面試 AI 工程師最看重哪四大實戰能力？",
+            "第一是可控的結構化輸出與 Context 工程（Ch.01–02）；第二是結合 BM25 與向量的 Hybrid RAG 與 Recall@K、幻覺量化評測（Ch.03–04）；第三是受控狀態機 Agent、手刻 MCP JSON-RPC 2.0 伺服器與防間接注入／HITL 人工審批安全防線（Ch.05–07）；第四是地端 GGUF 顯存精算、規格驅動契約驗證與雙層路由省費（Ch.08–10）。",
+        ),
+        (
+            "這套免費專書跟市面上只列資源清單或教 LangChain 呼叫的文章差在哪裡？",
+            "多數文章只貼 6 個月清單或示範呼叫黑箱套件，遇到線上幻覺、格式爆掉或限流仍無從除錯。本書全 10 章均附零外部依賴的 Python 3.12 標準庫實機驗證程式碼，帶你從零手刻 BPE 分詞、RRF 混合檢索、ReAct 狀態機、迷你 MCP 伺服器與 Token Bucket 限流器，真正看懂任何框架底層原理。",
+        ),
+        (
+            "沒有高額雲端 API 或多卡 GPU 預算，也能做出寫進履歷的作品集嗎？",
+            "完全可以。全書 10 支範例皆可在無網路與零付費環境跑通，Ch.08 更完整拆解消費級單 GPU 如何透過 GGUF 顯存精算、LM Studio／Ollama 與 SHA-256 斷點快取穩定跑批，再結合 Ch.09 規格契約閘門與 Ch.10 雙層路由帳本，就能整理出高說服力的 GitHub 端到端作品。",
+        ),
+    )
+
+
+def render_ai_engineer_roadmap_and_faq(
+    locale_code: str,
+    book: LoadedBook,
+) -> str:
+    """Render AI Engineer 10-week self-study roadmap, role matrix, interview index, and cover FAQs."""
+    if book.meta.id != "ai-engineering":
+        return ""
+    faqs = get_book_cover_faqs(locale_code, book.meta.id)
+
+    if locale_code == "zh-CN":
+        roadmap_heading = "AI 工程师 10 周自学路线与岗位技能矩阵"
+        roadmap_intro = "不确定从哪里起步或如何对接企业招聘需求？下表按 4 个阶段对应全书 10 章零依赖源码，帮助你把学习进度直接转化为可写进简历的工程产出。"
+        table_caption = "表 0-1：AI 工程师 10 周自学阶段、核心技能与对应章节对照"
+        headers = ("学习阶段", "对应章节", "企业核心能力", "可展示作品产出")
+        rows = (
+            ("第 1–2 周｜大模型底层与输出控制", "Ch.01–Ch.02", "BPE 分词、注意力机制、上下文预算与 JSON 重试", "可复现的 Token 预算与结构化输出封装"),
+            ("第 3–4 周｜生产级 RAG 与评测", "Ch.03–Ch.04", "重叠分块、BM25+向量 RRF 混合检索、Recall@K 与防幻觉", "带量化评测门禁的企业知识库检索管线"),
+            ("第 5–7 周｜智能体、MCP 与安全", "Ch.05–Ch.07", "ReAct 状态机、JSON-RPC 2.0 MCP 服务端、RBAC 与 HITL", "具最小权限隔离与人工审批闸门的工具智能体"),
+            ("第 8–10 周｜本地部署与 LLMOps", "Ch.08–Ch.10", "GGUF 显存精算、断点缓存、规格驱动契约与双层路由限流", "零云端账单本地管线与省 40% 成本的 AI 网关"),
+        )
+        interview_summary = "AI 工程师高频面试题直达索引（全 10 章精选，点击展开）"
+        faq_heading = "AI 工程师自学、转行与本专著常见问题（FAQ）"
+    elif locale_code == "en":
+        roadmap_heading = "10-Week AI Engineer Self-Study Roadmap & Role Skills Matrix"
+        roadmap_intro = "Use this 4-stage study plan to turn all 10 zero-dependency chapters into job-ready engineering artifacts aligned with production AI Engineer hiring rubrics."
+        table_caption = "Table 0-1: 10-Week AI Engineer Study Stages, Core Skills & Portfolio Deliverables"
+        headers = ("Study Stage", "Chapters", "Production Hiring Skills", "Portfolio Deliverable")
+        rows = (
+            ("Weeks 1-2 | LLM Internals & Context", "Ch.01-Ch.02", "BPE tokenization, attention math, context packing & JSON retry", "Deterministic context-budget & schema wrapper"),
+            ("Weeks 3-4 | Hybrid RAG & Evals", "Ch.03-Ch.04", "Overlap chunking, BM25 + Vector RRF fusion, Recall@K & faithfulness", "Hybrid RAG pipeline with automated eval gate"),
+            ("Weeks 5-7 | Agents, MCP & Security", "Ch.05-Ch.07", "Bounded ReAct FSM, JSON-RPC 2.0 MCP server, RBAC & HITL gates", "Least-privilege tool agent with human approval"),
+            ("Weeks 8-10 | Local LLMs & LLMOps", "Ch.08-Ch.10", "GGUF VRAM budgeting, SHA-256 cache, SpecContracts & tiered routing", "Offline-tested local runner & cost-saving AI gateway"),
+        )
+        interview_summary = "AI Engineer Technical Interview Question Index (All 10 Chapters — Expand)"
+        faq_heading = "AI Engineer Self-Study, Career Transition & Monograph FAQ"
+    else:
+        roadmap_heading = "AI 工程師 10 週自學路線與企業職缺技能矩陣"
+        roadmap_intro = "不確定怎麼轉職或從哪一章開始讀？下表依 4 個實戰階段對應全書 10 章零依賴程式碼，直接對齊企業 AI 應用／系統工程師職缺能力與履歷作品產出。"
+        table_caption = "表 0-1：AI 工程師 10 週自學階段、企業必備技能與履歷產出對照表"
+        headers = ("自學階段", "對應章節", "企業職缺核心能力", "履歷可展示作品產出")
+        rows = (
+            ("第 1–2 週｜LLM 底層與結構化控制", "Ch.01–Ch.02", "BPE 分詞、注意力機制、脈絡預算與 JSON 重試驗證", "可重現的 Token 預算與結構化輸出封裝"),
+            ("第 3–4 週｜生產級 RAG 與量化評測", "Ch.03–Ch.04", "重疊切塊、BM25+向量 RRF 混合檢索、Recall@K 與防幻覺", "具自動評測守門的企業知識庫檢索管線"),
+            ("第 5–7 週｜AI Agent、MCP 與資安", "Ch.05–Ch.07", "ReAct 狀態機、手刻 JSON-RPC 2.0 MCP、RBAC 與 HITL", "具最小權限隔離與人工審批閘門的工具代理"),
+            ("第 8–10 週｜地端部署與 LLMOps", "Ch.08–Ch.10", "GGUF 顯存精算、斷點快取、規格契約與雙層路由限流", "零雲端帳單地端產線與省 40% 成本 AI 閘道器"),
+        )
+        interview_summary = "AI 工程師高頻面試題直達索引（全 10 章精選，點擊展開）"
+        faq_heading = "AI 工程師自學、轉職與本專書常見問題（FAQ）"
+
+    ths = "".join(f'<th scope="col">{html.escape(h)}</th>' for h in headers)
+    trs_list: list[str] = []
+    for stage, ch_range, skills, deliverable in rows:
+        trs_list.append(
+            f"              <tr><th scope=\"row\">{html.escape(stage)}</th>"
+            f"<td>{html.escape(ch_range)}</td>"
+            f"<td>{html.escape(skills)}</td>"
+            f"<td>{html.escape(deliverable)}</td></tr>"
+        )
+    trs_html = "\n".join(trs_list)
+
+    interview_links: list[str] = []
+    for cid in book.published_chapter_ids:
+        ch_data = book.chapters_by_locale[locale_code][cid]
+        if ch_data.interview_faqs:
+            q_text = ch_data.interview_faqs[0].question
+            interview_links.append(
+                f'            <li><a href="{cid}.html#interview-faq"><strong>{html.escape(ch_data.badge)}</strong>：{html.escape(q_text)}</a></li>'
+                if locale_code != "en"
+                else f'            <li><a href="{cid}.html#interview-faq"><strong>{html.escape(ch_data.badge)}</strong>: {html.escape(q_text)}</a></li>'
+            )
+    interview_html = "\n".join(interview_links)
+
+    faq_blocks: list[str] = []
+    for idx, (q, a) in enumerate(faqs):
+        open_attr = " open" if idx == 0 else ""
+        faq_blocks.append(
+            f"""          <details class="faq-item"{open_attr}>
+            <summary>{html.escape(q)}</summary>
+            <p>{html.escape(a)}</p>
+          </details>"""
+        )
+    faqs_html = "\n".join(faq_blocks)
+
+    return f"""
+      <section class="chapter-card" id="ai-engineer-roadmap">
+        <h2>{html.escape(roadmap_heading)}</h2>
+        <p>{html.escape(roadmap_intro)}</p>
+        <div class="table-responsive">
+          <table class="comparison-table">
+            <caption>{html.escape(table_caption)}</caption>
+            <thead>
+              <tr>{ths}</tr>
+            </thead>
+            <tbody>
+{trs_html}
+            </tbody>
+          </table>
+        </div>
+        <details class="faq-item" style="margin-top: 1.15rem;">
+          <summary>{html.escape(interview_summary)}</summary>
+          <ul style="margin: 0.75rem 0 0.25rem; padding-left: 1.25rem; line-height: 1.75;">
+{interview_html}
+          </ul>
+        </details>
+      </section>
+
+      <section class="chapter-card" id="book-faq">
+        <h2>{html.escape(faq_heading)}</h2>
+        <div class="faq-list">
+{faqs_html}
+        </div>
+      </section>"""
+
+
 def build_book_index_json_ld(
     locale_code: str,
     ui: dict[str, Any],
@@ -2906,52 +3087,69 @@ def build_book_index_json_ld(
         }
         for cid in book.published_chapter_ids
     ]
+    graph: list[dict[str, Any]] = [
+        {
+            "@type": "Book",
+            "@id": f"{book_url}#book",
+            "name": meta.title[locale_code],
+            "alternateName": meta.subtitle[locale_code],
+            "description": meta.description[locale_code],
+            "url": book_url,
+            "image": cover_abs,
+            "inLanguage": loc.jsonld_lang,
+            "bookFormat": "https://schema.org/EBook",
+            "isAccessibleForFree": True,
+            "datePublished": meta.date_published,
+            "dateModified": meta.date_modified,
+            "author": creator_ref,
+            "publisher": creator_ref,
+            "copyrightHolder": {"@id": "https://ai-purplemaple.com/#creator"},
+            "copyrightYear": 2026,
+            "license": "https://ai-purplemaple.com/privacy.html#copyright",
+            "hasPart": has_part,
+        },
+        {
+            "@type": "Course",
+            "@id": f"{book_url}#course",
+            "name": meta.title[locale_code],
+            "description": meta.description[locale_code],
+            "url": book_url,
+            "inLanguage": loc.jsonld_lang,
+            "provider": creator_ref,
+            "speakable": {
+                "@type": "SpeakableSpecification",
+                "cssSelector": [".aeo-capsule", "header.hero h1"],
+            },
+            "hasPart": has_part,
+        },
+        {
+            "@type": "BreadcrumbList",
+            "@id": f"{book_url}#breadcrumb",
+            "itemListElement": [
+                {"@type": "ListItem", "position": 1, "name": ui["breadcrumb_home_name"], "item": home_url},
+                {"@type": "ListItem", "position": 2, "name": meta.title[locale_code], "item": book_url},
+            ],
+        },
+    ]
+    cover_faqs = get_book_cover_faqs(locale_code, meta.id)
+    if cover_faqs:
+        graph.append(
+            {
+                "@type": "FAQPage",
+                "@id": f"{book_url}#faq",
+                "mainEntity": [
+                    {
+                        "@type": "Question",
+                        "name": q,
+                        "acceptedAnswer": {"@type": "Answer", "text": a},
+                    }
+                    for q, a in cover_faqs
+                ],
+            }
+        )
     return {
         "@context": "https://schema.org",
-        "@graph": [
-            {
-                "@type": "Book",
-                "@id": f"{book_url}#book",
-                "name": meta.title[locale_code],
-                "alternateName": meta.subtitle[locale_code],
-                "description": meta.description[locale_code],
-                "url": book_url,
-                "image": cover_abs,
-                "inLanguage": loc.jsonld_lang,
-                "bookFormat": "https://schema.org/EBook",
-                "isAccessibleForFree": True,
-                "datePublished": meta.date_published,
-                "dateModified": meta.date_modified,
-                "author": creator_ref,
-                "publisher": creator_ref,
-                "copyrightHolder": {"@id": "https://ai-purplemaple.com/#creator"},
-                "copyrightYear": 2026,
-                "license": "https://ai-purplemaple.com/privacy.html#copyright",
-                "hasPart": has_part,
-            },
-            {
-                "@type": "Course",
-                "@id": f"{book_url}#course",
-                "name": meta.title[locale_code],
-                "description": meta.description[locale_code],
-                "url": book_url,
-                "inLanguage": loc.jsonld_lang,
-                "provider": creator_ref,
-                "speakable": {
-                    "@type": "SpeakableSpecification",
-                    "cssSelector": [".aeo-capsule", "header.hero h1"],
-                },
-                "hasPart": has_part,
-            },
-            {
-                "@type": "BreadcrumbList",
-                "@id": f"{book_url}#breadcrumb",
-                "itemListElement": [
-                    {"@type": "ListItem", "position": 1, "name": ui["breadcrumb_home_name"], "item": home_url},
-                    {"@type": "ListItem", "position": 2, "name": meta.title[locale_code], "item": book_url},
-                ],
-            },
-        ],
+        "@graph": graph,
     }
 
 
@@ -3046,7 +3244,11 @@ def render_book_index_page(
     cover_abs = asset_canonical_url(meta.cover_image)
     page_title = f"{meta.title[locale_code]} | {ui['site_name']}"
     pub_set = set(book.published_chapter_ids)
-    status_label = ui["book_status_serializing"].format(pub=len(pub_set), total=len(book.outlines))
+    status_label = (
+        ui["book_status_completed"].format(pub=len(pub_set), total=len(book.outlines))
+        if len(book.outlines) > 0 and len(pub_set) >= len(book.outlines)
+        else ui["book_status_serializing"].format(pub=len(pub_set), total=len(book.outlines))
+    )
 
     start_cta = ""
     if book.published_chapter_ids:
@@ -3096,6 +3298,7 @@ def render_book_index_page(
         )
 
     parts_joined = "\n".join(parts_html)
+    roadmap_faq_html = render_ai_engineer_roadmap_and_faq(locale_code, book)
     json_ld_block = render_json_ld_script(build_book_index_json_ld(locale_code, ui, book))
 
     return f"""<!DOCTYPE html>
@@ -3163,7 +3366,7 @@ def render_book_index_page(
       <section class="chapter-card" id="book-toc">
         <h2>{html.escape(ui["book_toc_heading"])}</h2>
 {parts_joined}
-      </section>
+      </section>{roadmap_faq_html}
     </main>
 
 {render_footer(ui)}

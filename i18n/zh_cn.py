@@ -181,6 +181,7 @@ UI_ZH_CN: dict[str, Any] = {
     "press_section_heading": "紫枫出版社（Purple Maple Press）技术专著书架",
     "press_section_intro": "对标欧莱礼（O'Reilly）与 MIT Press 教科书标准打造的免费开源技术专著系列：每章均附真实运行的 Python 3.12 零依赖源码、原生架构图解、生产环境避坑指南与互动测验。",
     "book_status_serializing": "连载中（已上线 {pub}/{total} 章）",
+    "book_status_completed": "全书完结（共 {total} 章免费开放）",
     "book_status_complete": "全书完结（共 7 章）",
     "book_cta_open": "翻开专著目录 →",
     "book_cta_start_ch01": "从 Ch.01 开始读",

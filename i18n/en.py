@@ -186,6 +186,7 @@ UI_EN: dict[str, Any] = {
     "press_section_heading": "Purple Maple Press Technical Bookshelf",
     "press_section_intro": "Free open-source engineering monographs modeled on O'Reilly and MIT Press textbooks—each chapter pairs CI-verified zero-dependency Python 3.12 code with native architecture diagrams, production pitfalls, and self-check quizzes.",
     "book_status_serializing": "Serializing ({pub}/{total} Chapters Live)",
+    "book_status_completed": "Complete Edition ({total}/{total} Chapters Free)",
     "book_status_complete": "Complete Edition (7 Chapters)",
     "book_cta_open": "Open Book TOC ->",
     "book_cta_start_ch01": "Start Reading Ch.01",

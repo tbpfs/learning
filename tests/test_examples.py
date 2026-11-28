@@ -475,7 +475,15 @@ class TestLearningExamples(unittest.TestCase):
                         self.assertIn("Book", g_types)
                         self.assertIn("Course", g_types)
                         self.assertIn("BreadcrumbList", g_types)
+                        self.assertIn("FAQPage", g_types)
+                        self.assertEqual(len(g_types["FAQPage"]["mainEntity"]), 4)
                         self.assertEqual(len(g_types["Book"]["hasPart"]), 10)
+                        self.assertIn('id="ai-engineer-roadmap"', raw_html)
+                        self.assertIn('id="book-faq"', raw_html)
+                        self.assertIn('href="ch10.html#interview-faq"', raw_html)
+                        self.assertNotIn("連載中", raw_html)
+                        self.assertNotIn("连载中", raw_html)
+                        self.assertNotIn("Serializing", raw_html)
 
                     # Book 1 published chapter invariants (Ch.01 - Ch.10 COMPLETE)
                     if page_fn in (
