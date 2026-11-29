@@ -200,6 +200,7 @@ CHAPTER_YOUTUBE_VIDEOS: dict[str, dict[str, Any]] = {
         "upload_date": "2020-09-13T12:00:00+08:00",
         "views_label": "35,500+ 次觀看",
         "related": [
+            ("lFIRuPJct14", "【艾莉 VTuber 圖解】天氣還要等幾天才回暖？用號碼牌疊盤子看懂單調堆疊 (LeetCode #739)"),
             ("64vXS6pEhYw", "【艾莉 VTuber 圖解】洋芋片筒怎麼排隊買珍奶？雙筒倒茶術看懂雙堆疊佇列 (LeetCode #232)"),
             ("zjf3ykoKISE", "【艾莉 VTuber 圖解】一秒報出全場最低價！雙筒小抄最小堆疊 Min Stack (LeetCode #155)"),
             ("qys8Cs7J0wE", "【零基礎生活圖解】用洋芋片筒與冬天穿衣服 3 分鐘看懂堆疊 Stack 與括號配對 (LeetCode #20)"),
@@ -227,6 +228,7 @@ CHAPTER_YOUTUBE_VIDEOS: dict[str, dict[str, Any]] = {
         "upload_date": "2020-09-16T12:00:00+08:00",
         "views_label": "41,900+ 次觀看",
         "related": [
+            ("iDsIb5Rfn44", "【艾莉 VTuber 圖解】刷題第一題就卡關？用超商取貨末三碼看懂 Two Sum 雜湊表 (LeetCode #1)"),
             ("rr322eEWAUo", "【16:9 動態圖解】雜湊表 Hash Table ＋ LeetCode #1 Two Sum 從 O(n²) 降到 O(n)"),
             ("vPvxEDyxI2w", "輕鬆搞懂資料結構：雜湊 Hash Table（28,000+ 觀看）"),
             ("gA815MIEFg0", "輕鬆搞懂資料結構：集合 Set 與映射 Map（18,900+ 觀看）"),
