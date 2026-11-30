@@ -228,6 +228,8 @@ CHAPTER_YOUTUBE_VIDEOS: dict[str, dict[str, Any]] = {
         "upload_date": "2020-09-16T12:00:00+08:00",
         "views_label": "41,900+ 次觀看",
         "related": [
+            ("QM0rVv5qWqQ", "【艾莉 VTuber 圖解】只看左小右大竟會整棵樹翻車？用公司預算天花板看懂驗證二元搜尋樹 (LeetCode #98)"),
+            ("yzK3BQfBw7Y", "【艾莉 VTuber 圖解】英文單字洗牌就認不出來？用字母配料表條碼看懂字母異位詞分組 (LeetCode #49)"),
             ("iDsIb5Rfn44", "【艾莉 VTuber 圖解】刷題第一題就卡關？用超商取貨末三碼看懂 Two Sum 雜湊表 (LeetCode #1)"),
             ("rr322eEWAUo", "【16:9 動態圖解】雜湊表 Hash Table ＋ LeetCode #1 Two Sum 從 O(n²) 降到 O(n)"),
             ("vPvxEDyxI2w", "輕鬆搞懂資料結構：雜湊 Hash Table（28,000+ 觀看）"),
