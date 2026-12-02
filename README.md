@@ -22,21 +22,26 @@ https://www.youtube.com/playlist?list=PLhxdaTcUMi3nRM5mtOdQgO4VEtAEsTiYd
 
 程式新手學習發問區，問都給問: https://www.facebook.com/groups/914880435669061
 
-線上互動教學與程式碼預覽網站：https://learn.ai-purplemaple.com/
+線上互動教學與程式碼預覽網站：https://ai-purplemaple.com/learn/
+
+## 📕 全新完結免費專書：《AI 工程師實戰聖經》（全 10 章・三語免費開源）
+
+- **全書封面、10 週自學路線、職缺技能矩陣與面試題庫**：[《AI 工程師實戰聖經：從 RAG、Agent 到 LLMOps 零框架硬核指南》](https://ai-purplemaple.com/learn/books/ai-engineering/)（[简体中文](https://ai-purplemaple.com/learn/zh-cn/books/ai-engineering/) ｜ [English](https://ai-purplemaple.com/learn/en/books/ai-engineering/)）
+- 全書 10 章均附 **Python 3.12 零外部依賴實機驗證原始碼**（`examples/ai_engineering/`）與完整自動化測試（`tests/test_ai_examples.py`），涵蓋 Transformer / Tokenization、結構化輸出與上下文預算、Hybrid RAG、RAG 評測、Agent 狀態機、MCP Server、防 Prompt Injection、地端 LLM 調度、Spec-Driven 開發與 LLMOps 熔斷路由。
 
 ---
 
-## 課程章節與互動教學導覽（Course Table of Contents）
+## 課程章節與互動教學導覽（Python 資料結構與演算法）
 
 | 章節 | 互動教學頁（含程式碼預覽與重點解說） | 核心學習重點 | 對應範例程式 |
 | :---: | :--- | :--- | :--- |
-| **Ch.01** | [**陣列與單向鏈結串列（Array & Singly Linked List）**](https://learn.ai-purplemaple.com/ch01.html) | 連續記憶體存取 $O(1)$ vs. 節點指標串接、插入、刪除與三指標原地反轉 | `examples/ch01_array_linked_list.py` |
-| **Ch.02** | [**堆疊與佇列（Stack & Queue）**](https://learn.ai-purplemaple.com/ch02.html) | 後進先出（LIFO）括號匹配檢查 vs. 先進先出（FIFO）雙端佇列排隊模型 | `examples/ch02_stack_queue.py` |
-| **Ch.03** | [**搜尋與排序演算法（Search & Sort）**](https://learn.ai-purplemaple.com/ch03.html) | 二分搜尋法 $O(\log n)$、合併排序法（Merge Sort）$O(n \log n)$ 分治實作 | `examples/ch03_search_sort.py` |
-| **Ch.04** | [**雜湊表與二元搜尋樹（Hash Table & BST）**](https://learn.ai-purplemaple.com/ch04.html) | 鏈結法碰撞處理、Two Sum $O(n)$ 解法、二元搜尋樹中序遞增走訪 | `examples/ch04_hash_bst.py` |
-| **Ch.05** | [**圖論走訪與物件導向設計（Graph BFS / DFS & OOP）**](https://learn.ai-purplemaple.com/ch05.html) | 泛型鄰接表封裝、廣度優先搜尋無權重最短路徑、深度優先搜尋走訪 | `examples/ch05_graph_oop.py` |
-| **Ch.06** | [**動態規劃與記憶化搜尋（Dynamic Programming & Memoization）**](https://learn.ai-purplemaple.com/ch06.html) | 爬樓梯 $O(1)$ 空間狀態壓縮、0/1 背包一維滾動陣列、二分優化 LIS $O(n \log n)$ | `examples/ch06_dynamic_programming.py` |
-| **Ch.07** | [**堆積、優先佇列與 Top-K 演算法（Heap, Priority Queue & Top-K）**](https://learn.ai-purplemaple.com/ch07.html) | 手寫泛型最小二元堆積 `MinHeap`、海量資料 Top-K 篩選、合併 $K$ 個排序序列 | `examples/ch07_heap_priority_queue.py` |
+| **Ch.01** | [**陣列與單向鏈結串列（Array & Singly Linked List）**](https://ai-purplemaple.com/learn/ch01.html) | 連續記憶體存取 $O(1)$ vs. 節點指標串接、插入、刪除與三指標原地反轉 | `examples/ch01_array_linked_list.py` |
+| **Ch.02** | [**堆疊與佇列（Stack & Queue）**](https://ai-purplemaple.com/learn/ch02.html) | 後進先出（LIFO）括號匹配檢查 vs. 先進先出（FIFO）雙端佇列排隊模型 | `examples/ch02_stack_queue.py` |
+| **Ch.03** | [**搜尋與排序演算法（Search & Sort）**](https://ai-purplemaple.com/learn/ch03.html) | 二分搜尋法 $O(\log n)$、合併排序法（Merge Sort）$O(n \log n)$ 分治實作 | `examples/ch03_search_sort.py` |
+| **Ch.04** | [**雜湊表與二元搜尋樹（Hash Table & BST）**](https://ai-purplemaple.com/learn/ch04.html) | 鏈結法碰撞處理、Two Sum $O(n)$ 解法、二元搜尋樹中序遞增走訪 | `examples/ch04_hash_bst.py` |
+| **Ch.05** | [**圖論走訪與物件導向設計（Graph BFS / DFS & OOP）**](https://ai-purplemaple.com/learn/ch05.html) | 泛型鄰接表封裝、廣度優先搜尋無權重最短路徑、深度優先搜尋走訪 | `examples/ch05_graph_oop.py` |
+| **Ch.06** | [**動態規劃與記憶化搜尋（Dynamic Programming & Memoization）**](https://ai-purplemaple.com/learn/ch06.html) | 爬樓梯 $O(1)$ 空間狀態壓縮、0/1 背包一維滾動陣列、二分優化 LIS $O(n \log n)$ | `examples/ch06_dynamic_programming.py` |
+| **Ch.07** | [**堆積、優先佇列與 Top-K 演算法（Heap, Priority Queue & Top-K）**](https://ai-purplemaple.com/learn/ch07.html) | 手寫泛型最小二元堆積 `MinHeap`、海量資料 Top-K 篩選、合併 $K$ 個排序序列 | `examples/ch07_heap_priority_queue.py` |
 
 ## 執行範例、單元測試與靜態網站建置
 
@@ -66,7 +71,7 @@ python3 build_site.py -o _site
 - **[MapleQuant 紫楓量化實驗室](https://invest.ai-purplemaple.com/)**：繁日英三語投資風控、部位計算與台日美 ETF 參數對決沙盒
 - **[時空守護者｜國小 108 課綱免費互動學習網](https://edu.ai-purplemaple.com/)**：近 900 篇段考攻略與低年級注音朗讀
 - **[府城保衛戰｜台南古蹟 3D 網頁戰術射擊](https://fps.ai-purplemaple.com/)**（Three.js）｜ **[星界斷章｜原創機甲音遊](https://astral.ai-purplemaple.com/)**
-- **X (Twitter)**：[@tbpfs1](https://x.com/tbpfs1) ｜ **AI 語料索引**：https://learn.ai-purplemaple.com/llms.txt
+- **X (Twitter)**：[@tbpfs1](https://x.com/tbpfs1) ｜ **AI 語料索引**：https://ai-purplemaple.com/learn/llms.txt
 
 ---
 
