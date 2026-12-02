@@ -16,44 +16,44 @@ from chapter_content import (
 )
 
 UI_ZH_CN: dict[str, Any] = {
-    "site_name": "紫枫 Purple Maple Python 编程教学",
+    "site_name": "紫枫 AI 实战教学网｜紫枫出版社",
     "brand_creator_name": "紫枫 (王紫枫 / Purple Maple)",
     "brand_website_name": "紫枫官方网站｜王紫枫 (Purple Maple)",
     "brand_anchor_portfolio": "王紫枫（紫枫 / Purple Maple）官方作品集（AI 音乐 & 白濑艾莉 Aily）",
     "brand_anchor_portfolio_short": "王紫枫（紫枫 / Purple Maple）官方作品集",
     "brand_anchor_footer": "王紫枫（紫枫 / Purple Maple）",
-    "page_title": "从零开始写代码，轻松搞懂数据结构与算法 | 紫枫 (王紫枫 / Purple Maple)",
-    "hero_eyebrow": "核心内功系列・数据结构 & 算法 & 面向对象",
-    "hero_h1": "从零开始写代码，轻松搞懂数据结构与算法",
+    "page_title": "紫枫 AI 实战教学网｜Claude 认证、AI 工程与 Python",
+    "hero_eyebrow": "紫枫出版社・AI 实战教学网｜AI 认证攻略 × AI 系统工程 × Python 算法",
+    "hero_h1": "紫枫 AI 实战教学网：从 Claude 认证、AI 工程专著到 Python 算法",
     "hero_intro_html": (
-        "大家好，我是<strong>紫枫</strong>！无论是在校学生、准备转行后端开发的同学，"
-        "还是想夯实底层内功的软件工程师，吃透「数据结构、算法、面向对象」都是告别刷题迷茫最扎实的基本功。"
+        "欢迎来到<strong>紫枫教学网</strong>！本站全面主打 <strong>AI 实战工程与认证攻略</strong>——"
+        "首发推出 30 天集齐 Claude 五张官方认证实战指南，搭配全 10 章免装环境 Colab《AI 工程师实战圣经》，"
+        "并完整收录经典 7 章 Python 3.12 数据结构与算法基本功。"
     ),
+    "cta_featured_guide": "首发攻略：30 天集齐 Claude 五张认证 →",
+    "cta_ai_book": "翻开《AI 工程师实战圣经》（10 章＋Colab）",
     "cta_youtube": "▶ 观看 YouTube 完整教学播放列表",
     "cta_fb_group": "加入编程与 AI 学习问答群（Facebook）",
     "cta_github": "GitHub 开源代码仓库",
     "cta_chapter_github": "查看本章 GitHub 源码",
     "skip_to_content": "跳至主要内容",
-    "og_image_alt": "紫枫（王紫枫 / @tbpfs1）Python 数据结构与算法互动教学｜原创看板娘白濑艾莉，红蓝异色瞳（画面左侧角色右眼绯红、画面右侧角色左眼苍蓝）",
+    "og_image_alt": "紫枫（王紫枫 / @tbpfs1）AI 实战教学网与开源技术专著｜原创看板娘白濑艾莉，红蓝异色瞳（画面左侧角色右眼绯红、画面右侧角色左眼苍蓝）",
     "index_keywords": (
-        "紫枫, 王紫枫, Purple Maple, tbpfs, Python教程, 数据结构, 算法, 单向链表, 栈, 队列, "
-        "二分查找, 归并排序, Merge Sort, 哈希表, Hash Table, 二叉搜索树, BST, 图论, BFS, DFS, "
-        "动态规划, Dynamic Programming, 二叉堆, Heap, 优先队列, Top-K, 面向对象, OOP"
+        "紫枫, 王紫枫, Purple Maple, tbpfs, AI 教学网, Claude 认证, Anthropic 官方认证, CCAR-F, CCAR-P, CCDV-F, CCDV-P, CCAO-F, "
+        "AI 工程师实战圣经, RAG, MCP, AI 智能体, Python教程, 数据结构, 算法, 动态规划, 二叉堆, OOP"
     ),
     "index_desc_tpl": (
-        "紫枫（王紫枫 / Purple Maple / tbpfs）推出的 Python 3.12 数据结构、算法与面向对象系统实战教程，"
-        "完整收录 {chapter_titles_short} 可运行代码与实测输出。"
+        "紫枫出版社免费 AI 实战教学网：收录 30 天 Claude 五张官方认证攻略、10 章《AI 工程师实战圣经》（附 Colab）与 7 章 Python 3.12 数据结构算法教程。"
     ),
-    "index_og_desc_tpl": "紫枫（王紫枫 / Purple Maple）Python 3.12 数据结构与算法互动教程（{chapter_titles_short}）。",
-    "course_name": "从零开始写代码，轻松搞懂数据结构与算法",
+    "index_og_desc_tpl": "紫枫 AI 实战教学网：30 天 Claude 五张认证攻略、10 章《AI 工程师实战圣经》与 Python 3.12 数据结构算法（{chapter_titles_short}）。",
+    "course_name": "紫枫 AI 实战教学网：AI 认证、AI 系统工程与 Python 算法",
     "course_desc_tpl": (
-        "紫枫（王紫枫 / Purple Maple）推出的 Python 3.12 数据结构、算法与面向对象实战课程，"
-        "涵盖 {chapter_titles_short}。"
+        "紫枫（王紫枫 / Purple Maple）打造的免费开源 AI 实战教学网，涵盖 Claude 官方认证攻略、《AI 工程师实战圣经》与 Python 3.12 基础内功（{chapter_titles_short}）。"
     ),
     "index_aeo_capsule": (
-        "紫枫（王紫枫 / Purple Maple）Python 3.12 互动教学站（<code>ai-purplemaple.com/learn/zh-cn/</code>）"
-        "收录 7 大核心章节（数组与链表、栈和队列、二分查找与归并排序、哈希表与 BST、图论 BFS/DFS 与 OOP、"
-        "动态规划、二叉堆与 Top-K），每章均附真实运行输出、复杂度对比表、CPython 底层陷阱与力扣 LeetCode 面试详解，完全免费开源。"
+        "紫枫 AI 实战教学网（<code>ai-purplemaple.com/learn/zh-cn/</code>）由紫枫出版社免费开源维护，主打 "
+        "<strong>2026 Claude 五张官方认证 30 天攻略</strong>、全 10 章完结附 Google Colab 的《AI 工程师实战圣经》，"
+        "以及 7 章 Python 3.12 数据结构与算法教程（真实运行输出、复杂度对比表、CPython 底层陷阱与力扣面试详解）。"
     ),
     "toc_aria": "章节快速导航",
     "chapter_switcher_aria": "全课程章节切换",
@@ -107,7 +107,7 @@ UI_ZH_CN: dict[str, Any] = {
     "video_related_heading": "本章延伸 YouTube 专题教学视频",
     "video_desc_tpl": "紫枫（王紫枫 / Purple Maple）中文实战教学视频：{badge} {title}。{summary}",
     "tech_article_headline_tpl": "{badge} {title} — Python 3.12 数据结构与算法深度教程",
-    "breadcrumb_home_name": "Python 数据结构与算法总目录",
+    "breadcrumb_home_name": "紫枫 AI 实战教学网",
     "resources_heading": "紫枫精选：Python 数据结构与算法官方文档与经典参考书单",
     "resources_note": "说明：以下均为无赞助推广的免费官方文档与国际经典教材参考，配合本站 7 章 Python 3.12 可运行源码同步学习效果更佳。",
     "resources_th_title": "推荐书籍／文档",
@@ -219,6 +219,32 @@ UI_ZH_CN: dict[str, Any] = {
     "book_nav_pitfalls": "生产避坑",
     "book_nav_quiz": "随堂测验",
     "book_nav_faq": "面试 FAQ",
+    "ai_guides_heading": "AI 实战攻略与认证专题（主打首发）",
+    "ai_guides_intro": "聚焦最新 AI 认证考纲改版、智能体工作流与工程实战策略：核对官方规格与真实避坑经验，附考场情景自测与专著章节对照。",
+    "ai_guide_cta_read": "阅读完整攻略与情景自测 →",
+    "dsa_section_heading": "经典基本功：从零开始写代码，轻松搞懂数据结构与算法（7 章全收录）",
+    "dsa_section_intro": "保留并持续维护的 7 大 Python 3.12 实测验证章节：每章附复杂度对比表、CPython 底层陷阱与力扣面试详解。",
+    "guide_breadcrumb_group": "AI 实战攻略专题",
+    "guide_back_to_hub": "← 返回紫枫 AI 实战教学网首页",
+    "guide_takeaways_heading": "读完本攻略你将立刻掌握",
+    "guide_diagram_heading": "四周作战路线与结构总览图",
+    "guide_comparison_heading": "五张认证考纲、定价与 12/07 改版完整对比表",
+    "guide_roadmap_heading": "30 天四周冲刺排期与上场门禁",
+    "guide_pitfalls_heading": "备考与考场高频避坑与对策",
+    "guide_pitfall_symptom_label": "常见翻车现象：",
+    "guide_pitfall_fix_label": "根因拆解与正确对策：",
+    "guide_quiz_heading": "考场模拟情景互动自测（五科各一题）",
+    "guide_quiz_intro": "每题对应一张官方认证核心考点，点选选项即可在本地浏览器即时核对答案并查看解题逻辑解析。",
+    "guide_faq_heading": "报考资格、改版与备考常见问答（FAQ）",
+    "guide_nav_takeaways": "核心重点",
+    "guide_nav_diagram": "路线图解",
+    "guide_nav_matrix": "五科对比表",
+    "guide_nav_roadmap": "30 天排期",
+    "guide_nav_pitfalls": "考场避坑",
+    "guide_nav_quiz": "五科自测",
+    "guide_nav_faq": "常见 FAQ",
+    "guide_subnav_label": "本攻略快速跳转：",
+    "guide_pager_aria": "攻略延伸阅读导航",
 }
 
 YOUTUBE_ZH_CN: dict[str, dict[str, Any]] = {

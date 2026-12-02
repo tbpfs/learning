@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate verified, zero-dependency Google Colab notebooks (.ipynb) for Book 1."""
+"""Generate verified, zero-dependency, SEO-friendly Google Colab notebooks (.ipynb) for Book 1."""
 from __future__ import annotations
 
 import json
@@ -12,6 +12,58 @@ OUTLINES_PATH = ROOT / "books" / BOOK_ID / "outlines.json"
 OUT_DIR = ROOT / "notebooks" / BOOK_ID
 GITHUB_REPO = "tbpfs/learning"
 SITE_BASE = f"https://ai-purplemaple.com/learn/books/{BOOK_ID}"
+
+# Single source of truth: chapter_id -> (ASCII SEO-friendly filename, Colab display name)
+NOTEBOOK_SPECS: dict[str, tuple[str, str]] = {
+    "ch01": (
+        "ai-engineer-ch01-bpe-tokenizer-attention.ipynb",
+        "AI工程師實戰聖經-Ch01-BPE分詞與Attention.ipynb",
+    ),
+    "ch02": (
+        "ai-engineer-ch02-context-engineering-structured-output.ipynb",
+        "AI工程師實戰聖經-Ch02-Context工程與結構化輸出.ipynb",
+    ),
+    "ch03": (
+        "ai-engineer-ch03-hybrid-rag-bm25-vector-rrf.ipynb",
+        "AI工程師實戰聖經-Ch03-HybridRAG-BM25與RRF重排.ipynb",
+    ),
+    "ch04": (
+        "ai-engineer-ch04-rag-eval-recall-mrr-faithfulness.ipynb",
+        "AI工程師實戰聖經-Ch04-RAG評測Recall-MRR反幻覺.ipynb",
+    ),
+    "ch05": (
+        "ai-engineer-ch05-ai-agent-fsm-tool-calling.ipynb",
+        "AI工程師實戰聖經-Ch05-AI-Agent狀態機與ToolCalling.ipynb",
+    ),
+    "ch06": (
+        "ai-engineer-ch06-mcp-server-jsonrpc-python.ipynb",
+        "AI工程師實戰聖經-Ch06-手刻MCP-Server與JSON-RPC.ipynb",
+    ),
+    "ch07": (
+        "ai-engineer-ch07-multi-agent-prompt-injection-guard.ipynb",
+        "AI工程師實戰聖經-Ch07-多代理協作與PromptInjection防禦.ipynb",
+    ),
+    "ch08": (
+        "ai-engineer-ch08-local-llm-vram-scheduler.ipynb",
+        "AI工程師實戰聖經-Ch08-地端LLM調度與顯卡VRAM估算.ipynb",
+    ),
+    "ch09": (
+        "ai-engineer-ch09-spec-driven-ai-quality-gate.ipynb",
+        "AI工程師實戰聖經-Ch09-SpecDriven開發與自動化品質閘門.ipynb",
+    ),
+    "ch10": (
+        "ai-engineer-ch10-llmops-cost-router-rate-limiter.ipynb",
+        "AI工程師實戰聖經-Ch10-LLMOps成本路由與熔斷限流.ipynb",
+    ),
+}
+
+
+def notebook_filename(chapter_id: str) -> str:
+    return NOTEBOOK_SPECS[chapter_id][0]
+
+
+def notebook_colab_name(chapter_id: str) -> str:
+    return NOTEBOOK_SPECS[chapter_id][1]
 
 
 def _to_source_lines(text: str) -> list[str]:
@@ -45,7 +97,8 @@ def build_notebook_dict(chapter: dict[str, Any], next_chapter: dict[str, Any] | 
         raise FileNotFoundError(f"Missing example source: {example_path}")
 
     code_body = _strip_shebang(example_path.read_text(encoding="utf-8"))
-    nb_rel = f"notebooks/{BOOK_ID}/{ch_id}.ipynb"
+    nb_file = notebook_filename(ch_id)
+    nb_rel = f"notebooks/{BOOK_ID}/{nb_file}"
     colab_url = f"https://colab.research.google.com/github/{GITHUB_REPO}/blob/main/{nb_rel}"
     chapter_url = f"{SITE_BASE}/{ch_id}.html"
     github_code_url = f"https://github.com/{GITHUB_REPO}/blob/main/{example_rel}"
@@ -69,7 +122,8 @@ def build_notebook_dict(chapter: dict[str, Any], next_chapter: dict[str, Any] | 
         nxt_id = next_chapter["id"]
         nxt_badge = next_chapter["badge"]
         nxt_title = next_chapter["title"]["zh-TW"]
-        nxt_colab = f"https://colab.research.google.com/github/{GITHUB_REPO}/blob/main/notebooks/{BOOK_ID}/{nxt_id}.ipynb"
+        nxt_file = notebook_filename(nxt_id)
+        nxt_colab = f"https://colab.research.google.com/github/{GITHUB_REPO}/blob/main/notebooks/{BOOK_ID}/{nxt_file}"
         nxt_line = (
             f"- ➡️ **下一章**：[{nxt_badge} {nxt_title}（完整講義）]({SITE_BASE}/{nxt_id}.html) ｜ "
             f"[直接在 Colab 開啟 {nxt_badge}]({nxt_colab})\n"
@@ -100,7 +154,7 @@ def build_notebook_dict(chapter: dict[str, Any], next_chapter: dict[str, Any] | 
         "metadata": {
             "colab": {
                 "provenance": [],
-                "name": f"{BOOK_ID}-{ch_id}.ipynb",
+                "name": notebook_colab_name(ch_id),
             },
             "kernelspec": {
                 "name": "python3",
@@ -147,11 +201,16 @@ def build_all() -> list[Path]:
     outlines = json.loads(OUTLINES_PATH.read_text(encoding="utf-8"))
     chapters: list[dict[str, Any]] = outlines["chapters"]
     OUT_DIR.mkdir(parents=True, exist_ok=True)
+    expected_names = {notebook_filename(ch["id"]) for ch in chapters}
+    for old_file in OUT_DIR.glob("*.ipynb"):
+        if old_file.name not in expected_names:
+            old_file.unlink()
+
     written: list[Path] = []
     for idx, ch in enumerate(chapters):
         nxt = chapters[idx + 1] if idx + 1 < len(chapters) else None
         nb = build_notebook_dict(ch, nxt)
-        out_path = OUT_DIR / f"{ch['id']}.ipynb"
+        out_path = OUT_DIR / notebook_filename(ch["id"])
         out_path.write_text(
             json.dumps(nb, ensure_ascii=False, indent=2) + "\n",
             encoding="utf-8",
@@ -162,7 +221,7 @@ def build_all() -> list[Path]:
 
 def main() -> int:
     files = build_all()
-    print(f"[OK] Generated {len(files)} Google Colab notebooks under {OUT_DIR.relative_to(ROOT)}")
+    print(f"[OK] Generated {len(files)} SEO-friendly Google Colab notebooks under {OUT_DIR.relative_to(ROOT)}")
     for p in files:
         print(f"  - {p.relative_to(ROOT)} ({p.stat().st_size:,} bytes)")
     return 0

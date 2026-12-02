@@ -16,46 +16,46 @@ from chapter_content import (
 )
 
 UI_EN: dict[str, Any] = {
-    "site_name": "Purple Maple Python DSA Interactive Guide",
+    "site_name": "Purple Maple AI Learning Hub",
     "brand_creator_name": "Purple Maple (Wang Tzu-Feng / @tbpfs1)",
     "brand_website_name": "Purple Maple Official Portfolio (Wang Tzu-Feng)",
     "brand_anchor_portfolio": "Purple Maple (Wang Tzu-Feng) Official Portfolio (AI Music & Shirase Airi)",
     "brand_anchor_portfolio_short": "Purple Maple Official Portfolio",
     "brand_anchor_footer": "Purple Maple (Wang Tzu-Feng)",
-    "page_title": "Python 3.12 Data Structures & Algorithms From Scratch | Purple Maple",
-    "hero_eyebrow": "CS FUNDAMENTALS SERIES · DATA STRUCTURES · ALGORITHMS · OOP",
-    "hero_h1": "Python 3.12 Data Structures & Algorithms From Scratch",
+    "page_title": "Purple Maple AI Hub | Claude Certs, AI Systems & Python",
+    "hero_eyebrow": "PURPLE MAPLE PRESS · AI LEARNING HUB · CERTIFICATIONS · MONOGRAPHS · PYTHON",
+    "hero_h1": "Purple Maple AI Learning Hub: Claude Certifications, AI Systems & Python DSA",
     "hero_intro_html": (
-        "Hi, I am <strong>Purple Maple</strong>! Whether you are a CS student, switching careers into "
-        "software engineering, or preparing for technical interviews, mastering data structures, algorithms, "
-        "and clean object-oriented design in Python 3.12 is the highest-leverage foundation you can build."
+        "Welcome to the <strong>Purple Maple AI Learning Hub</strong>! We now lead with hands-on "
+        "<strong>AI certifications and production engineering</strong>—launching with our 30-day guide to all five "
+        "Anthropic Claude certifications, backed by our complete 10-chapter AI Engineer's Field Guide (with Google Colab) "
+        "and 7 core Python 3.12 Data Structures &amp; Algorithms chapters."
     ),
+    "cta_featured_guide": "Featured Guide: Pass All 5 Claude Certs in 30 Days ->",
+    "cta_ai_book": "Read The AI Engineer's Field Guide (10 Ch + Colab)",
     "cta_youtube": "▶ Watch Full YouTube Lecture Playlist (Mandarin)",
     "cta_github": "GitHub Source Repository",
     "cta_chapter_github": "View Chapter Source on GitHub",
     "skip_to_content": "Skip to main content",
-    "og_image_alt": "Purple Maple (@tbpfs1) Python 3.12 Data Structures and Algorithms Interactive Tutorial featuring mascot Shirase Airi (Aily) with crimson-blue heterochromia (viewer's left eye crimson, viewer's right eye azure)",
+    "og_image_alt": "Purple Maple (@tbpfs1) AI Learning Hub and Open-Source Technical Monographs featuring mascot Shirase Airi (Aily) with crimson-blue heterochromia (viewer's left eye crimson, viewer's right eye azure)",
     "index_keywords": (
-        "Purple Maple, tbpfs, Python 3.12 tutorial, data structures and algorithms Python, "
-        "singly linked list Python, stack and queue deque, binary search Python, merge sort Python, "
-        "hash table separate chaining, two sum Python, binary search tree BST, graph BFS DFS OOP, "
-        "dynamic programming 0/1 knapsack Python, longest increasing subsequence LIS, binary heap heapq Top-K"
+        "Purple Maple, tbpfs, AI learning hub, Claude certification guide, Anthropic certifications, "
+        "CCAO-F, CCDV-F, CCAR-F, CCAR-P, CCDV-P, AI Engineer monograph, Hybrid RAG, MCP server, "
+        "Python 3.12 tutorial, data structures and algorithms Python, dynamic programming, binary heap"
     ),
     "index_desc_tpl": (
-        "Free open-source Python 3.12 Data Structures, Algorithms, and OOP interactive handbook by Purple Maple (@tbpfs1), "
-        "covering {chapter_titles_short} with verified live output, Big-O tables, and LeetCode interview guides."
+        "Free AI learning hub by Purple Maple Press: 30-day Claude 5-cert guide, 10-chapter AI Engineer monograph with Colab, and Python 3.12 DSA tutorials."
     ),
-    "index_og_desc_tpl": "Free Python 3.12 Data Structures & Algorithms Handbook by Purple Maple ({chapter_titles_short}).",
-    "course_name": "Python 3.12 Data Structures & Algorithms From Scratch",
+    "index_og_desc_tpl": "Free AI learning hub by Purple Maple Press: 30-day Claude 5-cert playbook, 10-chapter AI Engineer monograph, and Python 3.12 DSA ({chapter_titles_short}).",
+    "course_name": "Purple Maple AI Learning Hub: Claude Certifications, AI Systems & Python DSA",
     "course_desc_tpl": (
-        "Hands-on Python 3.12 data structures, algorithms, and object-oriented programming course by Purple Maple, "
+        "Hands-on AI certification guides, production AI engineering monograph, and Python 3.12 CS fundamentals by Purple Maple, "
         "covering {chapter_titles_short}."
     ),
     "index_aeo_capsule": (
-        "Purple Maple's free open-source Python 3.12 DSA tutorial portal (<code>ai-purplemaple.com/learn/en/</code>) "
-        "covers 7 core engineering chapters (Arrays & Linked Lists, Stacks & Queues, Binary Search & Merge Sort, "
-        "Hash Tables & BST, Graph BFS/DFS & OOP, Dynamic Programming, and Binary Heaps & Top-K) with verified runtime "
-        "outputs, Big-O comparison tables, CPython 3.12 internals, and LeetCode interview walkthroughs."
+        "Purple Maple Press's free open-source AI Learning Hub (<code>ai-purplemaple.com/learn/en/</code>) leads with the "
+        "<strong>2026 30-Day Guide to All 5 Claude Certifications</strong>, the complete 10-chapter AI Engineer's Field Guide "
+        "(with one-click Google Colab notebooks), and 7 CI-verified Python 3.12 DSA chapters with Big-O tables and interview walkthroughs."
     ),
     "toc_aria": "Chapter Quick Navigation",
     "chapter_switcher_aria": "Course Chapter Switcher",
@@ -110,7 +110,7 @@ UI_EN: dict[str, Any] = {
     "video_related_heading": "Related Topic Deep-Dive Videos (Mandarin Audio)",
     "video_desc_tpl": "Python 3.12 visual walkthrough lecture by Purple Maple (Mandarin Chinese audio with visual step-by-step diagrams): {badge} {title}. {summary}",
     "tech_article_headline_tpl": "{badge} {title} - Python 3.12 Data Structures & Algorithms Deep Dive",
-    "breadcrumb_home_name": "Python 3.12 DSA Course Index",
+    "breadcrumb_home_name": "Purple Maple AI Learning Hub",
     "resources_heading": "Curated References: Official Python 3.12 Docs & Classic CS Textbooks",
     "resources_note": "Note: All links below are non-sponsored official documentation and classic computer science textbook references that pair cleanly with the 7 hands-on Python 3.12 chapters on this site.",
     "resources_th_title": "Book / Documentation",
@@ -203,7 +203,7 @@ UI_EN: dict[str, Any] = {
     "book_coming_soon": "Coming Soon",
     "book_published_badge": "Live",
     "book_reading_time_tpl": "Estimated Reading Time: ~{mins} min",
-    "book_audience_label": "Target Audience:",
+    "book_audience_label": "Target Audience: ",
     "book_objectives_heading": "What You Will Master in This Chapter",
     "book_diagram_heading": "Core Architecture & Data Flow Diagram",
     "book_walkthrough_heading": "Key Implementation Design Notes",
@@ -224,6 +224,32 @@ UI_EN: dict[str, Any] = {
     "book_nav_pitfalls": "Pitfalls",
     "book_nav_quiz": "Quiz",
     "book_nav_faq": "Interview FAQ",
+    "ai_guides_heading": "Featured AI Playbooks & Certification Guides",
+    "ai_guides_intro": "Actionable AI certification blueprints, exam-update breakdowns, and agentic engineering playbooks verified against official specs with interactive scenario drills.",
+    "ai_guide_cta_read": "Read Full Playbook & 5-Exam Drills ->",
+    "dsa_section_heading": "CS Fundamentals: Python 3.12 Data Structures & Algorithms From Scratch (7 Chapters)",
+    "dsa_section_intro": "Complete CI-verified Python 3.12 foundational chapters with live output, Big-O comparison tables, CPython internals, and LeetCode interview patterns.",
+    "guide_breadcrumb_group": "AI Playbooks & Certification Guides",
+    "guide_back_to_hub": "<- Back to Purple Maple AI Learning Hub",
+    "guide_takeaways_heading": "Key Takeaways Before You Start",
+    "guide_diagram_heading": "Four-Week Progression & Architecture Overview",
+    "guide_comparison_heading": "All 5 Claude Certifications: Weights, Pricing & Dec 7 Update Matrix",
+    "guide_roadmap_heading": "30-Day Four-Week Sprint Schedule & Booking Gates",
+    "guide_pitfalls_heading": "High-Frequency Study & Exam-Day Pitfalls",
+    "guide_pitfall_symptom_label": "Common Failure Symptom: ",
+    "guide_pitfall_fix_label": "Root Cause & Winning Strategy: ",
+    "guide_quiz_heading": "5-Exam Interactive Scenario Drills (One Per Certification)",
+    "guide_quiz_intro": "Each scenario targets one official exam track. Select an option to check your reasoning and read the production breakdown locally in your browser.",
+    "guide_faq_heading": "Eligibility, Dec 7 Updates & Study FAQ",
+    "guide_nav_takeaways": "Takeaways",
+    "guide_nav_diagram": "Roadmap SVG",
+    "guide_nav_matrix": "5-Exam Matrix",
+    "guide_nav_roadmap": "30-Day Plan",
+    "guide_nav_pitfalls": "Pitfalls",
+    "guide_nav_quiz": "5 Drills",
+    "guide_nav_faq": "FAQ",
+    "guide_subnav_label": "Jump to section: ",
+    "guide_pager_aria": "Guide further reading navigation",
 }
 
 YOUTUBE_EN: dict[str, dict[str, Any]] = {
