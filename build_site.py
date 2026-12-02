@@ -254,6 +254,7 @@ CHAPTER_YOUTUBE_VIDEOS: dict[str, dict[str, Any]] = {
         "upload_date": "2020-09-29T12:00:00+08:00",
         "views_label": "31,700+ 次觀看",
         "related": [
+            ("NsDRW3dIyt4", "【艾莉 VTuber 圖解】隔壁兩戶連環警報怎麼破？用存摺二選一秒懂打家劫捨 DP (LeetCode #198)"),
             ("ZZ9SNOJS0c8", "【艾莉 VTuber 圖解】爬十階樓梯有幾種走法？用最後一步倒帶看懂動態規劃 DP (LeetCode #70)"),
             ("WhoRHltIukc", "【零基礎生活圖解】用「筆記本抄小抄與超商找零錢」3分鐘看懂動態規劃 DP (LeetCode #322)"),
             ("iLK48YAXjio", "常用演算法策略：暴力法、貪婪法、分治法、回溯法、分支限界法（26,800+ 觀看）"),
@@ -265,6 +266,7 @@ CHAPTER_YOUTUBE_VIDEOS: dict[str, dict[str, Any]] = {
         "upload_date": "2020-09-17T12:00:00+08:00",
         "views_label": "26,800+ 次觀看",
         "related": [
+            ("MMmSgggD6d0", "【艾莉 VTuber 圖解】百萬筆點單怎麼秒抓前 K 名？用 VIP 守門員看懂前 K 個高頻元素 (LeetCode #347)"),
             ("sFypmieNopU", "【零基礎生活圖解】用「VIP包廂守門員」3分鐘看懂堆積 Heap 與 Top-K (LeetCode #215)"),
             ("fHBw99bYLuo", "堆積排序 (Heap Sort)、基數排序、桶排序詳解（13,200+ 觀看）"),
         ],
