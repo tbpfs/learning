@@ -487,3 +487,315 @@ def discover_books(books_dir: Path) -> list[LoadedBook]:
         if child.is_dir() and (child / "book.json").is_file():
             result.append(load_book(books_dir, child.name))
     return result
+
+
+GUIDE_ANTISLOP_TERMS: tuple[str, ...] = (
+    "在當今快速發展的時代",
+    "随着人工智能的蓬勃发展",
+    "隨著人工智慧的蓬勃發展",
+    "總而言之",
+    "总而言之",
+    "綜上所述",
+    "综上所述",
+    "不言而喻",
+    "顯而易見",
+    "显而易见",
+    "毫無疑問",
+    "毫无疑問",
+    "毫无疑问",
+    "揭開神秘面紗",
+    "揭开神秘面纱",
+    "深度賦能",
+    "深度赋能",
+    "降本增效",
+    "核心速答：",
+    "核心速答",
+    "一文讀懂",
+    "一文读懂",
+    "顛覆性變革",
+    "颠覆性变革",
+)
+
+
+@dataclass(frozen=True)
+class GuideData:
+    slug: str
+    locale: str
+    status: str
+    badge: str
+    category_label: str
+    seo_title: str
+    title: str
+    short_title: str
+    description: str
+    summary: str
+    aeo_capsule: str
+    date_published: str
+    date_modified: str
+    reading_minutes: int
+    audience: str
+    keywords: tuple[str, ...]
+    takeaways: tuple[str, ...]
+    sections: tuple[BookSection, ...]
+    diagram_caption: str
+    diagram_svg: str
+    comparison_table: BookComparisonTable
+    roadmap_table: BookComparisonTable
+    pitfalls: tuple[BookPitfall, ...]
+    quiz: tuple[QuizQuestion, ...]
+    faqs: tuple[BookFAQ, ...]
+    further_reading: tuple[FurtherReading, ...]
+
+
+@dataclass(frozen=True)
+class LoadedGuide:
+    slug: str
+    editions: dict[str, GuideData]
+
+
+def _parse_table(table_raw: dict[str, Any]) -> BookComparisonTable:
+    return BookComparisonTable(
+        caption=str(table_raw["caption"]),
+        headers=tuple(str(h) for h in table_raw["headers"]),
+        rows=tuple(tuple(str(c) for c in row) for row in table_raw["rows"]),
+    )
+
+
+def parse_guide_json(raw: dict[str, Any]) -> GuideData:
+    """Parse a standalone trilingual AI guide JSON into a frozen GuideData."""
+    sections = tuple(
+        BookSection(
+            id=str(s["id"]),
+            heading=str(s["heading"]),
+            paragraphs=tuple(str(p) for p in s["paragraphs"]),
+            bullets=tuple(str(b) for b in s.get("bullets", ())),
+            callout_title=str(s.get("callout_title", "")),
+            callout_body=str(s.get("callout_body", "")),
+        )
+        for s in raw["sections"]
+    )
+    pitfalls = tuple(
+        BookPitfall(
+            title=str(p["title"]),
+            symptom=str(p["symptom"]),
+            root_cause_and_fix=str(p["root_cause_and_fix"]),
+        )
+        for p in raw["pitfalls"]
+    )
+    quiz = tuple(
+        QuizQuestion(
+            question=str(q["question"]),
+            options=tuple(str(o) for o in q["options"]),
+            answer_index=int(q["answer_index"]),
+            explanation=str(q["explanation"]),
+        )
+        for q in raw["quiz"]
+    )
+    faqs = tuple(
+        BookFAQ(question=str(f["question"]), answer=str(f["answer"]))
+        for f in raw["faqs"]
+    )
+    further = tuple(
+        FurtherReading(title=str(r["title"]), url=str(r["url"]), note=str(r["note"]))
+        for r in raw.get("further_reading", ())
+    )
+    return GuideData(
+        slug=str(raw["slug"]),
+        locale=str(raw["locale"]),
+        status=str(raw["status"]),
+        badge=str(raw["badge"]),
+        category_label=str(raw["category_label"]),
+        seo_title=str(raw["seo_title"]),
+        title=str(raw["title"]),
+        short_title=str(raw["short_title"]),
+        description=str(raw["description"]),
+        summary=str(raw["summary"]),
+        aeo_capsule=str(raw["aeo_capsule"]),
+        date_published=str(raw["date_published"]),
+        date_modified=str(raw["date_modified"]),
+        reading_minutes=int(raw["reading_minutes"]),
+        audience=str(raw["audience"]),
+        keywords=tuple(str(k) for k in raw["keywords"]),
+        takeaways=tuple(str(t) for t in raw["takeaways"]),
+        sections=sections,
+        diagram_caption=str(raw["diagram_caption"]),
+        diagram_svg=str(raw["diagram_svg"]),
+        comparison_table=_parse_table(raw["comparison_table"]),
+        roadmap_table=_parse_table(raw["roadmap_table"]),
+        pitfalls=pitfalls,
+        quiz=quiz,
+        faqs=faqs,
+        further_reading=further,
+    )
+
+
+def count_prose_from_guide(guide: GuideData) -> int:
+    """Count substantive prose length (CJK chars for zh-TW/zh-CN, English words for en)."""
+    parts: list[str] = [guide.summary, guide.aeo_capsule]
+    parts.extend(guide.takeaways)
+    for sec in guide.sections:
+        parts.append(sec.heading)
+        parts.extend(sec.paragraphs)
+        parts.extend(sec.bullets)
+        if sec.callout_title:
+            parts.append(sec.callout_title)
+        if sec.callout_body:
+            parts.append(sec.callout_body)
+    for pf in guide.pitfalls:
+        parts.extend((pf.title, pf.symptom, pf.root_cause_and_fix))
+    for q in guide.quiz:
+        parts.append(q.question)
+        parts.extend(q.options)
+        parts.append(q.explanation)
+    for faq in guide.faqs:
+        parts.extend((faq.question, faq.answer))
+    joined = "\n".join(parts)
+    if guide.locale == "en":
+        return len(_EN_WORD_RE.findall(joined))
+    return len(_CJK_RE.findall(joined))
+
+
+_AEO_ALLOWED_TAG_RE = re.compile(r"</?(?:strong|code|em)>", re.IGNORECASE)
+
+
+def _validate_aeo_capsule_safe(capsule: str) -> list[str]:
+    """Ensure raw HTML inside aeo_capsule only uses safe inline formatting tags."""
+    errors: list[str] = []
+    if _SVG_DANGEROUS_RE.search(capsule):
+        errors.append("aeo_capsule contains forbidden script, event handler, or javascript: URI")
+    stripped = _AEO_ALLOWED_TAG_RE.sub("", capsule)
+    if "<" in stripped or ">" in stripped:
+        errors.append("aeo_capsule contains disallowed HTML tag (only <strong>, <code>, <em> allowed)")
+    return errors
+
+
+def audit_guide_quality(guide: GuideData) -> list[str]:
+    """Run mechanical QA gates for standalone trilingual AI guides."""
+    issues: list[str] = []
+    min_prose = 1200 if guide.locale == "en" else 2500
+    prose_len = count_prose_from_guide(guide)
+    if prose_len < min_prose:
+        unit = "words" if guide.locale == "en" else "CJK chars"
+        issues.append(f"prose length {prose_len} {unit} < {min_prose} minimum")
+
+    max_title = 60 if guide.locale == "en" else 36
+    if len(guide.seo_title) > max_title:
+        issues.append(f"seo_title length {len(guide.seo_title)} > {max_title} SERP cap")
+    max_desc = 155 if guide.locale == "en" else 120
+    if len(guide.description) > max_desc:
+        issues.append(f"description length {len(guide.description)} > {max_desc} SERP cap")
+
+    issues.extend(_validate_aeo_capsule_safe(guide.aeo_capsule))
+    issues.extend(validate_svg_safe(guide.diagram_svg))
+
+    if len(guide.pitfalls) < 3:
+        issues.append(f"pitfalls count {len(guide.pitfalls)} < 3")
+    if len(guide.quiz) < 3:
+        issues.append(f"quiz count {len(guide.quiz)} < 3")
+    for idx, q in enumerate(guide.quiz):
+        if len(q.options) < 3:
+            issues.append(f"quiz[{idx}] must have >= 3 options")
+        if not (0 <= q.answer_index < len(q.options)):
+            issues.append(f"quiz[{idx}] answer_index {q.answer_index} out of range")
+    if len(guide.faqs) < 3:
+        issues.append(f"faqs count {len(guide.faqs)} < 3")
+
+    all_visible = json.dumps(
+        {
+            "badge": guide.badge,
+            "category_label": guide.category_label,
+            "seo_title": guide.seo_title,
+            "title": guide.title,
+            "short_title": guide.short_title,
+            "description": guide.description,
+            "summary": guide.summary,
+            "aeo_capsule": guide.aeo_capsule,
+            "audience": guide.audience,
+            "keywords": guide.keywords,
+            "takeaways": guide.takeaways,
+            "sections": [
+                (s.heading, s.paragraphs, s.bullets, s.callout_title, s.callout_body)
+                for s in guide.sections
+            ],
+            "diagram_caption": guide.diagram_caption,
+            "diagram_svg": guide.diagram_svg,
+            "comparison_table": (
+                guide.comparison_table.caption,
+                guide.comparison_table.headers,
+                guide.comparison_table.rows,
+            ),
+            "roadmap_table": (
+                guide.roadmap_table.caption,
+                guide.roadmap_table.headers,
+                guide.roadmap_table.rows,
+            ),
+            "pitfalls": [(p.title, p.symptom, p.root_cause_and_fix) for p in guide.pitfalls],
+            "quiz": [(q.question, q.options, q.explanation) for q in guide.quiz],
+            "faqs": [(f.question, f.answer) for f in guide.faqs],
+            "further_reading": [(r.title, r.note) for r in guide.further_reading],
+        },
+        ensure_ascii=False,
+    )
+
+    for slop in GUIDE_ANTISLOP_TERMS:
+        if slop in all_visible:
+            issues.append(f"guide contains banned anti-slop phrase: {slop!r}")
+
+    if guide.locale == "en":
+        leaks = _CJK_RE.findall(all_visible)
+        if leaks:
+            issues.append(f"English guide leaked CJK chars: {leaks[:8]}")
+    elif guide.locale == "zh-CN":
+        for bad in ZH_CN_BANNED_TERMS:
+            if bad in all_visible:
+                issues.append(f"zh-CN guide leaked Taiwan term: {bad!r}")
+        trad = sorted({c for c in all_visible if c in ZH_CN_BANNED_TRAD_CHARS})
+        if trad:
+            issues.append(f"zh-CN guide leaked Traditional chars: {trad[:10]}")
+
+    return issues
+
+
+def load_guide(guides_dir: Path, slug: str) -> LoadedGuide | None:
+    """Load a trilingual guide under strict Trilingual Atomic Publication Gate."""
+    gdir = guides_dir / slug
+    editions: dict[str, GuideData] = {}
+    statuses: dict[str, str | None] = {}
+    for loc in SUPPORTED_BOOK_LOCALES:
+        gpath = gdir / f"{loc}.json"
+        if not gpath.is_file():
+            statuses[loc] = None
+            continue
+        gd = parse_guide_json(json.loads(gpath.read_text(encoding="utf-8")))
+        if gd.slug != slug or gd.locale != loc:
+            raise ValueError(f"Guide metadata mismatch in {gpath}: got ({gd.slug}, {gd.locale})")
+        statuses[loc] = gd.status
+        editions[loc] = gd
+
+    pub_locales = [loc for loc, st in statuses.items() if st == "published"]
+    if 0 < len(pub_locales) < len(SUPPORTED_BOOK_LOCALES):
+        raise ValueError(
+            f"Trilingual Atomic Publication Gate violation for guide/{slug}: "
+            f"statuses={statuses}. All 3 locales must be 'published' before shipping."
+        )
+    if len(pub_locales) != len(SUPPORTED_BOOK_LOCALES):
+        return None
+    for loc in SUPPORTED_BOOK_LOCALES:
+        qa_issues = audit_guide_quality(editions[loc])
+        if qa_issues:
+            raise ValueError(f"Guide QA failed for {slug}/{loc}: {qa_issues}")
+    return LoadedGuide(slug=slug, editions=editions)
+
+
+def discover_guides(guides_dir: Path) -> list[LoadedGuide]:
+    """Discover and load all published trilingual guides sorted newest-first by date_published."""
+    if not guides_dir.is_dir():
+        return []
+    result: list[LoadedGuide] = []
+    for child in sorted(guides_dir.iterdir()):
+        if child.is_dir() and any(child.glob("*.json")):
+            loaded = load_guide(guides_dir, child.name)
+            if loaded is not None:
+                result.append(loaded)
+    result.sort(key=lambda g: (g.editions["zh-TW"].date_published, g.slug), reverse=True)
+    return result

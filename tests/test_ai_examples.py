@@ -319,10 +319,17 @@ class TestAiEngineeringExamples(unittest.TestCase):
         import io
         import json
 
+        from scripts.build_colab_notebooks import NOTEBOOK_SPECS
+
         nb_dir = REPO_ROOT / "notebooks" / "ai-engineering"
+        actual_files = sorted(p.name for p in nb_dir.glob("*.ipynb"))
+        expected_files = sorted(spec[0] for spec in NOTEBOOK_SPECS.values())
+        self.assertEqual(actual_files, expected_files, "Stale or missing Colab notebooks detected")
+
         for i in range(1, 11):
             ch_id = f"ch{i:02d}"
-            nb_path = nb_dir / f"{ch_id}.ipynb"
+            nb_file, display_name = NOTEBOOK_SPECS[ch_id]
+            nb_path = nb_dir / nb_file
             self.assertTrue(nb_path.is_file(), f"Missing Colab notebook: {nb_path}")
             raw = nb_path.read_text(encoding="utf-8")
             for leaked in ("C:\\Users\\", "/workspace/", "/home/antigravity/"):
@@ -330,6 +337,7 @@ class TestAiEngineeringExamples(unittest.TestCase):
 
             nb = json.loads(raw)
             self.assertEqual(nb.get("nbformat"), 4)
+            self.assertEqual(nb.get("metadata", {}).get("colab", {}).get("name"), display_name)
             cells = nb.get("cells", [])
             self.assertGreaterEqual(len(cells), 4)
 
@@ -338,7 +346,7 @@ class TestAiEngineeringExamples(unittest.TestCase):
             )
             self.assertIn(f"https://ai-purplemaple.com/learn/books/ai-engineering/{ch_id}.html", md_joined)
             self.assertIn(
-                f"https://colab.research.google.com/github/tbpfs/learning/blob/main/notebooks/ai-engineering/{ch_id}.ipynb",
+                f"https://colab.research.google.com/github/tbpfs/learning/blob/main/notebooks/ai-engineering/{nb_file}",
                 md_joined,
             )
 
@@ -349,8 +357,8 @@ class TestAiEngineeringExamples(unittest.TestCase):
                 for cell in cells:
                     if cell.get("cell_type") == "code":
                         src = "".join(cell.get("source", []))
-                        exec(compile(src, f"{ch_id}.ipynb", "exec"), ns, ns)
-            self.assertGreater(len(buf.getvalue().strip()), 0, f"Empty stdout from {ch_id}.ipynb")
+                        exec(compile(src, nb_file, "exec"), ns, ns)
+            self.assertGreater(len(buf.getvalue().strip()), 0, f"Empty stdout from {nb_file}")
 
 
 if __name__ == "__main__":

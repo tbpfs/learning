@@ -170,6 +170,8 @@ class TestLearningExamples(unittest.TestCase):
             self.assertIn("匿名滿意度回饋", html_text)
             self.assertIn("https://www.facebook.com/share/g/19jsJ8crsC/", html_text)
             self.assertNotIn("914880435669061", html_text)
+            self.assertIn('id="ai-guides"', html_text)
+            self.assertIn("guides/claude-certifications-30-day-guide.html", html_text)
             self.assertIn('id="purple-maple-press"', html_text)
             self.assertIn("/learn/assets/cover-ai-engineering.webp", html_text)
             self.assertIn("/learn/assets/cover-python-dsa.webp", html_text)
@@ -205,7 +207,7 @@ class TestLearningExamples(unittest.TestCase):
             self.assertIsNotNone(idx_ld_match)
             idx_ld = json.loads(idx_ld_match.group(1))
             self.assertEqual(idx_ld["@type"], "Course")
-            self.assertEqual(len(idx_ld["hasPart"]), 7)
+            self.assertEqual(len(idx_ld["hasPart"]), 8)
             self.assertEqual(idx_ld["speakable"]["@type"], "SpeakableSpecification")
             self.assertIn('class="aeo-capsule"', html_text)
             self.assertIn(':has(ins[data-ad-status="unfilled"])', html_text)
@@ -381,15 +383,16 @@ class TestLearningExamples(unittest.TestCase):
                 self.assertTrue(ap.is_file(), f"Missing copied asset {asset_name}")
                 self.assertLess(ap.stat().st_size, 100_000, f"Asset {asset_name} exceeds 100 KB")
 
-            # 1) Exact 57 canonical HTML URLs in sitemap.xml (24 legacy + 3 Book 1 covers + 30 Book 1 Ch.01-10)
+            # 1) Exact 60 canonical HTML URLs in sitemap.xml (24 legacy + 3 AI guide + 3 Book 1 covers + 30 Book 1 Ch.01-10)
             sitemap = (root / "sitemap.xml").read_text(encoding="utf-8")
             locs = re.findall(r"<loc>(.*?)</loc>", sitemap)
-            self.assertEqual(len(locs), 57, f"Expected 57 URLs in sitemap.xml, got {len(locs)}")
-            self.assertEqual(len(set(locs)), 57)
+            self.assertEqual(len(locs), 60, f"Expected 60 URLs in sitemap.xml, got {len(locs)}")
+            self.assertEqual(len(set(locs)), 60)
 
             ch_ids = ("ch01", "ch02", "ch03", "ch04", "ch05", "ch06", "ch07")
             all_pages: tuple[str | None, ...] = (
                 None,
+                "guides/claude-certifications-30-day-guide.html",
                 *(f"{cid}.html" for cid in ch_ids),
                 "books/ai-engineering/",
                 "books/ai-engineering/ch01.html",
@@ -451,6 +454,39 @@ class TestLearningExamples(unittest.TestCase):
                     dc = _DomCounter()
                     dc.feed(raw_html)
                     self.assertLess(dc.n, 1500, f"{loc_code}/{page_fn or 'index.html'} DOM={dc.n} >= 1500")
+
+                    # Standalone AI Guide invariants
+                    if page_fn == "guides/claude-certifications-30-day-guide.html":
+                        self.assertIn('data-fb-mode="local"', raw_html)
+                        self.assertIn('id="readProgressBar"', raw_html)
+                        self.assertIn('class="diagram-figure"', raw_html)
+                        self.assertIn("<svg ", raw_html)
+                        self.assertEqual(raw_html.count('class="quiz-card"'), 5)
+                        for code_tok in ("CCAO-F", "CCDV-F", "CCAR-F", "CCAR-P", "CCDV-P"):
+                            self.assertIn(code_tok, raw_html)
+                        ld_m = re.search(
+                            r'<script type="application/ld\+json">\s*(\{.*?\})\s*</script>',
+                            raw_html,
+                            re.DOTALL,
+                        )
+                        self.assertIsNotNone(ld_m)
+                        g_types = {n["@type"]: n for n in json.loads(ld_m.group(1))["@graph"]}
+                        self.assertIn("TechArticle", g_types)
+                        self.assertIn("FAQPage", g_types)
+                        self.assertEqual(len(g_types["FAQPage"]["mainEntity"]), 5)
+                        self.assertEqual(len(g_types["BreadcrumbList"]["itemListElement"]), 3)
+                        if loc_code == "en":
+                            self.assertIn("<strong>Target Audience: </strong>", raw_html)
+                            self.assertIn("<strong>Common Failure Symptom: </strong>", raw_html)
+                            self.assertIn("<strong>Root Cause &amp; Winning Strategy: </strong>", raw_html)
+                        m_gt = re.search(r"<title>(.*?)</title>", raw_html, re.S)
+                        m_gd = re.search(r'<meta name="description" content="([^"]*)"', raw_html)
+                        self.assertIsNotNone(m_gt)
+                        self.assertIsNotNone(m_gd)
+                        max_gt = 60 if loc_code == "en" else 36
+                        max_gd = 155 if loc_code == "en" else 120
+                        self.assertLessEqual(len(m_gt.group(1).strip()), max_gt)
+                        self.assertLessEqual(len(m_gd.group(1).strip()), max_gd)
 
                     # Book 1 Cover Page invariants
                     if page_fn == "books/ai-engineering/":
@@ -544,13 +580,13 @@ class TestLearningExamples(unittest.TestCase):
                             prose = re.sub(r"<svg\b[^>]*>.*?</svg>", "", prose, flags=re.DOTALL)
                             prose = re.sub(r"<[^>]+>", " ", prose)
                             en_words = re.findall(r"[A-Za-z][A-Za-z0-9'-]*", prose)
-                            min_words = 1200 if page_fn.startswith("books/") else 600
+                            min_words = 1200 if (page_fn.startswith("books/") or page_fn.startswith("guides/")) else 600
                             self.assertGreaterEqual(
                                 len(en_words),
                                 min_words,
                                 f"en/{page_fn} prose word count {len(en_words)} < {min_words}",
                             )
-                            if not page_fn.startswith("books/"):
+                            if not page_fn.startswith("books/") and not page_fn.startswith("guides/"):
                                 self.assertIn('href="/learn/en/"', raw_html)
                                 ld_m = re.search(
                                     r'<script type="application/ld\+json">\s*(\{.*?\})\s*</script>',
@@ -588,7 +624,7 @@ class TestLearningExamples(unittest.TestCase):
                             prose = re.sub(r"<svg\b[^>]*>.*?</svg>", "", prose, flags=re.DOTALL)
                             prose = re.sub(r"<[^>]+>", "", prose)
                             cjk_cnt = len(re.findall(r"[\u4e00-\u9fff]", prose))
-                            min_cjk = 2500 if page_fn.startswith("books/") else 1200
+                            min_cjk = 2500 if (page_fn.startswith("books/") or page_fn.startswith("guides/")) else 1200
                             self.assertGreaterEqual(
                                 cjk_cnt,
                                 min_cjk,
@@ -596,6 +632,7 @@ class TestLearningExamples(unittest.TestCase):
                             )
 
                     elif loc_code == "zh-TW" and page_fn in (
+                        "guides/claude-certifications-30-day-guide.html",
                         "books/ai-engineering/ch01.html",
                         "books/ai-engineering/ch02.html",
                         "books/ai-engineering/ch03.html",
@@ -615,11 +652,14 @@ class TestLearningExamples(unittest.TestCase):
                         cjk_cnt = len(re.findall(r"[\u4e00-\u9fff]", prose))
                         self.assertGreaterEqual(cjk_cnt, 2500, f"zh-TW {page_fn} CJK {cjk_cnt} < 2500")
 
-            # 3) Verify llms.txt references all 3 language editions + Book 1 Ch.01-10
+            # 3) Verify llms.txt references all 3 language editions + AI Guide + Book 1 Ch.01-10
             llms_txt = (root / "llms.txt").read_text(encoding="utf-8")
             for url_marker in (
                 "https://ai-purplemaple.com/learn/zh-cn/",
                 "https://ai-purplemaple.com/learn/en/",
+                "https://ai-purplemaple.com/learn/guides/claude-certifications-30-day-guide.html",
+                "https://ai-purplemaple.com/learn/zh-cn/guides/claude-certifications-30-day-guide.html",
+                "https://ai-purplemaple.com/learn/en/guides/claude-certifications-30-day-guide.html",
                 "https://ai-purplemaple.com/learn/books/ai-engineering/",
                 "https://ai-purplemaple.com/learn/books/ai-engineering/ch01.html",
                 "https://ai-purplemaple.com/learn/books/ai-engineering/ch02.html",
@@ -636,12 +676,12 @@ class TestLearningExamples(unittest.TestCase):
             ):
                 self.assertIn(url_marker, llms_txt)
 
-            # 4) Verify .github/workflows/pages.yml IndexNow JSON payload matches sitemap.xml + llms*.txt EXACTLY (59 URLs)
+            # 4) Verify .github/workflows/pages.yml IndexNow JSON payload matches sitemap.xml + llms*.txt EXACTLY (62 URLs)
             wf_text = (REPO_ROOT / ".github" / "workflows" / "pages.yml").read_text(encoding="utf-8")
             m_json = re.search(r"-d\s*'(\{.*?\})'", wf_text, flags=re.DOTALL)
             self.assertIsNotNone(m_json, "IndexNow JSON payload missing in pages.yml")
             idx_payload = json.loads(m_json.group(1))
-            self.assertEqual(len(idx_payload["urlList"]), 59)
+            self.assertEqual(len(idx_payload["urlList"]), 62)
             expected_indexnow = set(locs) | {
                 "https://ai-purplemaple.com/learn/llms.txt",
                 "https://ai-purplemaple.com/learn/llms-full.txt",
@@ -687,7 +727,7 @@ class TestLearningExamples(unittest.TestCase):
                     self.assertIn(f'<time datetime="{expected_pub}">{expected_pub}</time>', page_html)
                 if "books/ai-engineering/ch01.html" in rel_page:
                     self.assertIn(
-                        "https://colab.research.google.com/github/tbpfs/learning/blob/main/notebooks/ai-engineering/ch01.ipynb",
+                        "https://colab.research.google.com/github/tbpfs/learning/blob/main/notebooks/ai-engineering/ai-engineer-ch01-bpe-tokenizer-attention.ipynb",
                         page_html,
                     )
 
@@ -698,7 +738,7 @@ class TestLearningExamples(unittest.TestCase):
             ):
                 cover_html = (root / cover_rel).read_text(encoding="utf-8")
                 self.assertIn(
-                    "https://colab.research.google.com/github/tbpfs/learning/blob/main/notebooks/ai-engineering/ch01.ipynb",
+                    "https://colab.research.google.com/github/tbpfs/learning/blob/main/notebooks/ai-engineering/ai-engineer-ch01-bpe-tokenizer-attention.ipynb",
                     cover_html,
                 )
 

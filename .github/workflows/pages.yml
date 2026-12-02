@@ -64,6 +64,7 @@ jobs:
               "keyLocation": "https://ai-purplemaple.com/7f4e9c2a8b1d6035e4a92c7f1b8d3e60.txt",
               "urlList": [
                 "https://ai-purplemaple.com/learn/",
+                "https://ai-purplemaple.com/learn/guides/claude-certifications-30-day-guide.html",
                 "https://ai-purplemaple.com/learn/ch01.html",
                 "https://ai-purplemaple.com/learn/ch02.html",
                 "https://ai-purplemaple.com/learn/ch03.html",
@@ -83,6 +84,7 @@ jobs:
                 "https://ai-purplemaple.com/learn/books/ai-engineering/ch09.html",
                 "https://ai-purplemaple.com/learn/books/ai-engineering/ch10.html",
                 "https://ai-purplemaple.com/learn/zh-cn/",
+                "https://ai-purplemaple.com/learn/zh-cn/guides/claude-certifications-30-day-guide.html",
                 "https://ai-purplemaple.com/learn/zh-cn/ch01.html",
                 "https://ai-purplemaple.com/learn/zh-cn/ch02.html",
                 "https://ai-purplemaple.com/learn/zh-cn/ch03.html",
@@ -102,6 +104,7 @@ jobs:
                 "https://ai-purplemaple.com/learn/zh-cn/books/ai-engineering/ch09.html",
                 "https://ai-purplemaple.com/learn/zh-cn/books/ai-engineering/ch10.html",
                 "https://ai-purplemaple.com/learn/en/",
+                "https://ai-purplemaple.com/learn/en/guides/claude-certifications-30-day-guide.html",
                 "https://ai-purplemaple.com/learn/en/ch01.html",
                 "https://ai-purplemaple.com/learn/en/ch02.html",
                 "https://ai-purplemaple.com/learn/en/ch03.html",
