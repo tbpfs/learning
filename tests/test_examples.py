@@ -798,6 +798,45 @@ class TestLearningExamples(unittest.TestCase):
         u_empty = build_books_ap_search_url("///")
         self.assertTrue(u_empty.startswith("https://www.books.com.tw/exep/assp.php/tbpfs1/?utm_source="))
 
+    def test_algo_lab_interactive_visualizers_all_7_chapters_trilingual(self) -> None:
+        import json
+        import subprocess
+        from build_site import build_site
+
+        repo_root = Path(__file__).resolve().parent.parent
+        js_path = repo_root / "assets" / "algo-lab.js"
+        self.assertTrue(js_path.is_file(), "Missing assets/algo-lab.js")
+        chk = subprocess.run(["node", "--check", str(js_path)], capture_output=True, text=True)
+        self.assertEqual(chk.returncode, 0, f"JS syntax error in algo-lab.js:\n{chk.stderr}")
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            root = Path(tmpdir)
+            build_site(root)
+            self.assertTrue((root / "assets" / "algo-lab.js").is_file(), "algo-lab.js not copied into _site/assets/")
+
+            for locale, subdir in (("zh-TW", ""), ("zh-CN", "zh-cn"), ("en", "en")):
+                for i in range(1, 8):
+                    ch_id = f"ch{i:02d}"
+                    page = (root / subdir / f"{ch_id}.html") if subdir else (root / f"{ch_id}.html")
+                    raw = page.read_text(encoding="utf-8")
+                    self.assertIn('id="algo-lab"', raw)
+                    self.assertIn('id="algoLabApp"', raw)
+                    self.assertIn('/learn/assets/algo-lab.js?v=20261203-r1', raw)
+                    m = re.search(r'<script type="application/json" id="algoLabData">(.*?)</script>', raw, re.S)
+                    self.assertIsNotNone(m, f"Missing algoLabData JSON in {page}")
+                    payload = json.loads(m.group(1))
+                    self.assertEqual(payload["chapter"], ch_id)
+                    self.assertEqual(payload["locale"], locale)
+                    self.assertGreaterEqual(len(payload["presets"]), 2)
+                    self.assertGreaterEqual(len(payload["code"]), 1)
+                    self.assertGreaterEqual(len(payload["msg"]), 4)
+                    if locale == "en":
+                        self.assertFalse(re.search(r"[\u4e00-\u9fff]", m.group(1)), f"CJK leaked in en {ch_id} Algo Lab")
+
+            # Book 1 pages should not unnecessarily load DSA algo-lab.js
+            book1 = (root / "books" / "ai-engineering" / "ch01.html").read_text(encoding="utf-8")
+            self.assertNotIn("algo-lab.js", book1)
+
 
 if __name__ == "__main__":
     unittest.main()

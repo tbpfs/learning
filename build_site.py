@@ -43,6 +43,10 @@ from book_models import (  # noqa: E402
     discover_guides,
     validate_svg_safe,
 )
+from algo_lab_i18n import (  # noqa: E402
+    ALGO_LAB_LOCALES,
+    get_chapter_algo_payload,
+)
 from chapter_content import CHAPTERS, ChapterSpec, ComparisonTable  # noqa: E402
 from i18n import (  # noqa: E402
     LOCALE_BY_CODE,
@@ -2473,6 +2477,460 @@ def render_shared_styles() -> str:
         position: static;
       }
     }
+    /* Interactive Algorithm Visualizer (Algo Lab — O'Reilly x MIT Press Editorial Style) */
+    .algo-lab-card {
+      border-top: 3px solid var(--accent);
+    }
+    .al-head-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem;
+      margin-bottom: 0.5rem;
+    }
+    .al-progress {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.8rem;
+      font-family: var(--font-mono);
+      color: var(--muted);
+    }
+    .al-done-pill {
+      display: inline-block;
+      padding: 0.14rem 0.5rem;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent-strong);
+      border: 1px solid #b7e1c4;
+      font-weight: 700;
+    }
+    .al-subtitle {
+      margin: 0 0 1rem;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+    .al-preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.45rem;
+      margin-bottom: 1rem;
+    }
+    .al-preset-label {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .al-preset-btn {
+      padding: 0.36rem 0.72rem;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+    .al-preset-btn:hover {
+      border-color: var(--accent);
+    }
+    .al-preset-btn.is-active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+    .al-workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+      gap: 1rem;
+      align-items: stretch;
+    }
+    .al-stage-panel {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-height: 230px;
+      padding: 1rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg);
+      overflow-x: auto;
+    }
+    .al-svg {
+      display: block;
+      width: 100%;
+      max-width: 540px;
+      height: auto;
+      margin: 0 auto;
+    }
+    .al-code-panel {
+      display: flex;
+      flex-direction: column;
+      border-radius: 8px;
+      border: 1px solid var(--code-border);
+      background: var(--code-bg);
+      color: var(--code-text);
+      overflow: hidden;
+    }
+    .al-code-head {
+      padding: 0.5rem 0.8rem;
+      background: var(--code-toolbar);
+      border-bottom: 1px solid var(--code-border);
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      color: var(--code-muted);
+    }
+    .al-code-body {
+      padding: 0.55rem 0;
+      font-family: var(--font-mono);
+      font-size: 0.79rem;
+      line-height: 1.62;
+      overflow-x: auto;
+      flex: 1 1 auto;
+    }
+    .al-code-line {
+      display: flex;
+      gap: 0.65rem;
+      padding: 0.12rem 0.8rem;
+      border-left: 3px solid transparent;
+      white-space: pre;
+    }
+    .al-code-line.is-active {
+      background: rgba(20, 108, 53, 0.34);
+      border-left-color: #4ade80;
+      color: #ffffff;
+    }
+    .al-ln {
+      min-width: 1.5rem;
+      text-align: right;
+      color: #6b768d;
+      user-select: none;
+    }
+    .al-vars-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.45rem;
+      margin-top: 0.85rem;
+      padding: 0.6rem 0.85rem;
+      border-radius: 6px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      font-size: 0.82rem;
+    }
+    .al-vars-title {
+      font-weight: 700;
+      color: var(--text);
+      margin-right: 0.25rem;
+    }
+    .al-var-pill {
+      display: inline-block;
+      padding: 0.16rem 0.52rem;
+      border-radius: 4px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--text);
+    }
+    .al-note {
+      margin: 0.75rem 0 0;
+      padding: 0.72rem 0.95rem;
+      border-radius: 6px;
+      border-left: 4px solid var(--accent);
+      background: var(--accent-soft);
+      color: #14532d;
+      font-size: 0.92rem;
+      font-weight: 600;
+      line-height: 1.6;
+    }
+    .al-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+      margin-top: 0.9rem;
+    }
+    .al-ctrl-btn {
+      min-height: 36px;
+      padding: 0.42rem 0.85rem;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .al-ctrl-btn:hover:not(:disabled) {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .al-ctrl-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .al-ctrl-btn.is-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+    .al-ctrl-btn.is-primary:hover {
+      background: var(--accent-strong);
+      color: #ffffff;
+    }
+    .al-scrub-wrap {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      flex: 1 1 200px;
+      min-width: 170px;
+    }
+    .al-scrub {
+      flex: 1 1 auto;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+    .al-step-text {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .al-speed-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .al-speed-select {
+      min-height: 34px;
+      padding: 0.2rem 0.45rem;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+    }
+    .al-kbd-hint {
+      margin: 0.6rem 0 0;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .al-subhead {
+      font-size: 0.76rem;
+      font-weight: 700;
+      font-family: var(--font-mono);
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 0.4rem;
+    }
+    .al-tape {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.45rem;
+    }
+    .al-cell {
+      min-width: 48px;
+      padding: 0.38rem 0.45rem;
+      border-radius: 6px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface);
+      text-align: center;
+      transition: transform 0.16s ease, background 0.16s ease, opacity 0.16s ease;
+    }
+    .al-cell.al-active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      transform: translateY(-2px);
+    }
+    .al-cell.al-done {
+      border-color: var(--accent);
+      background: var(--accent);
+      color: #ffffff;
+    }
+    .al-cell.al-done .al-cell-idx,
+    .al-cell.al-done .al-cell-tag { color: #d8f5e3; }
+    .al-cell.al-warn {
+      border-color: var(--warning);
+      background: #fef3c7;
+    }
+    .al-cell.al-err {
+      border-color: var(--danger);
+      background: #fee2e2;
+    }
+    .al-cell.al-dim {
+      opacity: 0.35;
+    }
+    .al-cell-idx {
+      display: block;
+      font-size: 0.68rem;
+      font-family: var(--font-mono);
+      color: var(--muted);
+    }
+    .al-cell-val {
+      display: block;
+      font-size: 1rem;
+      font-weight: 700;
+      font-family: var(--font-mono);
+    }
+    .al-cell-tag {
+      display: block;
+      min-height: 0.9rem;
+      font-size: 0.68rem;
+      font-weight: 700;
+      font-family: var(--font-mono);
+      color: var(--accent-strong);
+    }
+    .al-ch02-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.4fr) minmax(110px, 0.8fr);
+      gap: 1rem;
+      align-items: start;
+    }
+    .al-stack-box {
+      min-height: 120px;
+      padding: 0.5rem;
+      border: 2px solid var(--border-strong);
+      border-top: none;
+      border-radius: 0 0 8px 8px;
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      gap: 0.35rem;
+    }
+    .al-stack-frame {
+      padding: 0.3rem 0.5rem;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      text-align: center;
+      font-family: var(--font-mono);
+      font-weight: 700;
+    }
+    .al-stack-frame.is-top {
+      border-color: var(--warning);
+      background: #fef3c7;
+    }
+    .al-bars {
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 0.55rem;
+      min-height: 165px;
+      padding-top: 1rem;
+    }
+    .al-bar-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.3rem;
+      flex: 0 1 46px;
+    }
+    .al-bar {
+      width: 100%;
+      min-width: 34px;
+      border-radius: 5px 5px 0 0;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding-top: 0.25rem;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #ffffff;
+      background: #57534e;
+    }
+    .al-bar.is-active { background: #b45309; }
+    .al-bar.is-hit { background: var(--accent); }
+    .al-bar.is-dim { opacity: 0.4; }
+    .al-bar-idx {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+    .al-kv-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+    .al-kv {
+      display: inline-block;
+      padding: 0.22rem 0.55rem;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+    }
+    .al-kv.is-hit {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent-strong);
+      font-weight: 700;
+    }
+    .al-graph-meta {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.75rem;
+      margin-top: 0.5rem;
+      padding-top: 0.6rem;
+      border-top: 1px dashed var(--border);
+    }
+    .al-dp-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      background: var(--surface);
+    }
+    .al-dp-table th,
+    .al-dp-table td {
+      border: 1px solid var(--border);
+      padding: 0.38rem 0.45rem;
+      text-align: center;
+    }
+    .al-dp-table th {
+      background: var(--surface-alt);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .al-dp-table td.is-cur {
+      background: var(--accent);
+      color: #ffffff;
+      font-weight: 700;
+    }
+    .al-dp-table td.is-ref {
+      background: #fef3c7;
+      color: #92400e;
+      font-weight: 700;
+    }
+    .al-empty {
+      font-size: 0.8rem;
+      color: var(--muted);
+      text-align: center;
+      padding: 0.4rem;
+    }
+    @media (max-width: 820px) {
+      .al-workspace {
+        grid-template-columns: 1fr;
+      }
+      .al-ch02-grid,
+      .al-graph-meta {
+        grid-template-columns: 1fr;
+      }
+    }
     @media (max-width: 640px) {
       .container {
         padding: 1.5rem 1rem 3rem;
@@ -4441,6 +4899,60 @@ def render_index_page(
 """
 
 
+def render_algo_lab_section(locale_code: str, ch: ChapterSpec) -> str:
+    """Render the zero-dependency interactive step-by-step algorithm visualizer card for Ch.01-Ch.07."""
+    pack = ALGO_LAB_LOCALES[locale_code]
+    payload = get_chapter_algo_payload(locale_code, ch.id)
+    payload_json = json.dumps(payload, ensure_ascii=False).replace("</", "<\\/")
+    heading = html.escape(pack["heading_tpl"].format(badge=ch.badge))
+    return f"""      <section class="chapter-card algo-lab-card" id="algo-lab" aria-labelledby="algo-lab-heading">
+        <div id="algoLabApp" tabindex="0">
+          <div class="al-head-row">
+            <h2 id="algo-lab-heading" style="margin:0;">{heading}</h2>
+            <div class="al-progress" id="algoLabProgress" aria-live="polite"></div>
+          </div>
+          <p class="al-subtitle">{html.escape(pack["subtitle"])}</p>
+          <div class="al-preset-row">
+            <span class="al-preset-label">{html.escape(pack["label_preset"])}</span>
+            <div id="algoLabPresets" style="display:flex;flex-wrap:wrap;gap:0.45rem;"></div>
+          </div>
+          <div class="al-workspace">
+            <div class="al-stage-panel" id="algoLabStage"></div>
+            <div class="al-code-panel">
+              <div class="al-code-head">{html.escape(pack["label_code_head"])}</div>
+              <div class="al-code-body" id="algoLabCode"></div>
+            </div>
+          </div>
+          <div class="al-vars-bar">
+            <span class="al-vars-title">{html.escape(pack["label_vars"])}:</span>
+            <div id="algoLabVars" style="display:flex;flex-wrap:wrap;gap:0.4rem;"></div>
+          </div>
+          <p class="al-note" id="algoLabNote" aria-live="polite"></p>
+          <div class="al-controls">
+            <button type="button" class="al-ctrl-btn" id="algoBtnReset">⏮ {html.escape(pack["btn_reset"])}</button>
+            <button type="button" class="al-ctrl-btn" id="algoBtnPrev">◀ {html.escape(pack["btn_prev"])}</button>
+            <button type="button" class="al-ctrl-btn is-primary" id="algoBtnPlay" aria-pressed="false">▶ {html.escape(pack["btn_play"])}</button>
+            <button type="button" class="al-ctrl-btn" id="algoBtnNext">{html.escape(pack["btn_next"])} ▶</button>
+            <div class="al-scrub-wrap">
+              <input type="range" class="al-scrub" id="algoLabScrub" min="0" max="1" value="0" aria-label="Step Timeline">
+              <span class="al-step-text" id="algoLabStepText">1 / 1</span>
+            </div>
+            <label class="al-speed-wrap">
+              <span>{html.escape(pack["label_speed"])}</span>
+              <select class="al-speed-select" id="algoLabSpeed">
+                <option value="1500">0.5x</option>
+                <option value="900" selected>1x</option>
+                <option value="450">2x</option>
+              </select>
+            </label>
+          </div>
+          <p class="al-kbd-hint">{html.escape(pack["kbd_hint"])}</p>
+        </div>
+        <noscript><p class="al-note">{html.escape(pack["noscript_fallback"])}</p></noscript>
+        <script type="application/json" id="algoLabData">{payload_json}</script>
+      </section>"""
+
+
 def render_chapter_page(
     locale_code: str,
     ui: dict[str, Any],
@@ -4557,6 +5069,7 @@ def render_chapter_page(
     <nav class="section-subnav" aria-label="{html.escape(ui["section_subnav_aria"])}">
       <span>{html.escape(ui["section_subnav_label"])}</span>
       <a href="#intro">{html.escape(ui["nav_intro"])}</a>
+      <a href="#algo-lab">{html.escape(ALGO_LAB_LOCALES[locale_code]["nav_label"])}</a>
       <a href="#video-lecture">{html.escape(ui["nav_video"])}</a>
       <a href="#comparison">{html.escape(ui["nav_comparison"])}</a>
       <a href="#walkthrough">{html.escape(ui["nav_walkthrough"])}</a>
@@ -4582,6 +5095,8 @@ def render_chapter_page(
           {render_dates_meta_html(locale_code, DSA_DATE_PUBLISHED, ch.lastmod)}
         </div>
       </article>
+
+{render_algo_lab_section(locale_code, ch)}
 
 {render_video_lecture_section(ch, ui, yt_videos)}
 
@@ -4626,6 +5141,7 @@ def render_chapter_page(
   </div>
 
 {render_copy_script(ui, include_cms_fetch=False)}
+  <script defer src="{html.escape(asset_root_href("assets/algo-lab.js"))}?v=20261203-r1"></script>
 </body>
 </html>
 """
