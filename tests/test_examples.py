@@ -685,6 +685,22 @@ class TestLearningExamples(unittest.TestCase):
                 self.assertIn(f'type="application/rss+xml" href="{expected_rss}"', page_html)
                 if expected_pub:
                     self.assertIn(f'<time datetime="{expected_pub}">{expected_pub}</time>', page_html)
+                if "books/ai-engineering/ch01.html" in rel_page:
+                    self.assertIn(
+                        "https://colab.research.google.com/github/tbpfs/learning/blob/main/notebooks/ai-engineering/ch01.ipynb",
+                        page_html,
+                    )
+
+            for cover_rel in (
+                "books/ai-engineering/index.html",
+                "zh-cn/books/ai-engineering/index.html",
+                "en/books/ai-engineering/index.html",
+            ):
+                cover_html = (root / cover_rel).read_text(encoding="utf-8")
+                self.assertIn(
+                    "https://colab.research.google.com/github/tbpfs/learning/blob/main/notebooks/ai-engineering/ch01.ipynb",
+                    cover_html,
+                )
 
             # 6) Verify Dual License (Code MIT / Book Prose All Rights Reserved) & footer/JSON-LD copyright
             lic_text = (Path(__file__).resolve().parent.parent / "LICENSE").read_text(encoding="utf-8")

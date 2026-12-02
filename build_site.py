@@ -441,6 +441,8 @@ UI_ZH_TW: dict[str, Any] = {
     "book_status_serializing": "連載中（已上線 {pub}/{total} 章）",
     "book_status_completed": "全書完結（共 {total} 章免費開放）",
     "book_status_complete": "全書完結（共 7 章）",
+    "cta_open_colab": "在 Google Colab 免費執行 ↗",
+    "cta_open_colab_book": "Google Colab 實戰練習本 ↗",
     "book_cta_open": "翻開專書目錄 →",
     "book_cta_start_ch01": "從 Ch.01 開始讀",
     "book_cta_read_dsa": "前往下方 7 章完整目錄 ↓",
@@ -3238,6 +3240,14 @@ def build_book_chapter_json_ld(
     }
 
 
+def colab_notebook_url(book_id: str, chapter_id: str) -> str | None:
+    """Return official GitHub-backed Google Colab launch URL when the chapter notebook exists."""
+    nb_path = REPO_ROOT / "notebooks" / book_id / f"{chapter_id}.ipynb"
+    if nb_path.is_file():
+        return f"https://colab.research.google.com/github/tbpfs/learning/blob/main/notebooks/{book_id}/{chapter_id}.ipynb"
+    return None
+
+
 def render_book_index_page(
     locale_code: str,
     ui: dict[str, Any],
@@ -3265,6 +3275,12 @@ def render_book_index_page(
     fb_cta = (
         f'\n            <a class="btn btn-secondary" href="{FB_GROUP_URL}" target="_blank" rel="noopener noreferrer">{html.escape(ui["cta_fb_group"])}</a>'
         if locale_code in ("zh-TW", "zh-CN")
+        else ""
+    )
+    first_colab = colab_notebook_url(meta.id, book.published_chapter_ids[0]) if book.published_chapter_ids else None
+    colab_book_cta = (
+        f'\n            <a class="btn btn-secondary" href="{html.escape(first_colab)}" target="_blank" rel="noopener noreferrer">{html.escape(ui["cta_open_colab_book"])}</a>'
+        if first_colab
         else ""
     )
 
@@ -3362,7 +3378,7 @@ def render_book_index_page(
           <p><strong>{html.escape(ui["book_audience_label"])}</strong>{html.escape(meta.audience[locale_code])}</p>
           <div class="cta-group">
             {start_cta}
-            <span class="book-pill" style="align-self: center;">{html.escape(status_label)}</span>{fb_cta}
+            <span class="book-pill" style="align-self: center;">{html.escape(status_label)}</span>{colab_book_cta}{fb_cta}
             <a class="btn btn-secondary" href="https://github.com/tbpfs/learning" target="_blank" rel="noopener noreferrer">{html.escape(ui["cta_github"])}</a>
           </div>
         </div>
@@ -3397,6 +3413,12 @@ def render_book_chapter_page(
     svg_errors = validate_svg_safe(ch.diagram_svg)
     if svg_errors:
         raise ValueError(f"Invalid diagram_svg in {book.meta.id}/{locale_code}/{ch.chapter_id}: {svg_errors}")
+    ch_colab_url = colab_notebook_url(book.meta.id, ch.chapter_id)
+    colab_ch_cta = (
+        f'\n        <a class="btn btn-secondary" href="{html.escape(ch_colab_url)}" target="_blank" rel="noopener noreferrer">{html.escape(ui["cta_open_colab"])}</a>'
+        if ch_colab_url
+        else ""
+    )
 
     loc = LOCALE_BY_CODE[locale_code]
     meta = book.meta
@@ -3594,7 +3616,7 @@ def render_book_chapter_page(
         {render_dates_meta_html(locale_code, meta.date_published, ch.lastmod)}
       </div>
       <div class="cta-group">
-        <a class="btn btn-primary" href="#code-section">{html.escape(ui["book_nav_code"])}</a>
+        <a class="btn btn-primary" href="#code-section">{html.escape(ui["book_nav_code"])}</a>{colab_ch_cta}
         <a class="btn btn-secondary" href="https://github.com/tbpfs/learning/blob/main/{html.escape(ch.example_file)}" target="_blank" rel="noopener noreferrer">{html.escape(ui["cta_chapter_github"])}</a>
         <a class="btn btn-secondary" href="{book_href}">{html.escape(ui["book_pager_home"])}</a>
       </div>

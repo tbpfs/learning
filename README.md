@@ -24,10 +24,23 @@ https://www.youtube.com/playlist?list=PLhxdaTcUMi3nRM5mtOdQgO4VEtAEsTiYd
 
 線上互動教學與程式碼預覽網站：https://ai-purplemaple.com/learn/
 
-## 📕 全新完結免費專書：《AI 工程師實戰聖經》（全 10 章・三語免費開源）
+## 📕 全新完結免費專書：《AI 工程師實戰聖經》（全 10 章・三語免費開源＋一鍵 Google Colab 雲端實作）
 
 - **全書封面、10 週自學路線、職缺技能矩陣與面試題庫**：[《AI 工程師實戰聖經：從 RAG、Agent 到 LLMOps 零框架硬核指南》](https://ai-purplemaple.com/learn/books/ai-engineering/)（[简体中文](https://ai-purplemaple.com/learn/zh-cn/books/ai-engineering/) ｜ [English](https://ai-purplemaple.com/learn/en/books/ai-engineering/)）
-- 全書 10 章均附 **Python 3.12 零外部依賴實機驗證原始碼**（`examples/ai_engineering/`）與完整自動化測試（`tests/test_ai_examples.py`），涵蓋 Transformer / Tokenization、結構化輸出與上下文預算、Hybrid RAG、RAG 評測、Agent 狀態機、MCP Server、防 Prompt Injection、地端 LLM 調度、Spec-Driven 開發與 LLMOps 熔斷路由。
+- 全書 10 章均附 **Python 3.12 零外部依賴實機驗證原始碼**（`examples/ai_ch01_*.py` ～ `ai_ch10_*.py`）與**免裝環境一鍵 Google Colab 練習本**（`notebooks/ai-engineering/ch01.ipynb` ～ `ch10.ipynb`）：
+
+| 章節 | 線上圖文講義（含架構圖解與面試題） | 一鍵免安裝雲端執行 | 原始碼 |
+| :---: | :--- | :---: | :--- |
+| **Ch.01** | [LLM 底層直覺：BPE 分詞、詞向量與 Self-Attention](https://ai-purplemaple.com/learn/books/ai-engineering/ch01.html) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/tbpfs/learning/blob/main/notebooks/ai-engineering/ch01.ipynb) | `examples/ai_ch01_tokenizer_embedding.py` |
+| **Ch.02** | [Context Engineering：結構化輸出與 Token 預算控制](https://ai-purplemaple.com/learn/books/ai-engineering/ch02.html) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/tbpfs/learning/blob/main/notebooks/ai-engineering/ch02.ipynb) | `examples/ai_ch02_context_schema.py` |
+| **Ch.03** | [生產級混合 RAG：語意切塊、BM25＋向量與 RRF 重排](https://ai-purplemaple.com/learn/books/ai-engineering/ch03.html) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/tbpfs/learning/blob/main/notebooks/ai-engineering/ch03.ipynb) | `examples/ai_ch03_hybrid_rag.py` |
+| **Ch.04** | [RAG 評測與反幻覺工程：Recall@K、MRR 與 Faithfulness](https://ai-purplemaple.com/learn/books/ai-engineering/ch04.html) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/tbpfs/learning/blob/main/notebooks/ai-engineering/ch04.ipynb) | `examples/ai_ch04_rag_eval.py` |
+| **Ch.05** | [AI Agent 有限狀態機、Tool Calling 與防死迴圈保護](https://ai-purplemaple.com/learn/books/ai-engineering/ch05.html) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/tbpfs/learning/blob/main/notebooks/ai-engineering/ch05.ipynb) | `examples/ai_ch05_agent_fsm.py` |
+| **Ch.06** | [MCP 協定與手刻迷你 MCP Server（JSON-RPC 2.0）](https://ai-purplemaple.com/learn/books/ai-engineering/ch06.html) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/tbpfs/learning/blob/main/notebooks/ai-engineering/ch06.ipynb) | `examples/ai_ch06_mini_mcp_server.py` |
+| **Ch.07** | [多代理協作與防 Prompt Injection 安全護欄](https://ai-purplemaple.com/learn/books/ai-engineering/ch07.html) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/tbpfs/learning/blob/main/notebooks/ai-engineering/ch07.ipynb) | `examples/ai_ch07_multi_agent_guard.py` |
+| **Ch.08** | [地端 LLM 調度與單張消費級顯卡 VRAM 估算](https://ai-purplemaple.com/learn/books/ai-engineering/ch08.html) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/tbpfs/learning/blob/main/notebooks/ai-engineering/ch08.ipynb) | `examples/ai_ch08_local_llm_client.py` |
+| **Ch.09** | [Spec-Driven AI 開發工作流與自動化品質閘門](https://ai-purplemaple.com/learn/books/ai-engineering/ch09.html) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/tbpfs/learning/blob/main/notebooks/ai-engineering/ch09.ipynb) | `examples/ai_ch09_spec_driven_gate.py` |
+| **Ch.10** | [LLMOps 成本路由、權杖桶限流與熔斷降級](https://ai-purplemaple.com/learn/books/ai-engineering/ch10.html) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/tbpfs/learning/blob/main/notebooks/ai-engineering/ch10.ipynb) | `examples/ai_ch10_llmops_router.py` |
 
 ---
 
