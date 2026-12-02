@@ -314,6 +314,44 @@ class TestAiEngineeringExamples(unittest.TestCase):
         self.assertEqual(parsed["paragraphs"][1], "第二段完全被中文引號包住。")
         self.assertEqual(parsed["bullets"], ["重點一"])
 
+    def test_colab_notebooks_valid_and_executable(self) -> None:
+        import contextlib
+        import io
+        import json
+
+        nb_dir = REPO_ROOT / "notebooks" / "ai-engineering"
+        for i in range(1, 11):
+            ch_id = f"ch{i:02d}"
+            nb_path = nb_dir / f"{ch_id}.ipynb"
+            self.assertTrue(nb_path.is_file(), f"Missing Colab notebook: {nb_path}")
+            raw = nb_path.read_text(encoding="utf-8")
+            for leaked in ("C:\\Users\\", "/workspace/", "/home/antigravity/"):
+                self.assertNotIn(leaked, raw, f"Leaked path {leaked} in {nb_path.name}")
+
+            nb = json.loads(raw)
+            self.assertEqual(nb.get("nbformat"), 4)
+            cells = nb.get("cells", [])
+            self.assertGreaterEqual(len(cells), 4)
+
+            md_joined = "\n".join(
+                "".join(c.get("source", [])) for c in cells if c.get("cell_type") == "markdown"
+            )
+            self.assertIn(f"https://ai-purplemaple.com/learn/books/ai-engineering/{ch_id}.html", md_joined)
+            self.assertIn(
+                f"https://colab.research.google.com/github/tbpfs/learning/blob/main/notebooks/ai-engineering/{ch_id}.ipynb",
+                md_joined,
+            )
+
+            # Execute code cells in an isolated namespace to verify zero-dependency runtime
+            ns: dict[str, object] = {"__name__": "__main__"}
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                for cell in cells:
+                    if cell.get("cell_type") == "code":
+                        src = "".join(cell.get("source", []))
+                        exec(compile(src, f"{ch_id}.ipynb", "exec"), ns, ns)
+            self.assertGreater(len(buf.getvalue().strip()), 0, f"Empty stdout from {ch_id}.ipynb")
+
 
 if __name__ == "__main__":
     unittest.main()

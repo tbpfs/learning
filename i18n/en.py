@@ -188,6 +188,8 @@ UI_EN: dict[str, Any] = {
     "book_status_serializing": "Serializing ({pub}/{total} Chapters Live)",
     "book_status_completed": "Complete Edition ({total}/{total} Chapters Free)",
     "book_status_complete": "Complete Edition (7 Chapters)",
+    "cta_open_colab": "Open in Google Colab ↗",
+    "cta_open_colab_book": "Google Colab Notebooks ↗",
     "book_cta_open": "Open Book TOC ->",
     "book_cta_start_ch01": "Start Reading Ch.01",
     "book_cta_read_dsa": "Jump to All 7 Chapters ↓",

@@ -183,6 +183,8 @@ UI_ZH_CN: dict[str, Any] = {
     "book_status_serializing": "连载中（已上线 {pub}/{total} 章）",
     "book_status_completed": "全书完结（共 {total} 章免费开放）",
     "book_status_complete": "全书完结（共 7 章）",
+    "cta_open_colab": "在 Google Colab 免费运行 ↗",
+    "cta_open_colab_book": "Google Colab 实战练习本 ↗",
     "book_cta_open": "翻开专著目录 →",
     "book_cta_start_ch01": "从 Ch.01 开始读",
     "book_cta_read_dsa": "前往下方 7 章完整目录 ↓",
