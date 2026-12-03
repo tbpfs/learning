@@ -20,7 +20,7 @@
 完整播放清單:
 https://www.youtube.com/playlist?list=PLhxdaTcUMi3nRM5mtOdQgO4VEtAEsTiYd
 
-程式新手學習發問區，問都給問: https://www.facebook.com/groups/914880435669061
+程式與 AI 學習發問社團（Facebook）：https://www.facebook.com/share/g/19jsJ8crsC/
 
 線上互動教學與程式碼預覽網站：https://ai-purplemaple.com/learn/
 

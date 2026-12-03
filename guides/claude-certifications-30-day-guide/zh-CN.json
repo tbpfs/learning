@@ -14,6 +14,22 @@
   "date_modified": "2026-12-03",
   "reading_minutes": 16,
   "audience": "希望在短期内拿下 Claude 全系列认证的软件工程师、架构师、顾问，以及评估备考回报率的 AI 实践者",
+  "quiz_intro": "每题对应一张官方认证核心考点，点选选项即可在本地浏览器即时核对答案并查看解题逻辑解析。",
+  "section_headings": {
+    "diagram": "四周作战路线与结构总览图",
+    "comparison": "五张认证考纲、定价与 12/07 改版完整对比表",
+    "roadmap": "30 天四周冲刺排期与上场门禁",
+    "pitfalls": "备考与考场高频避坑与对策",
+    "quiz": "考场模拟情景互动自测（五科各一题）",
+    "faq": "报考资格、改版与备考常见问答（FAQ）"
+  },
+  "nav_labels": {
+    "diagram": "路线图解",
+    "matrix": "五科对比表",
+    "roadmap": "30 天排期",
+    "pitfalls": "考场避坑",
+    "quiz": "五科自测"
+  },
   "keywords": [
     "Claude 认证",
     "Anthropic 官方认证",
