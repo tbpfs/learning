@@ -14,6 +14,21 @@
   "date_modified": "2026-12-03",
   "reading_minutes": 16,
   "audience": "Software engineers, solutions architects, consultants in Claude Partner Network firms, and AI builders evaluating certification ROI",
+  "quiz_intro": "Each scenario targets one official exam track. Select an option to check your reasoning and read the production breakdown locally in your browser.",
+  "section_headings": {
+    "diagram": "Four-Week Progression & Architecture Overview",
+    "comparison": "All 5 Claude Certifications: Weights, Pricing & Dec 7 Update Matrix",
+    "roadmap": "30-Day Four-Week Sprint Schedule & Booking Gates",
+    "pitfalls": "High-Frequency Study & Exam-Day Pitfalls",
+    "quiz": "5-Exam Interactive Scenario Drills (One Per Certification)",
+    "faq": "Eligibility, Dec 7 Updates & Study FAQ"
+  },
+  "nav_labels": {
+    "diagram": "Roadmap SVG",
+    "matrix": "5-Exam Matrix",
+    "roadmap": "30-Day Plan",
+    "quiz": "5 Drills"
+  },
   "keywords": [
     "Claude Certification",
     "Anthropic Certification 2026",

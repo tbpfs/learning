@@ -716,6 +716,9 @@ class TestLearningExamples(unittest.TestCase):
 
             for rel_page, expected_rss, expected_pub in (
                 ("index.html", "https://ai-purplemaple.com/learn/rss.xml", None),
+                ("guides/claude-certifications-30-day-guide.html", "https://ai-purplemaple.com/learn/rss.xml", "2026-12-03"),
+                ("zh-cn/guides/claude-certifications-30-day-guide.html", "https://ai-purplemaple.com/learn/zh-cn/rss.xml", "2026-12-03"),
+                ("en/guides/claude-certifications-30-day-guide.html", "https://ai-purplemaple.com/learn/en/rss.xml", "2026-12-03"),
                 ("ch01.html", "https://ai-purplemaple.com/learn/rss.xml", "2026-03-01"),
                 ("books/ai-engineering/ch01.html", "https://ai-purplemaple.com/learn/rss.xml", "2026-11-25"),
                 ("zh-cn/books/ai-engineering/ch01.html", "https://ai-purplemaple.com/learn/zh-cn/rss.xml", "2026-11-25"),
@@ -766,14 +769,28 @@ class TestLearningExamples(unittest.TestCase):
                 for attr_m in re.finditer(r'(?:alt|og:image:alt|twitter:image:alt)["\']?\s*(?:=|content=)\s*"([^"]*)"', raw, re.I):
                     val = attr_m.group(1)
                     self.assertNotRegex(val, r"#(?:fb7185|38bdf8)", f"Hex leaked in alt in {html_file.name}: {val}")
-            zh_home = (root / "index.html").read_text(encoding="utf-8")
-            m_t = re.search(r"<title>(.*?)</title>", zh_home, re.S)
-            m_d = re.search(r'<meta name="description" content="([^"]*)"', zh_home)
-            self.assertIsNotNone(m_t)
-            self.assertIsNotNone(m_d)
-            self.assertLessEqual(len(m_t.group(1).strip()), 36, f"zh-TW home title too long: {m_t.group(1)}")
-            self.assertLessEqual(len(m_d.group(1).strip()), 120, f"zh-TW home desc too long: {m_d.group(1)}")
-            self.assertIn("white-space: nowrap;", zh_home)
+            for home_rel, max_t, max_d in (
+                ("index.html", 36, 120),
+                ("zh-cn/index.html", 36, 120),
+                ("en/index.html", 60, 155),
+            ):
+                home_html = (root / home_rel).read_text(encoding="utf-8")
+                m_t = re.search(r"<title>(.*?)</title>", home_html, re.S)
+                m_d = re.search(r'<meta name="description" content="([^"]*)"', home_html)
+                self.assertIsNotNone(m_t)
+                self.assertIsNotNone(m_d)
+                self.assertLessEqual(len(m_t.group(1).strip()), max_t, f"{home_rel} title too long: {m_t.group(1)}")
+                self.assertLessEqual(len(m_d.group(1).strip()), max_d, f"{home_rel} desc too long: {m_d.group(1)}")
+                self.assertIn("white-space: nowrap;", home_html)
+
+            # Verify guide internal further-reading link stays in-tab while external opens new tab
+            tw_guide_html = (root / "guides" / "claude-certifications-30-day-guide.html").read_text(encoding="utf-8")
+            self.assertIn('href="https://ai-purplemaple.com/learn/books/ai-engineering/">', tw_guide_html)
+            self.assertIn('href="https://anthropic.skilljar.com/" target="_blank" rel="noopener noreferrer">', tw_guide_html)
+            llms_full_txt = (root / "llms-full.txt").read_text(encoding="utf-8")
+            self.assertIn("### 核心規格對照表", llms_full_txt)
+            self.assertIn("### 實戰排程表", llms_full_txt)
+            self.assertIn("### 高頻踩坑與對策", llms_full_txt)
 
     def test_books_ap_search_url_sanitization(self) -> None:
         from affiliate_config import build_books_ap_search_url
@@ -836,6 +853,160 @@ class TestLearningExamples(unittest.TestCase):
             # Book 1 pages should not unnecessarily load DSA algo-lab.js
             book1 = (root / "books" / "ai-engineering" / "ch01.html").read_text(encoding="utf-8")
             self.assertNotIn("algo-lab.js", book1)
+
+
+class TestGuideModelsAndSafetyGates(unittest.TestCase):
+    """Negative-path, security-boundary, and multi-guide scalability tests (EGM Goldfish Resolve)."""
+
+    def _clone_valid_guide_raw(self, locale: str = "en") -> dict:
+        p = REPO_ROOT / "guides" / "claude-certifications-30-day-guide" / f"{locale}.json"
+        return json.loads(p.read_text(encoding="utf-8"))
+
+    def test_svg_aeo_url_and_jsonld_security_gates(self) -> None:
+        from book_models import (
+            audit_guide_quality,
+            parse_guide_json,
+            validate_aeo_capsule_safe,
+            validate_safe_url,
+            validate_svg_safe,
+        )
+        from build_site import UI_ZH_TW, render_guide_page, render_json_ld_script
+
+        # SVG allowlist blocks style, entity-obfuscated JS, data URI, external url(), and dual-root smuggling
+        for bad_svg in (
+            '<svg viewBox="0 0 10 10" role="img" aria-label="x"><style>body{display:none}</style></svg>',
+            '<svg viewBox="0 0 10 10" role="img" aria-label="x"><a href="&#x6a;avascript:alert(1)"><rect/></a></svg>',
+            '<svg viewBox="0 0 10 10" role="img" aria-label="x"><a href="data:text/html;base64,PHNjcmlwdD4="><rect/></a></svg>',
+            '<svg viewBox="0 0 10 10" role="img" aria-label="x"><rect fill="url(https://evil.example/a.svg#x)"/></svg>',
+            '<svg viewBox="0 0 10 10" role="img" aria-label="x"></svg><div>hijack</div><svg></svg>',
+        ):
+            self.assertTrue(validate_svg_safe(bad_svg), f"SVG gate failed to block: {bad_svg}")
+        self.assertEqual(
+            validate_svg_safe('<svg viewBox="0 0 10 10" role="img" aria-label="ok"><line marker-end="url(#arrow)"/></svg>'),
+            [],
+        )
+
+        # aeo_capsule HTMLParser validator blocks tags, attrs, unclosed/orphan tags; allows -> and >=
+        for bad_aeo in (
+            "<img src=x onerror=alert(1)>",
+            "<strong>unclosed",
+            "orphan</strong>",
+            '<strong class="x">attr</strong>',
+            "raw < char",
+        ):
+            self.assertTrue(validate_aeo_capsule_safe(bad_aeo), f"AEO gate failed to block: {bad_aeo}")
+        self.assertEqual(
+            validate_aeo_capsule_safe("CCAO-F -> CCDV-F >= 720 via <strong>Claude</strong> & <code>720</code>."),
+            [],
+        )
+
+        # URL validator blocks javascript: and data:, allows https:// and /learn/
+        self.assertFalse(validate_safe_url("javascript:alert(1)"))
+        self.assertFalse(validate_safe_url("data:text/html,evil"))
+        self.assertFalse(validate_safe_url("https://example.com/has space"))
+        self.assertTrue(validate_safe_url("https://anthropic.skilljar.com/"))
+        self.assertTrue(validate_safe_url("/learn/books/ai-engineering/"))
+
+        # JSON-LD escapes </script> and HTML comment markers
+        ld_html = render_json_ld_script({"headline": "</script><script>alert(1)</script><!--x"})
+        self.assertNotIn("</script><script>", ld_html)
+        self.assertIn("<\\/script>", ld_html)
+        self.assertIn("<\\!--", ld_html)
+
+        # audit_guide_quality + render_guide_page defense-in-depth reject unsafe URL & capsule
+        bad_raw = self._clone_valid_guide_raw("zh-TW")
+        bad_raw["further_reading"][0]["url"] = "javascript:alert(1)"
+        bad_gd = parse_guide_json(bad_raw)
+        self.assertTrue(any("unsafe or invalid URL" in e for e in audit_guide_quality(bad_gd)))
+        with self.assertRaises(ValueError):
+            render_guide_page("zh-TW", UI_ZH_TW, bad_gd)
+
+        bad_aeo_raw = self._clone_valid_guide_raw("zh-TW")
+        bad_aeo_raw["aeo_capsule"] = "<img src=x onerror=alert(1)>"
+        with self.assertRaises(ValueError):
+            render_guide_page("zh-TW", UI_ZH_TW, parse_guide_json(bad_aeo_raw))
+
+    def test_guide_atomic_publication_invariants_and_multiguide_sorting(self) -> None:
+        from book_models import audit_guide_quality, discover_guides, load_guide, parse_guide_json
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            groot = Path(tmpdir) / "guides"
+            self.assertEqual(discover_guides(groot), [])
+
+            # Missing zh-TW.json while en.json is published MUST fail Trilingual Atomic Gate
+            partial_dir = groot / "partial-guide"
+            partial_dir.mkdir(parents=True)
+            en_raw = self._clone_valid_guide_raw("en")
+            en_raw["slug"] = "partial-guide"
+            (partial_dir / "en.json").write_text(json.dumps(en_raw), encoding="utf-8")
+            with self.assertRaises(ValueError):
+                discover_guides(groot)
+
+            # All draft -> cleanly skipped (returns None / [])
+            en_raw["status"] = "draft"
+            (partial_dir / "en.json").write_text(json.dumps(en_raw), encoding="utf-8")
+            self.assertIsNone(load_guide(groot, "partial-guide"))
+
+            # Typo in status fails fast instead of silently vanishing
+            en_raw["status"] = "publsihed"
+            (partial_dir / "en.json").write_text(json.dumps(en_raw), encoding="utf-8")
+            with self.assertRaises(ValueError):
+                load_guide(groot, "partial-guide")
+
+        # Structural invariants: bad date, date_modified < date_published, reserved section id, mismatched table cols, EN slop
+        raw = self._clone_valid_guide_raw("en")
+        raw["date_published"] = "2026-12-10"
+        raw["date_modified"] = "2026-12-03"
+        raw["sections"][0]["id"] = "quiz"
+        raw["comparison_table"]["rows"][0] = ["only-one-col"]
+        raw["summary"] = raw["summary"] + " This is a game-changing revolution."
+        errs = audit_guide_quality(parse_guide_json(raw))
+        self.assertTrue(any("date_modified" in e for e in errs))
+        self.assertTrue(any("reserved page anchor" in e for e in errs))
+        self.assertTrue(any("comparison_table.rows[0]" in e for e in errs))
+        self.assertTrue(any("anti-slop" in e for e in errs))
+
+    def test_rss_excerpt_mixed_cjk_english_empty_guides_and_sync_guard(self) -> None:
+        from build_site import _rss_excerpt, build_site, sync_to_portfolio
+
+        # Mixed CJK + trailing English token must NOT truncate back to first space
+        mixed = "Anthropic 官方" + ("測" * 226) + "CCDV-P 考綱改版說明與實戰建議"
+        ex = _rss_excerpt(mixed, max_len=240)
+        self.assertGreaterEqual(len(ex), 220, f"Mixed CJK/EN excerpt over-truncated: {ex!r}")
+        self.assertTrue(ex.endswith("…"))
+
+        # English sentence truncates cleanly on word boundary
+        en_long = "word " * 60
+        en_ex = _rss_excerpt(en_long, max_len=40)
+        self.assertLessEqual(len(en_ex), 40)
+        self.assertTrue(en_ex.endswith("word…"))
+
+        # Empty guides_dir builds cleanly with 57 pages, zero broken Book 1 guide links, primary CTA preserved, stale guides purged
+        with tempfile.TemporaryDirectory() as tmpdir:
+            out = Path(tmpdir) / "_site"
+            stale_file = out / "guides" / "stale-old-guide.html"
+            stale_file.parent.mkdir(parents=True)
+            stale_file.write_text("stale", encoding="utf-8")
+
+            empty_guides = Path(tmpdir) / "no_guides"
+            empty_guides.mkdir()
+            build_site(out, guides_dir=empty_guides)
+            self.assertFalse(stale_file.exists(), "Stale orphan guide HTML was not cleaned on rebuild")
+            sm = (out / "sitemap.xml").read_text(encoding="utf-8")
+            self.assertEqual(sm.count("<loc>"), 57)
+            home_html = (out / "index.html").read_text(encoding="utf-8")
+            self.assertNotIn('id="ai-guides"', home_html)
+            self.assertIn('class="btn btn-primary"', home_html)
+            for cover in (
+                out / "books" / "ai-engineering" / "index.html",
+                out / "zh-cn" / "books" / "ai-engineering" / "index.html",
+                out / "en" / "books" / "ai-engineering" / "index.html",
+            ):
+                self.assertNotIn("claude-certifications-30-day-guide.html", cover.read_text(encoding="utf-8"))
+
+            # sync_to_portfolio refuses non-'learn' directory
+            with self.assertRaises(ValueError):
+                sync_to_portfolio(out, Path(tmpdir) / "dangerous-dir")
 
 
 if __name__ == "__main__":

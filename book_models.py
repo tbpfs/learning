@@ -9,12 +9,14 @@ Zero external dependencies (Python 3.12 stdlib only). Imported by both `build_si
 
 from __future__ import annotations
 
+from datetime import date as _date
 import json
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from html.parser import HTMLParser
 from pathlib import Path
 from typing import Any
+import xml.etree.ElementTree as ET
 
 FB_GROUP_URL = "https://www.facebook.com/share/g/19jsJ8crsC/"
 GITHUB_ISSUES_URL = "https://github.com/tbpfs/learning/issues"
@@ -174,34 +176,82 @@ class LoadedBook:
     chapters_by_locale: dict[str, dict[str, BookChapterData]]
 
 
-class _TagCounter(HTMLParser):
-    def __init__(self) -> None:
-        super().__init__()
-        self.count = 0
+_SVG_ALLOWED_TAGS: frozenset[str] = frozenset(
+    {
+        "svg",
+        "rect",
+        "circle",
+        "ellipse",
+        "line",
+        "polyline",
+        "polygon",
+        "path",
+        "text",
+        "tspan",
+        "g",
+        "defs",
+        "marker",
+        "lineargradient",
+        "stop",
+        "title",
+        "desc",
+    }
+)
+_SVG_URI_DANGEROUS_RE = re.compile(
+    r"(?:javascript|vbscript|data)\s*:|url\s*\(\s*(?!#[A-Za-z0-9_-]+\s*\))|expression\s*\(",
+    re.IGNORECASE,
+)
 
-    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
-        self.count += 1
+
+def _xml_local_name(name: str) -> str:
+    if "}" in name:
+        return name.rsplit("}", 1)[1]
+    return name
 
 
 def validate_svg_safe(svg: str, *, max_elements: int = 80) -> list[str]:
-    """Validate inline SVG against XSS vectors, required a11y attributes, and DOM budget."""
+    """Validate inline SVG via XML parsing and strict element/attribute allowlists."""
     errors: list[str] = []
     stripped = svg.strip()
     if not stripped.startswith("<svg") or not stripped.endswith("</svg>"):
         errors.append("diagram_svg must be a single <svg ...>...</svg> element")
         return errors
-    if _SVG_DANGEROUS_RE.search(stripped):
-        errors.append("diagram_svg contains forbidden tag, entity, event handler, or javascript: URI")
-    if "viewBox=" not in stripped:
+    if "<!DOCTYPE" in stripped.upper() or "<!ENTITY" in stripped.upper():
+        errors.append("diagram_svg must not contain XML DOCTYPE or ENTITY declarations")
+        return errors
+    try:
+        root = ET.fromstring(stripped)
+    except ET.ParseError as exc:
+        errors.append(f"diagram_svg is not well-formed single-root XML: {exc}")
+        return errors
+
+    if _xml_local_name(root.tag).lower() != "svg":
+        errors.append("diagram_svg root element must be <svg>")
+        return errors
+
+    root_attrs = {_xml_local_name(k): v for k, v in root.attrib.items()}
+    if not root_attrs.get("viewBox"):
         errors.append("diagram_svg missing viewBox attribute")
-    if 'role="img"' not in stripped:
+    if root_attrs.get("role") != "img":
         errors.append('diagram_svg missing role="img" attribute')
-    if "aria-label=" not in stripped:
+    if not root_attrs.get("aria-label"):
         errors.append("diagram_svg missing aria-label attribute")
-    counter = _TagCounter()
-    counter.feed(stripped)
-    if counter.count >= max_elements:
-        errors.append(f"diagram_svg element count ({counter.count}) >= {max_elements} budget")
+
+    elem_count = 0
+    for elem in root.iter():
+        elem_count += 1
+        tag = _xml_local_name(elem.tag).lower()
+        if tag not in _SVG_ALLOWED_TAGS:
+            errors.append(f"diagram_svg contains disallowed element <{tag}>")
+        for raw_attr, val in elem.attrib.items():
+            attr = _xml_local_name(raw_attr).lower()
+            if attr.startswith("on") or attr in ("href", "style"):
+                errors.append(f"diagram_svg contains forbidden attribute '{attr}'")
+            if _SVG_URI_DANGEROUS_RE.search(val or ""):
+                errors.append(f"diagram_svg attribute '{attr}' contains forbidden URI or CSS function")
+
+    if elem_count >= max_elements:
+        errors.append(f"diagram_svg element count ({elem_count}) >= {max_elements} budget")
     return errors
 
 
@@ -514,7 +564,126 @@ GUIDE_ANTISLOP_TERMS: tuple[str, ...] = (
     "一文读懂",
     "顛覆性變革",
     "颠覆性变革",
+    "in today's fast-paced digital era",
+    "delve into the mysteries",
+    "game-changing revolution",
+    "seamless synergy",
 )
+
+GUIDE_SLUG_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
+GUIDE_DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+VALID_GUIDE_STATUSES: frozenset[str] = frozenset({"draft", "published"})
+GUIDE_RESERVED_IDS: frozenset[str] = frozenset(
+    {
+        "main-content",
+        "readProgressBar",
+        "takeaways",
+        "diagram",
+        "matrix",
+        "roadmap",
+        "pitfalls",
+        "quiz",
+        "faq",
+        "further-reading",
+        "fbBox",
+        "communityQa",
+        "privacy",
+    }
+)
+_HTML_TAG_STRIP_RE = re.compile(r"<[^>]+>")
+
+
+def validate_safe_url(url: str) -> bool:
+    """Allow only https://, http://, or site-internal /learn/ URLs with zero whitespace/control chars."""
+    if not url or any(ch.isspace() or ord(ch) < 32 for ch in url):
+        return False
+    lower = url.lower()
+    if lower.startswith(("https://", "http://")):
+        return len(url) > 8
+    return url.startswith("/learn/")
+
+
+class _AeoCapsuleValidator(HTMLParser):
+    _ALLOWED = frozenset({"strong", "code", "em"})
+
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=False)
+        self.stack: list[str] = []
+        self.errors: list[str] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        t = tag.lower()
+        if t not in self._ALLOWED:
+            self.errors.append(f"aeo_capsule contains disallowed tag <{t}>")
+            return
+        if attrs:
+            self.errors.append(f"aeo_capsule tag <{t}> must not carry attributes")
+        self.stack.append(t)
+
+    def handle_startendtag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        self.errors.append(f"aeo_capsule does not allow self-closing tag <{tag.lower()}/>")
+
+    def handle_endtag(self, tag: str) -> None:
+        t = tag.lower()
+        if t not in self._ALLOWED:
+            self.errors.append(f"aeo_capsule contains disallowed closing tag </{t}>")
+            return
+        if not self.stack or self.stack[-1] != t:
+            self.errors.append(f"aeo_capsule has mismatched closing tag </{t}>")
+            return
+        self.stack.pop()
+
+    def handle_comment(self, data: str) -> None:
+        self.errors.append("aeo_capsule must not contain HTML comments")
+
+    def handle_decl(self, decl: str) -> None:
+        self.errors.append("aeo_capsule must not contain HTML declarations")
+
+    def handle_pi(self, data: str) -> None:
+        self.errors.append("aeo_capsule must not contain processing instructions")
+
+
+def validate_aeo_capsule_safe(capsule: str) -> list[str]:
+    """Ensure raw HTML inside aeo_capsule only uses balanced, attribute-free <strong>/<code>/<em>."""
+    errors: list[str] = []
+    if not capsule.strip():
+        return ["aeo_capsule must not be empty"]
+    if _SVG_DANGEROUS_RE.search(capsule):
+        errors.append("aeo_capsule contains forbidden script, event handler, or javascript: URI")
+    parser = _AeoCapsuleValidator()
+    parser.feed(capsule)
+    parser.close()
+    errors.extend(parser.errors)
+    if parser.stack:
+        errors.append(f"aeo_capsule has unclosed tag(s): {parser.stack}")
+    if "<" in _HTML_TAG_STRIP_RE.sub("", capsule):
+        errors.append("aeo_capsule contains stray raw '<' character; escape as &lt;")
+    return errors
+
+
+def _validate_iso_date(value: str) -> bool:
+    if not GUIDE_DATE_RE.match(value):
+        return False
+    try:
+        _date.fromisoformat(value)
+        return True
+    except ValueError:
+        return False
+
+
+def _validate_table_structure(label: str, tbl: BookComparisonTable) -> list[str]:
+    issues: list[str] = []
+    if not tbl.headers:
+        issues.append(f"{label} must have at least 1 header column")
+        return issues
+    if not tbl.rows:
+        issues.append(f"{label} must have at least 1 data row")
+        return issues
+    expected = len(tbl.headers)
+    for idx, row in enumerate(tbl.rows):
+        if len(row) != expected:
+            issues.append(f"{label}.rows[{idx}] has {len(row)} cols != {expected} headers")
+    return issues
 
 
 @dataclass(frozen=True)
@@ -545,6 +714,10 @@ class GuideData:
     quiz: tuple[QuizQuestion, ...]
     faqs: tuple[BookFAQ, ...]
     further_reading: tuple[FurtherReading, ...]
+    og_image: str = ""
+    quiz_intro: str = ""
+    section_headings: dict[str, str] = field(default_factory=dict)
+    nav_labels: dict[str, str] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
@@ -599,6 +772,8 @@ def parse_guide_json(raw: dict[str, Any]) -> GuideData:
         FurtherReading(title=str(r["title"]), url=str(r["url"]), note=str(r["note"]))
         for r in raw.get("further_reading", ())
     )
+    raw_headings = raw.get("section_headings") or {}
+    raw_navs = raw.get("nav_labels") or {}
     return GuideData(
         slug=str(raw["slug"]),
         locale=str(raw["locale"]),
@@ -626,12 +801,16 @@ def parse_guide_json(raw: dict[str, Any]) -> GuideData:
         quiz=quiz,
         faqs=faqs,
         further_reading=further,
+        og_image=str(raw.get("og_image", "")),
+        quiz_intro=str(raw.get("quiz_intro", "")),
+        section_headings={str(k): str(v) for k, v in raw_headings.items()},
+        nav_labels={str(k): str(v) for k, v in raw_navs.items()},
     )
 
 
 def count_prose_from_guide(guide: GuideData) -> int:
     """Count substantive prose length (CJK chars for zh-TW/zh-CN, English words for en)."""
-    parts: list[str] = [guide.summary, guide.aeo_capsule]
+    parts: list[str] = [guide.summary, _HTML_TAG_STRIP_RE.sub(" ", guide.aeo_capsule)]
     parts.extend(guide.takeaways)
     for sec in guide.sections:
         parts.append(sec.heading)
@@ -655,23 +834,22 @@ def count_prose_from_guide(guide: GuideData) -> int:
     return len(_CJK_RE.findall(joined))
 
 
-_AEO_ALLOWED_TAG_RE = re.compile(r"</?(?:strong|code|em)>", re.IGNORECASE)
-
-
-def _validate_aeo_capsule_safe(capsule: str) -> list[str]:
-    """Ensure raw HTML inside aeo_capsule only uses safe inline formatting tags."""
-    errors: list[str] = []
-    if _SVG_DANGEROUS_RE.search(capsule):
-        errors.append("aeo_capsule contains forbidden script, event handler, or javascript: URI")
-    stripped = _AEO_ALLOWED_TAG_RE.sub("", capsule)
-    if "<" in stripped or ">" in stripped:
-        errors.append("aeo_capsule contains disallowed HTML tag (only <strong>, <code>, <em> allowed)")
-    return errors
-
-
 def audit_guide_quality(guide: GuideData) -> list[str]:
     """Run mechanical QA gates for standalone trilingual AI guides."""
     issues: list[str] = []
+    if not GUIDE_SLUG_RE.match(guide.slug):
+        issues.append(f"invalid guide slug format: {guide.slug!r}")
+    if guide.status not in VALID_GUIDE_STATUSES:
+        issues.append(f"invalid guide status: {guide.status!r} (expected one of {sorted(VALID_GUIDE_STATUSES)})")
+    if not _validate_iso_date(guide.date_published):
+        issues.append(f"invalid date_published: {guide.date_published!r}")
+    if not _validate_iso_date(guide.date_modified):
+        issues.append(f"invalid date_modified: {guide.date_modified!r}")
+    elif _validate_iso_date(guide.date_published) and guide.date_modified < guide.date_published:
+        issues.append(f"date_modified ({guide.date_modified}) < date_published ({guide.date_published})")
+    if guide.og_image and (not guide.og_image.startswith("/") or guide.og_image.lower().endswith(".svg")):
+        issues.append(f"og_image must be root-relative raster asset (no .svg): {guide.og_image!r}")
+
     min_prose = 1200 if guide.locale == "en" else 2500
     prose_len = count_prose_from_guide(guide)
     if prose_len < min_prose:
@@ -685,8 +863,26 @@ def audit_guide_quality(guide: GuideData) -> list[str]:
     if len(guide.description) > max_desc:
         issues.append(f"description length {len(guide.description)} > {max_desc} SERP cap")
 
-    issues.extend(_validate_aeo_capsule_safe(guide.aeo_capsule))
+    issues.extend(validate_aeo_capsule_safe(guide.aeo_capsule))
     issues.extend(validate_svg_safe(guide.diagram_svg))
+    issues.extend(_validate_table_structure("comparison_table", guide.comparison_table))
+    issues.extend(_validate_table_structure("roadmap_table", guide.roadmap_table))
+
+    if not guide.sections:
+        issues.append("sections must not be empty")
+    seen_sec_ids: set[str] = set()
+    for sec in guide.sections:
+        if not sec.id or not GUIDE_SLUG_RE.match(sec.id):
+            issues.append(f"invalid section id: {sec.id!r}")
+        if sec.id in GUIDE_RESERVED_IDS:
+            issues.append(f"section id {sec.id!r} collides with reserved page anchor")
+        if sec.id in seen_sec_ids:
+            issues.append(f"duplicate section id: {sec.id!r}")
+        seen_sec_ids.add(sec.id)
+
+    for idx, fr in enumerate(guide.further_reading):
+        if not validate_safe_url(fr.url):
+            issues.append(f"further_reading[{idx}] has unsafe or invalid URL: {fr.url!r}")
 
     if len(guide.pitfalls) < 3:
         issues.append(f"pitfalls count {len(guide.pitfalls)} < 3")
@@ -713,6 +909,9 @@ def audit_guide_quality(guide: GuideData) -> list[str]:
             "audience": guide.audience,
             "keywords": guide.keywords,
             "takeaways": guide.takeaways,
+            "quiz_intro": guide.quiz_intro,
+            "section_headings": guide.section_headings,
+            "nav_labels": guide.nav_labels,
             "sections": [
                 (s.heading, s.paragraphs, s.bullets, s.callout_title, s.callout_body)
                 for s in guide.sections
@@ -737,8 +936,9 @@ def audit_guide_quality(guide: GuideData) -> list[str]:
         ensure_ascii=False,
     )
 
+    all_visible_lower = all_visible.lower()
     for slop in GUIDE_ANTISLOP_TERMS:
-        if slop in all_visible:
+        if slop.lower() in all_visible_lower:
             issues.append(f"guide contains banned anti-slop phrase: {slop!r}")
 
     if guide.locale == "en":
@@ -758,6 +958,8 @@ def audit_guide_quality(guide: GuideData) -> list[str]:
 
 def load_guide(guides_dir: Path, slug: str) -> LoadedGuide | None:
     """Load a trilingual guide under strict Trilingual Atomic Publication Gate."""
+    if not GUIDE_SLUG_RE.match(slug):
+        raise ValueError(f"Invalid guide directory slug: {slug!r}")
     gdir = guides_dir / slug
     editions: dict[str, GuideData] = {}
     statuses: dict[str, str | None] = {}
@@ -769,6 +971,8 @@ def load_guide(guides_dir: Path, slug: str) -> LoadedGuide | None:
         gd = parse_guide_json(json.loads(gpath.read_text(encoding="utf-8")))
         if gd.slug != slug or gd.locale != loc:
             raise ValueError(f"Guide metadata mismatch in {gpath}: got ({gd.slug}, {gd.locale})")
+        if gd.status not in VALID_GUIDE_STATUSES:
+            raise ValueError(f"Invalid guide status in {gpath}: {gd.status!r}")
         statuses[loc] = gd.status
         editions[loc] = gd
 
@@ -780,6 +984,12 @@ def load_guide(guides_dir: Path, slug: str) -> LoadedGuide | None:
         )
     if len(pub_locales) != len(SUPPORTED_BOOK_LOCALES):
         return None
+    pub_dates = {editions[loc].date_published for loc in SUPPORTED_BOOK_LOCALES}
+    if len(pub_dates) != 1:
+        raise ValueError(
+            f"Trilingual date_published mismatch for guide/{slug}: "
+            f"{ {loc: editions[loc].date_published for loc in SUPPORTED_BOOK_LOCALES} }"
+        )
     for loc in SUPPORTED_BOOK_LOCALES:
         qa_issues = audit_guide_quality(editions[loc])
         if qa_issues:

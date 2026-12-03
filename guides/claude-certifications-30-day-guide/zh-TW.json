@@ -14,6 +14,22 @@
   "date_modified": "2026-12-03",
   "reading_minutes": 16,
   "audience": "想在短期內拿下 Claude 全系列認證的軟體工程師、架構師、顧問，以及評估備考價值的 AI 實作者",
+  "quiz_intro": "每題對應一張官方證照核心考點，點選選項即可於本機瀏覽器即時對答案與查看解題邏輯解析。",
+  "section_headings": {
+    "diagram": "四週作戰路線與結構總覽圖",
+    "comparison": "五張證照考綱、定價與 12/07 改版完整對照表",
+    "roadmap": "30 天四週衝刺排程與上場門檻",
+    "pitfalls": "備考與考場高頻踩坑與避雷對策",
+    "quiz": "考場模擬情境互動自測（五科各一題）",
+    "faq": "報考資格、改版與備考常見問答（FAQ）"
+  },
+  "nav_labels": {
+    "diagram": "路線圖解",
+    "matrix": "五科對照表",
+    "roadmap": "30 天排程",
+    "pitfalls": "考場避雷",
+    "quiz": "五科自測"
+  },
   "keywords": [
     "Claude 證照",
     "Anthropic 官方認證",

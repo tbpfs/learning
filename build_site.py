@@ -1,11 +1,9 @@
 #!/usr/bin/env python3
 """
-build_site.py - Static Site Generator for GitHub Pages (`tbpfs/learning`).
-Zero external dependencies. Reads examples/ch01..ch07, executes each once to capture live output,
-and renders a 24-page trilingual SEO/GEO-optimized tutorial portal:
-- `/` + `ch01.html`..`ch07.html` (Traditional Chinese, zh-Hant)
-- `/zh-cn/` + `/zh-cn/ch01.html`..`ch07.html` (Mainland Simplified Chinese, zh-Hans)
-- `/en/` + `/en/ch01.html`..`ch07.html` (International English, en)
+build_site.py - Static Site Generator for Purple Maple AI Learning Hub (`tbpfs/learning`).
+Zero external dependencies. Reads guides/, books/, and examples/ch01..ch07, executes Python
+reference implementations to capture live output, and renders a trilingual SEO/GEO-optimized
+AI & Python tutorial portal (`zh-Hant`, `zh-Hans`, `en`).
 """
 
 from __future__ import annotations
@@ -41,6 +39,8 @@ from book_models import (  # noqa: E402
     LoadedGuide,
     discover_books,
     discover_guides,
+    validate_aeo_capsule_safe,
+    validate_safe_url,
     validate_svg_safe,
 )
 from algo_lab_i18n import (  # noqa: E402
@@ -134,8 +134,15 @@ def _rss_excerpt(text: str, max_len: int = 240) -> str:
     if len(clean) <= max_len:
         return clean
     cut = clean[: max_len - 1]
-    if " " in cut and clean[max_len - 1].isascii() and clean[max_len - 1].isalnum():
-        cut = cut.rsplit(" ", 1)[0]
+    if (
+        cut[-1].isascii()
+        and cut[-1].isalnum()
+        and clean[max_len - 1].isascii()
+        and clean[max_len - 1].isalnum()
+    ):
+        space_idx = cut.rfind(" ")
+        if space_idx >= max_len - 28:
+            cut = cut[:space_idx]
     return cut.rstrip(" ，,。.;；:：-") + "…"
 
 
@@ -301,6 +308,7 @@ UI_ZH_TW: dict[str, Any] = {
         "並完整收錄經典 7 章 Python 3.12 資料結構與演算法基本功。"
     ),
     "cta_featured_guide": "首發攻略：30 天集齊 Claude 五張證照 →",
+    "cta_featured_guide_tpl": "最新主打攻略：{short_title} →",
     "cta_ai_book": "翻開《AI 工程師實戰聖經》（10 章＋Colab）",
     "cta_youtube": "▶ 觀看 YouTube 完整教學播放清單",
     "cta_fb_group": "加入程式與 AI 學習發問社團（FB）",
@@ -496,24 +504,29 @@ UI_ZH_TW: dict[str, Any] = {
     "guide_breadcrumb_group": "AI 實戰攻略專題",
     "guide_back_to_hub": "← 返回紫楓 AI 實戰教學網首頁",
     "guide_takeaways_heading": "讀完本攻略你將立刻掌握",
-    "guide_diagram_heading": "四週作戰路線與結構總覽圖",
-    "guide_comparison_heading": "五張證照考綱、定價與 12/07 改版完整對照表",
-    "guide_roadmap_heading": "30 天四週衝刺排程與上場門檻",
-    "guide_pitfalls_heading": "備考與考場高頻踩坑與避雷對策",
+    "guide_diagram_heading": "核心路線與架構總覽圖",
+    "guide_comparison_heading": "核心方案與規格完整對照表",
+    "guide_roadmap_heading": "階段實戰排程與檢核門檻",
+    "guide_pitfalls_heading": "實戰高頻踩坑與避雷對策",
     "guide_pitfall_symptom_label": "常見翻車現象：",
     "guide_pitfall_fix_label": "根因拆解與正確對策：",
-    "guide_quiz_heading": "考場模擬情境互動自測（五科各一題）",
-    "guide_quiz_intro": "每題對應一張官方證照核心考點，點選選項即可於本機瀏覽器即時對答案與查看解題邏輯解析。",
-    "guide_faq_heading": "報考資格、改版與備考常見問答（FAQ）",
+    "guide_quiz_heading": "互動情境自測（即時檢核觀念）",
+    "guide_quiz_intro": "點選選項即可於本機瀏覽器即時對答案與查看解題邏輯解析，不傳送任何個人資料。",
+    "guide_faq_heading": "實戰常見問答（FAQ）",
     "guide_nav_takeaways": "核心重點",
-    "guide_nav_diagram": "路線圖解",
-    "guide_nav_matrix": "五科對照表",
-    "guide_nav_roadmap": "30 天排程",
-    "guide_nav_pitfalls": "考場避雷",
-    "guide_nav_quiz": "五科自測",
+    "guide_nav_diagram": "架構圖解",
+    "guide_nav_matrix": "規格對照",
+    "guide_nav_roadmap": "實戰排程",
+    "guide_nav_pitfalls": "高頻避雷",
+    "guide_nav_quiz": "互動自測",
     "guide_nav_faq": "常見 FAQ",
     "guide_subnav_label": "本攻略快速跳轉：",
     "guide_pager_aria": "攻略延伸閱讀導覽",
+    "guide_pager_prev_tpl": "← 上一篇攻略：{short}",
+    "guide_pager_next_tpl": "下一篇攻略：{short} →",
+    "guide_fb_question": "這篇 AI 實戰攻略對你有幫助嗎？",
+    "guide_qa_heading": "對本攻略考綱或實戰細節有疑問？到紫楓 FB 學習社團交流",
+    "guide_qa_body": "為維持閱讀版面純淨、杜絕廣告留言，本攻略的所有技術交流與勘誤回報統一集中於官方 Facebook 學習社團。點下方按鈕可先一鍵複製發問模板，讓大家更快協助定位問題！",
 }
 
 
@@ -568,8 +581,12 @@ def render_ad_slot(slot_label: str) -> str:
 
 
 def render_json_ld_script(payload: dict[str, Any]) -> str:
-    """Serialize structured data safely via json.dumps to prevent broken JSON quotes."""
-    serialized = json.dumps(payload, ensure_ascii=False, indent=2)
+    """Serialize structured data safely via json.dumps, escaping </script> and HTML comments."""
+    serialized = (
+        json.dumps(payload, ensure_ascii=False, indent=2)
+        .replace("</", "<\\/")
+        .replace("<!--", "<\\!--")
+    )
     indented = "\n".join(f"  {line}" for line in serialized.splitlines())
     return f'  <script type="application/ld+json">\n{indented}\n  </script>'
 
@@ -950,6 +967,7 @@ def render_feedback_section(
     ui: dict[str, Any],
     *,
     fb_mode: str = "api",
+    is_guide: bool = False,
 ) -> str:
     """Render minimalist helpfulness vote + FB Group (zh-TW/zh-CN) or GitHub Issues (en) Q&A card."""
     note_form_html = ""
@@ -963,11 +981,14 @@ def render_feedback_section(
 
     qa_url = GITHUB_ISSUES_URL if locale_code == "en" else FB_GROUP_URL
     qa_template = ui["qa_template_tpl"].format(chapter_label=chapter_label, page_url=page_url)
+    fb_q_txt = ui["guide_fb_question"] if is_guide and "guide_fb_question" in ui else ui["fb_question"]
+    qa_h_txt = ui["guide_qa_heading"] if is_guide and "guide_qa_heading" in ui else ui["qa_heading"]
+    qa_b_txt = ui["guide_qa_body"] if is_guide and "guide_qa_body" in ui else ui["qa_body"]
 
     return f"""
       <section class="chapter-card fb-box" id="fbBox" data-chapter="{html.escape(chapter_slug)}" data-fb-mode="{html.escape(fb_mode)}">
         <div class="fb-row">
-          <span class="fb-q">{html.escape(ui["fb_question"])}</span>
+          <span class="fb-q">{html.escape(fb_q_txt)}</span>
           <div class="fb-btns">
             <button class="fb-chip" type="button" data-fb-vote="1" aria-pressed="false">{html.escape(ui["fb_yes"])}</button>
             <button class="fb-chip" type="button" data-fb-vote="-1" aria-pressed="false">{html.escape(ui["fb_no"])}</button>
@@ -975,8 +996,8 @@ def render_feedback_section(
         </div>{note_form_html}
         <p class="fb-status" id="fbStatus" aria-live="polite"></p>
         <div class="community-qa-card" id="communityQa">
-          <h3>{html.escape(ui["qa_heading"])}</h3>
-          <p class="community-qa-desc">{html.escape(ui["qa_body"])}</p>
+          <h3>{html.escape(qa_h_txt)}</h3>
+          <p class="community-qa-desc">{html.escape(qa_b_txt)}</p>
           <div class="community-qa-actions">
             <a class="btn btn-primary" href="{qa_url}" target="_blank" rel="noopener noreferrer" data-qa-link="1">{html.escape(ui["qa_primary_cta"])}</a>
             <button class="btn btn-secondary qa-copy-btn" type="button" data-qa-template="{html.escape(qa_template, quote=True)}">{html.escape(ui["qa_copy_btn"])}</button>
@@ -3137,7 +3158,7 @@ def render_copy_script(ui: dict[str, Any], *, include_cms_fetch: bool) -> str:
         }});
         var fb = card.querySelector('.quiz-feedback');
         if (fb) {{
-          var prefix = chosen === correct ? UI_MSG.quizCorrect : UI_MSG.quizWrong;
+          var prefix = (chosen === correct ? UI_MSG.quizCorrect : UI_MSG.quizWrong).trim();
           var exp = fb.getAttribute('data-explanation') || '';
           fb.textContent = prefix + ' ' + exp;
           fb.hidden = false;
@@ -3227,6 +3248,10 @@ def render_copy_script(ui: dict[str, Any], *, include_cms_fetch: bool) -> str:
           var vote = Number(btn.getAttribute('data-fb-vote'));
           var prevVote = curVote;
           if (fbMode === 'local') {{
+            if (vote === prevVote) {{
+              setStatus(fbStatus, UI_MSG.fbLocalThanks, false);
+              return;
+            }}
             setFbBtns(vote);
             try {{ localStorage.setItem(fbKey, String(vote)); }} catch (_) {{}}
             setStatus(fbStatus, UI_MSG.fbLocalThanks, false);
@@ -3296,7 +3321,7 @@ def render_ai_guides_section(
     items: list[str] = []
     for g in guides:
         ed = g.editions[locale_code]
-        href = page_root_href(locale_code, f"guides/{ed.slug}.html")
+        href = html.escape(page_root_href(locale_code, f"guides/{ed.slug}.html"))
         pts = "\n".join(
             f"            <li>{html.escape(tk)}</li>" for tk in ed.takeaways[:3]
         )
@@ -3339,6 +3364,7 @@ def build_guide_json_ld(
     home_url = page_canonical_url(locale_code, None)
     rel_path = f"guides/{guide.slug}.html"
     guide_url = page_canonical_url(locale_code, rel_path)
+    og_asset = guide.og_image or "/assets/cover-ai-engineering.webp"
     creator_ref = {
         "@type": "Person",
         "@id": "https://ai-purplemaple.com/#creator",
@@ -3356,7 +3382,7 @@ def build_guide_json_ld(
                 "description": guide.description,
                 "url": guide_url,
                 "mainEntityOfPage": guide_url,
-                "image": asset_canonical_url("/assets/cover-ai-engineering.webp"),
+                "image": asset_canonical_url(og_asset),
                 "inLanguage": loc.jsonld_lang,
                 "datePublished": guide.date_published,
                 "dateModified": guide.date_modified,
@@ -3366,7 +3392,12 @@ def build_guide_json_ld(
                 "copyrightHolder": {"@id": "https://ai-purplemaple.com/#creator"},
                 "copyrightYear": 2026,
                 "license": "https://ai-purplemaple.com/privacy.html#copyright",
-                "isPartOf": {"@id": f"{home_url}#course"},
+                "isPartOf": {
+                    "@type": "Course",
+                    "@id": f"{home_url}#course",
+                    "name": ui["course_name"],
+                    "url": home_url,
+                },
                 "speakable": {
                     "@type": "SpeakableSpecification",
                     "cssSelector": [".aeo-capsule", "header.hero h1"],
@@ -3423,18 +3454,38 @@ def render_guide_page(
     locale_code: str,
     ui: dict[str, Any],
     guide: GuideData,
+    *,
+    prev_guide: GuideData | None = None,
+    next_guide: GuideData | None = None,
 ) -> str:
-    """Render a standalone trilingual AI guide page with diagram, matrices, pitfalls, 5-item quiz & FAQ."""
+    """Render a standalone trilingual AI guide page with diagram, matrices, pitfalls, quiz & FAQ."""
     svg_errors = validate_svg_safe(guide.diagram_svg)
     if svg_errors:
         raise ValueError(f"Invalid diagram_svg in guide/{guide.slug}/{locale_code}: {svg_errors}")
+    aeo_errors = validate_aeo_capsule_safe(guide.aeo_capsule)
+    if aeo_errors:
+        raise ValueError(f"Invalid aeo_capsule in guide/{guide.slug}/{locale_code}: {aeo_errors}")
+    for idx, fr in enumerate(guide.further_reading):
+        if not validate_safe_url(fr.url):
+            raise ValueError(
+                f"Unsafe further_reading[{idx}] URL in guide/{guide.slug}/{locale_code}: {fr.url!r}"
+            )
 
     loc = LOCALE_BY_CODE[locale_code]
     rel_path = f"guides/{guide.slug}.html"
     guide_url = page_canonical_url(locale_code, rel_path)
     home_href = page_root_href(locale_code, None)
     ai_book_href = page_root_href(locale_code, "books/ai-engineering/")
-    og_img = asset_canonical_url("/assets/cover-ai-engineering.webp")
+    og_asset = guide.og_image or "/assets/cover-ai-engineering.webp"
+    og_img = asset_canonical_url(og_asset)
+
+    def _sec_h(key: str, ui_key: str) -> str:
+        return guide.section_headings.get(key) or ui[ui_key]
+
+    def _nav_l(key: str, ui_key: str) -> str:
+        return guide.nav_labels.get(key) or ui[ui_key]
+
+    quiz_intro_txt = guide.quiz_intro or ui["guide_quiz_intro"]
 
     takeaways_html = "\n".join(f"            <li>{html.escape(item)}</li>" for item in guide.takeaways)
     prose_sections_html: list[str] = []
@@ -3498,7 +3549,7 @@ def render_guide_page(
     if guide.further_reading:
         fr_lines: list[str] = []
         for item in guide.further_reading:
-            is_internal = item.url.startswith(f"{SITE_BASE_URL}/")
+            is_internal = item.url.startswith(f"{SITE_BASE_URL}/") or item.url.startswith("/learn/")
             link_attrs = (
                 f'href="{html.escape(item.url)}"'
                 if is_internal
@@ -3517,6 +3568,20 @@ def render_guide_page(
           </ul>
         </div>
       </section>"""
+
+    pager_links: list[str] = []
+    if prev_guide is not None:
+        p_href = html.escape(page_root_href(locale_code, f"guides/{prev_guide.slug}.html"))
+        p_lbl = html.escape(ui["guide_pager_prev_tpl"].format(short=prev_guide.short_title))
+        pager_links.append(f'        <a class="pager-link" href="{p_href}">{p_lbl}</a>')
+    pager_links.append(f'        <a class="pager-link" href="{home_href}">{html.escape(ui["guide_back_to_hub"])}</a>')
+    if next_guide is not None:
+        n_href = html.escape(page_root_href(locale_code, f"guides/{next_guide.slug}.html"))
+        n_lbl = html.escape(ui["guide_pager_next_tpl"].format(short=next_guide.short_title))
+        pager_links.append(f'        <a class="pager-link" href="{n_href}">{n_lbl}</a>')
+    else:
+        pager_links.append(f'        <a class="pager-link" href="{ai_book_href}">{html.escape(ui["cta_ai_book"])}</a>')
+    pager_links_html = "\n".join(pager_links)
 
     json_ld_block = render_json_ld_script(build_guide_json_ld(locale_code, ui, guide))
     reading_lbl = html.escape(ui["book_reading_time_tpl"].format(mins=guide.reading_minutes))
@@ -3579,26 +3644,26 @@ def render_guide_page(
         {render_dates_meta_html(locale_code, guide.date_published, guide.date_modified)}
       </div>
       <div class="cta-group">
-        <a class="btn btn-primary" href="#quiz">{html.escape(ui["guide_nav_quiz"])}</a>
-        <a class="btn btn-secondary" href="#roadmap">{html.escape(ui["guide_nav_roadmap"])}</a>
+        <a class="btn btn-primary" href="#quiz">{html.escape(_nav_l("quiz", "guide_nav_quiz"))}</a>
+        <a class="btn btn-secondary" href="#roadmap">{html.escape(_nav_l("roadmap", "guide_nav_roadmap"))}</a>
         <a class="btn btn-secondary" href="{ai_book_href}">{html.escape(ui["cta_ai_book"])}</a>
       </div>
     </header>
 
     <nav class="section-subnav" aria-label="{html.escape(ui["section_subnav_aria"])}">
       <span>{html.escape(ui["guide_subnav_label"])}</span>
-      <a href="#takeaways">{html.escape(ui["guide_nav_takeaways"])}</a>
-      <a href="#diagram">{html.escape(ui["guide_nav_diagram"])}</a>
-      <a href="#matrix">{html.escape(ui["guide_nav_matrix"])}</a>
-      <a href="#roadmap">{html.escape(ui["guide_nav_roadmap"])}</a>
-      <a href="#pitfalls">{html.escape(ui["guide_nav_pitfalls"])}</a>
-      <a href="#quiz">{html.escape(ui["guide_nav_quiz"])}</a>
-      <a href="#faq">{html.escape(ui["guide_nav_faq"])}</a>
+      <a href="#takeaways">{html.escape(_nav_l("takeaways", "guide_nav_takeaways"))}</a>
+      <a href="#diagram">{html.escape(_nav_l("diagram", "guide_nav_diagram"))}</a>
+      <a href="#matrix">{html.escape(_nav_l("matrix", "guide_nav_matrix"))}</a>
+      <a href="#roadmap">{html.escape(_nav_l("roadmap", "guide_nav_roadmap"))}</a>
+      <a href="#pitfalls">{html.escape(_nav_l("pitfalls", "guide_nav_pitfalls"))}</a>
+      <a href="#quiz">{html.escape(_nav_l("quiz", "guide_nav_quiz"))}</a>
+      <a href="#faq">{html.escape(_nav_l("faq", "guide_nav_faq"))}</a>
     </nav>
 
     <main id="main-content">
       <article class="chapter-card" id="takeaways">
-        <h2>{html.escape(ui["guide_takeaways_heading"])}</h2>
+        <h2>{html.escape(_sec_h("takeaways", "guide_takeaways_heading"))}</h2>
         <p class="aeo-capsule">{guide.aeo_capsule}</p>
         <div class="concepts-box">
           <ul>
@@ -3610,7 +3675,7 @@ def render_guide_page(
 {prose_sections_joined}
 
       <section class="chapter-card" id="diagram">
-        <h2>{html.escape(ui["guide_diagram_heading"])}</h2>
+        <h2>{html.escape(_sec_h("diagram", "guide_diagram_heading"))}</h2>
         <figure class="diagram-figure">
           {guide.diagram_svg}
           <figcaption>{html.escape(guide.diagram_caption)}</figcaption>
@@ -3618,40 +3683,39 @@ def render_guide_page(
       </section>
 
       <section class="chapter-card" id="matrix">
-        <h2>{html.escape(ui["guide_comparison_heading"])}</h2>
+        <h2>{html.escape(_sec_h("comparison", "guide_comparison_heading"))}</h2>
 {comp_table_html}
       </section>
 
       <section class="chapter-card" id="roadmap">
-        <h2>{html.escape(ui["guide_roadmap_heading"])}</h2>
+        <h2>{html.escape(_sec_h("roadmap", "guide_roadmap_heading"))}</h2>
 {roadmap_table_html}
       </section>
 
       <section class="chapter-card" id="pitfalls">
-        <h2>{html.escape(ui["guide_pitfalls_heading"])}</h2>
+        <h2>{html.escape(_sec_h("pitfalls", "guide_pitfalls_heading"))}</h2>
         <div class="pitfall-list">
 {pitfalls_html}
         </div>
       </section>
 
       <section class="chapter-card" id="quiz">
-        <h2>{html.escape(ui["guide_quiz_heading"])}</h2>
-        <p class="chapter-summary">{html.escape(ui["guide_quiz_intro"])}</p>
+        <h2>{html.escape(_sec_h("quiz", "guide_quiz_heading"))}</h2>
+        <p class="chapter-summary">{html.escape(quiz_intro_txt)}</p>
 {quiz_blocks_joined}
       </section>
 
       <section class="chapter-card" id="faq">
-        <h2>{html.escape(ui["guide_faq_heading"])}</h2>
+        <h2>{html.escape(_sec_h("faq", "guide_faq_heading"))}</h2>
         <div class="faq-list">
 {faq_items}
         </div>
       </section>{further_block}
 
-{render_feedback_section(f"guide-{guide.slug}", f"{guide.badge} {guide.title}", guide_url, locale_code, ui, fb_mode="local")}
+{render_feedback_section(f"guide-{guide.slug}", f"{guide.badge} {guide.title}", guide_url, locale_code, ui, fb_mode="local", is_guide=True)}
 
       <nav class="chapter-pager" aria-label="{html.escape(ui["guide_pager_aria"])}">
-        <a class="pager-link" href="{home_href}">{html.escape(ui["guide_back_to_hub"])}</a>
-        <a class="pager-link" href="{ai_book_href}">{html.escape(ui["cta_ai_book"])}</a>
+{pager_links_html}
       </nav>
     </main>
 
@@ -3898,6 +3962,7 @@ def get_book_cover_faqs(locale_code: str, book_id: str) -> tuple[tuple[str, str]
 def render_ai_engineer_roadmap_and_faq(
     locale_code: str,
     book: LoadedBook,
+    guides: Sequence[LoadedGuide] = (),
 ) -> str:
     """Render AI Engineer 10-week self-study roadmap, role matrix, interview index, and cover FAQs."""
     if book.meta.id != "ai-engineering":
@@ -3978,25 +4043,29 @@ def render_ai_engineer_roadmap_and_faq(
         )
     faqs_html = "\n".join(faq_blocks)
 
-    guide_href = page_root_href(locale_code, "guides/claude-certifications-30-day-guide.html")
-    if locale_code == "zh-CN":
-        cert_note_html = (
-            f'<p style="margin-top: 1rem;"><strong>同步备考 Anthropic Claude 官方认证？</strong>'
-            f'参阅首发专题 <a href="{guide_href}">《2026 一个月集齐 Claude 五张官方认证攻略（CCAO-F 至 CCDV-P）》</a>，'
-            f'对照 2026/12/07 新版考纲、四周排期与五道考场情景自测。</p>'
-        )
-    elif locale_code == "en":
-        cert_note_html = (
-            f'<p style="margin-top: 1rem;"><strong>Preparing for Anthropic\'s Claude Certifications?</strong> '
-            f'Pair these 10 chapters with our flagship <a href="{guide_href}">30-Day Guide to All 5 Claude Official Certifications (CCAO-F to CCDV-P)</a>, '
-            f'covering December 7 syllabus updates, domain weights, and 5 scenario drills.</p>'
-        )
-    else:
-        cert_note_html = (
-            f'<p style="margin-top: 1rem;"><strong>同步備考 Anthropic Claude 官方證照？</strong>'
-            f'搭配首發專題 <a href="{guide_href}">《2026 一個月集齊 Claude 五張官方證照攻略（CCAO-F 至 CCDV-P）》</a>，'
-            f'直接對照 2026/12/07 新版考綱、四週排程與五題考場情境自測。</p>'
-        )
+    cert_slug = "claude-certifications-30-day-guide"
+    has_cert_guide = any(g.slug == cert_slug for g in guides)
+    cert_note_html = ""
+    if has_cert_guide:
+        guide_href = page_root_href(locale_code, f"guides/{cert_slug}.html")
+        if locale_code == "zh-CN":
+            cert_note_html = (
+                f'<p style="margin-top: 1rem;"><strong>同步备考 Anthropic Claude 官方认证？</strong>'
+                f'参阅首发专题 <a href="{guide_href}">《2026 一个月集齐 Claude 五张官方认证攻略（CCAO-F 至 CCDV-P）》</a>，'
+                f'对照 2026/12/07 新版考纲、四周排期与五道考场情景自测。</p>'
+            )
+        elif locale_code == "en":
+            cert_note_html = (
+                f'<p style="margin-top: 1rem;"><strong>Preparing for Anthropic\'s Claude Certifications?</strong> '
+                f'Pair these 10 chapters with our flagship <a href="{guide_href}">30-Day Guide to All 5 Claude Official Certifications (CCAO-F to CCDV-P)</a>, '
+                f'covering December 7 syllabus updates, domain weights, and 5 scenario drills.</p>'
+            )
+        else:
+            cert_note_html = (
+                f'<p style="margin-top: 1rem;"><strong>同步備考 Anthropic Claude 官方證照？</strong>'
+                f'搭配首發專題 <a href="{guide_href}">《2026 一個月集齊 Claude 五張官方證照攻略（CCAO-F 至 CCDV-P）》</a>，'
+                f'直接對照 2026/12/07 新版考綱、四週排程與五題考場情境自測。</p>'
+            )
 
     return f"""
       <section class="chapter-card" id="ai-engineer-roadmap">
@@ -4218,6 +4287,7 @@ def render_book_index_page(
     locale_code: str,
     ui: dict[str, Any],
     book: LoadedBook,
+    guides: Sequence[LoadedGuide] = (),
 ) -> str:
     """Render a localized Press Book Cover & Part I-IV TOC page."""
     loc = LOCALE_BY_CODE[locale_code]
@@ -4288,7 +4358,7 @@ def render_book_index_page(
         )
 
     parts_joined = "\n".join(parts_html)
-    roadmap_faq_html = render_ai_engineer_roadmap_and_faq(locale_code, book)
+    roadmap_faq_html = render_ai_engineer_roadmap_and_faq(locale_code, book, guides=guides)
     json_ld_block = render_json_ld_script(build_book_index_json_ld(locale_code, ui, book))
 
     return f"""<!DOCTYPE html>
@@ -4801,9 +4871,13 @@ def render_index_page(
     showcase_html = render_ai_coding_showcase(locale_code)
     ai_book_href = page_root_href(locale_code, "books/ai-engineering/")
     featured_guide_cta = ""
+    ai_book_btn_class = "btn btn-primary"
     if guides:
-        fg_href = page_root_href(locale_code, f"guides/{guides[0].slug}.html")
-        featured_guide_cta = f'<a class="btn btn-primary" href="{fg_href}">{html.escape(ui["cta_featured_guide"])}</a>\n        '
+        fg_ed = guides[0].editions[locale_code]
+        fg_href = html.escape(page_root_href(locale_code, f"guides/{fg_ed.slug}.html"))
+        fg_label = ui["cta_featured_guide_tpl"].format(short_title=fg_ed.short_title)
+        featured_guide_cta = f'<a class="btn btn-primary" href="{fg_href}">{html.escape(fg_label)}</a>\n        '
+        ai_book_btn_class = "btn btn-secondary"
     dsa_header_html = f"""
       <div class="dsa-section-header" id="python-dsa-fundamentals">
         <h2>{html.escape(ui["dsa_section_heading"])}</h2>
@@ -4863,7 +4937,7 @@ def render_index_page(
       <h1>{html.escape(ui["hero_h1"])}</h1>
       <p>{ui["hero_intro_html"]}</p>
       <div class="cta-group">
-        {featured_guide_cta}<a class="btn btn-secondary" href="{ai_book_href}">{html.escape(ui["cta_ai_book"])}</a>
+        {featured_guide_cta}<a class="{ai_book_btn_class}" href="{ai_book_href}">{html.escape(ui["cta_ai_book"])}</a>
         <a class="btn btn-secondary" href="https://www.youtube.com/playlist?list=PLhxdaTcUMi3nRM5mtOdQgO4VEtAEsTiYd" target="_blank" rel="noopener noreferrer">{html.escape(ui["cta_youtube"])}</a>
         <a class="btn btn-secondary" href="https://ai-purplemaple.com/" target="_blank" rel="noopener noreferrer">{html.escape(ui["brand_anchor_portfolio"])}</a>{fb_cta}
         <a class="btn btn-secondary" href="https://github.com/tbpfs/learning" target="_blank" rel="noopener noreferrer">{html.escape(ui["cta_github"])}</a>
@@ -5155,8 +5229,12 @@ def format_markdown_table(table: ComparisonTable) -> str:
     return "\n".join([f"#### {table.caption}", header_line, sep_line, *row_lines])
 
 
-def build_site(out_dir: Path) -> Path:
+def build_site(out_dir: Path, *, guides_dir: Path | None = None) -> Path:
     out_dir.mkdir(parents=True, exist_ok=True)
+    # Remove stale generated guides directories across locales to prevent orphan HTML on unpublish/rename
+    for stale_gdir in (out_dir / "guides", out_dir / "zh-cn" / "guides", out_dir / "en" / "guides"):
+        if stale_gdir.is_dir():
+            shutil.rmtree(stale_gdir)
     (out_dir / ".nojekyll").write_text("", encoding="utf-8")
     (out_dir / "CNAME").write_text("learn.ai-purplemaple.com\n", encoding="utf-8")
     (out_dir / f"{INDEXNOW_KEY}.txt").write_text(INDEXNOW_KEY, encoding="utf-8")
@@ -5196,7 +5274,7 @@ def build_site(out_dir: Path) -> Path:
         shutil.copytree(assets_src, out_dir / "assets", dirs_exist_ok=True)
 
     books = discover_books(REPO_ROOT / "books")
-    guides = discover_guides(REPO_ROOT / "guides")
+    guides = discover_guides(guides_dir if guides_dir is not None else (REPO_ROOT / "guides"))
     book_exec_cache: dict[tuple[str, str], tuple[str, str]] = {}
     for book in books:
         for cid in book.published_chapter_ids:
@@ -5218,6 +5296,62 @@ def build_site(out_dir: Path) -> Path:
 
     # 1. Build Traditional Chinese (root) + full corpus
     sitemap_urls.append((page_canonical_url("zh-TW", None), "1.0", SITE_LASTMOD))
+
+    # 1a. Build standalone AI guides (zh-TW) — consistent order (guides -> DSA -> books) across all locales
+    for g_idx, g in enumerate(guides):
+        gd = g.editions["zh-TW"]
+        prev_gd = guides[g_idx - 1].editions["zh-TW"] if g_idx > 0 else None
+        next_gd = guides[g_idx + 1].editions["zh-TW"] if g_idx + 1 < len(guides) else None
+        gdir = out_dir / "guides"
+        gdir.mkdir(parents=True, exist_ok=True)
+        g_url = page_canonical_url("zh-TW", f"guides/{gd.slug}.html")
+        sitemap_urls.append((g_url, "0.95", gd.date_modified))
+        rss_items_by_locale["zh-TW"].append(
+            {
+                "title": f"{gd.badge} {gd.title}",
+                "link": g_url,
+                "summary": gd.summary,
+                "pub_date": gd.date_published,
+                "mod_date": gd.date_modified,
+                "sort_key": f"3-guide-{gd.slug}",
+            }
+        )
+        llms_chapter_lines.append(
+            f"- [AI 攻略：{gd.title}]({g_url}): {gd.category_label}（{gd.date_modified}）"
+        )
+        (gdir / f"{gd.slug}.html").write_text(
+            render_guide_page("zh-TW", UI_ZH_TW, gd, prev_guide=prev_gd, next_guide=next_gd),
+            encoding="utf-8",
+        )
+        g_takeaways_md = "\n".join(f"- {tk}" for tk in gd.takeaways)
+        g_sec_parts: list[str] = []
+        for sec in gd.sections:
+            blk = [f"### {sec.heading}", *sec.paragraphs]
+            if sec.bullets:
+                blk.append("\n".join(f"- {b}" for b in sec.bullets))
+            if sec.callout_title and sec.callout_body:
+                blk.append(f"> **{sec.callout_title}**：{sec.callout_body}")
+            g_sec_parts.append("\n\n".join(blk))
+        g_sec_md = "\n\n".join(g_sec_parts)
+        g_pitfalls_md = "\n".join(
+            f"- **{pf.title}**：{pf.symptom} → {pf.root_cause_and_fix}" for pf in gd.pitfalls
+        )
+        g_faq_md = "\n".join(
+            f"- **Q: {fq.question}**\n  - A: {fq.answer}" for fq in gd.faqs
+        )
+        llms_full_sections.append(
+            f"## {gd.badge} {gd.title}\n"
+            f"- **專題網址**：{g_url}\n"
+            f"- **發布／更新日期**：{gd.date_published} / {gd.date_modified}\n"
+            f"- **摘要**：{gd.summary}\n\n"
+            f"### 核心重點\n{g_takeaways_md}\n\n"
+            f"{g_sec_md}\n\n"
+            f"### 核心規格對照表\n{format_markdown_table(gd.comparison_table)}\n\n"
+            f"### 實戰排程表\n{format_markdown_table(gd.roadmap_table)}\n\n"
+            f"### 高頻踩坑與對策\n{g_pitfalls_md}\n\n"
+            f"### 常見問答（FAQ）\n{g_faq_md}"
+        )
+
     for ch in CHAPTERS:
         source_code, live_output = raw_exec_cache[ch.id]
         ch_url = page_canonical_url("zh-TW", f"{ch.id}.html")
@@ -5291,45 +5425,6 @@ def build_site(out_dir: Path) -> Path:
     index_path = out_dir / "index.html"
     index_path.write_text(index_html, encoding="utf-8")
 
-    # 1a. Build standalone AI guides (zh-TW)
-    for g in guides:
-        gd = g.editions["zh-TW"]
-        gdir = out_dir / "guides"
-        gdir.mkdir(parents=True, exist_ok=True)
-        g_url = page_canonical_url("zh-TW", f"guides/{gd.slug}.html")
-        sitemap_urls.append((g_url, "0.95", gd.date_modified))
-        rss_items_by_locale["zh-TW"].append(
-            {
-                "title": f"{gd.badge} {gd.title}",
-                "link": g_url,
-                "summary": gd.summary,
-                "pub_date": gd.date_published,
-                "mod_date": gd.date_modified,
-                "sort_key": f"3-guide-{gd.slug}",
-            }
-        )
-        llms_chapter_lines.append(
-            f"- [AI 攻略：{gd.title}]({g_url}): {gd.category_label}（{gd.date_modified}）"
-        )
-        (gdir / f"{gd.slug}.html").write_text(
-            render_guide_page("zh-TW", UI_ZH_TW, gd),
-            encoding="utf-8",
-        )
-        g_sec_md = "\n\n".join(
-            f"### {sec.heading}\n" + "\n\n".join(sec.paragraphs) for sec in gd.sections
-        )
-        g_faq_md = "\n".join(
-            f"- **Q: {fq.question}**\n  - A: {fq.answer}" for fq in gd.faqs
-        )
-        llms_full_sections.append(
-            f"## {gd.badge} {gd.title}\n"
-            f"- **專題網址**：{g_url}\n"
-            f"- **發布／更新日期**：{gd.date_published} / {gd.date_modified}\n"
-            f"- **摘要**：{gd.summary}\n\n"
-            f"{g_sec_md}\n\n"
-            f"### 常見問答（FAQ）\n{g_faq_md}"
-        )
-
     for idx, ch in enumerate(CHAPTERS):
         ch_html = render_chapter_page(
             "zh-TW",
@@ -5350,7 +5445,10 @@ def build_site(out_dir: Path) -> Path:
         llms_chapter_lines.append(
             f"- [專書：{book.meta.title['zh-TW']}]({book_url}): 已上線 {len(book.published_chapter_ids)}/{len(book.outlines)} 章"
         )
-        (bdir / "index.html").write_text(render_book_index_page("zh-TW", UI_ZH_TW, book), encoding="utf-8")
+        (bdir / "index.html").write_text(
+            render_book_index_page("zh-TW", UI_ZH_TW, book, guides=guides),
+            encoding="utf-8",
+        )
         for cid in book.published_chapter_ids:
             bch = book.chapters_by_locale["zh-TW"][cid]
             bsrc, bout = book_exec_cache[(book.meta.id, cid)]
@@ -5428,8 +5526,10 @@ def build_site(out_dir: Path) -> Path:
 
         target_llms_list = llms_zh_cn_lines if loc_code == "zh-CN" else llms_en_lines
         # 2a. Build standalone AI guides for zh-CN / en
-        for g in guides:
+        for g_idx, g in enumerate(guides):
             gd = g.editions[loc_code]
+            prev_gd = guides[g_idx - 1].editions[loc_code] if g_idx > 0 else None
+            next_gd = guides[g_idx + 1].editions[loc_code] if g_idx + 1 < len(guides) else None
             gdir = loc_dir / "guides"
             gdir.mkdir(parents=True, exist_ok=True)
             g_url = page_canonical_url(loc_code, f"guides/{gd.slug}.html")
@@ -5448,7 +5548,7 @@ def build_site(out_dir: Path) -> Path:
                 f"- [{gd.badge} {gd.title}]({g_url}): {gd.category_label} ({gd.date_modified})"
             )
             (gdir / f"{gd.slug}.html").write_text(
-                render_guide_page(loc_code, loc_ui, gd),
+                render_guide_page(loc_code, loc_ui, gd, prev_guide=prev_gd, next_guide=next_gd),
                 encoding="utf-8",
             )
         for idx, ch in enumerate(loc_chapters):
@@ -5487,7 +5587,10 @@ def build_site(out_dir: Path) -> Path:
             target_llms_list.append(
                 f"- [{book.meta.title[loc_code]}]({book_url}): {len(book.published_chapter_ids)}/{len(book.outlines)}"
             )
-            (bdir / "index.html").write_text(render_book_index_page(loc_code, loc_ui, book), encoding="utf-8")
+            (bdir / "index.html").write_text(
+                render_book_index_page(loc_code, loc_ui, book, guides=guides),
+                encoding="utf-8",
+            )
             for cid in book.published_chapter_ids:
                 bch = book.chapters_by_locale[loc_code][cid]
                 raw_src, raw_out = book_exec_cache[(book.meta.id, cid)]
@@ -5556,9 +5659,14 @@ def build_site(out_dir: Path) -> Path:
         f"- [紫楓程式與 AI 學習發問社團（Facebook）]({FB_GROUP_URL})\n"
         "- 官方社群矩陣：X (https://x.com/tbpfs1)｜YouTube (https://www.youtube.com/@PurpleMapleAI)｜YouTube Music (https://music.youtube.com/channel/UCcEBgbHV3rcee1FfgfHXprw)｜Spotify (https://open.spotify.com/artist/7D7CLJoxLhsMos8xI9H2kx)｜Apple Music (https://music.apple.com/tw/artist/purple-maple/1745241062)｜Pixiv (https://www.pixiv.net/users/3503246)｜Facebook 紫楓 (https://www.facebook.com/tbpfs2/)｜Facebook 艾莉 (https://www.facebook.com/AilyAIAI/)｜TikTok (https://www.tiktok.com/@ai_purple_maple)｜LinkedIn (https://www.linkedin.com/in/tbpfs2/)\n"
     )
+    guides_summary_tw = (
+        "、".join(f"《{g.editions['zh-TW'].short_title}》" for g in guides) + "、"
+        if guides
+        else ""
+    )
     (out_dir / "llms.txt").write_text(
-        "# 紫楓出版社 (Purple Maple Press) — AI 實戰教學網：Claude 官方認證、AI 工程專書與 Python 3.12 演算法\n\n"
-        f"> 紫楓（AI王紫楓 / Purple Maple / @tbpfs1）創辦之免費開源 AI 實戰教學與技術專書出版平台（`{SITE_BASE_URL}/`），提供繁體中文（`/learn/`）、簡體中文（`/learn/zh-cn/`）與英文（`/learn/en/`）三語 {total_pages} 頁完整攻略、專書與講義，收錄《2026 一個月集齊 Claude 五張官方證照攻略》、《AI 工程師實戰聖經》（全 10 章＋Colab）與《Python 3.12 資料結構與演算法精解》（{chapter_titles_short_tw}）。\n"
+        "# 紫楓出版社 (Purple Maple Press) — AI 實戰教學網：AI 認證攻略、AI 工程專書與 Python 3.12 演算法\n\n"
+        f"> 紫楓（AI王紫楓 / Purple Maple / @tbpfs1）創辦之免費開源 AI 實戰教學與技術專書出版平台（`{SITE_BASE_URL}/`），提供繁體中文（`/learn/`）、簡體中文（`/learn/zh-cn/`）與英文（`/learn/en/`）三語 {total_pages} 頁完整攻略、專書與講義，收錄{guides_summary_tw}《AI 工程師實戰聖經》（全 10 章＋Colab）與《Python 3.12 資料結構與演算法精解》（{chapter_titles_short_tw}）。\n"
         f"> - **三語入口**：[繁體中文]({SITE_BASE_URL}/) ｜ [简体中文]({SITE_BASE_URL}/zh-cn/) ｜ [English]({SITE_BASE_URL}/en/)\n"
         f"> - **本站完整程式碼與輸出語料（Full Tutorial Corpus）**：{SITE_BASE_URL}/llms-full.txt\n"
         "> - **創作者與品牌完整知識庫（Brand Full Corpus）**：https://ai-purplemaple.com/llms-full.txt\n\n"
@@ -5573,8 +5681,8 @@ def build_site(out_dir: Path) -> Path:
         encoding="utf-8",
     )
     (out_dir / "llms-full.txt").write_text(
-        "# 紫楓出版社 (Purple Maple Press) — AI 工程與 Python 3.12 完整教學語料庫 (llms-full.txt)\n\n"
-        f"> 本文件收錄 `{SITE_BASE_URL}/` 紫楓出版社全站已上線專書章節與 {len(CHAPTERS)} 篇 Python 資料結構演算法講義（{chapter_titles_short_tw}）之核心觀念、架構解析、完整 Python 3.12 標準庫實作原始碼及 CI 實機執行驗證輸出。亦同步提供簡體中文版（`{SITE_BASE_URL}/zh-cn/`）與英文版（`{SITE_BASE_URL}/en/`）；精簡索引請見 `{SITE_BASE_URL}/llms.txt`。\n\n"
+        "# 紫楓出版社 (Purple Maple Press) — AI 攻略、AI 工程與 Python 3.12 完整教學語料庫 (llms-full.txt)\n\n"
+        f"> 本文件收錄 `{SITE_BASE_URL}/` 紫楓出版社全站已上線 {len(guides)} 篇 AI 實戰攻略專題、技術專書章節與 {len(CHAPTERS)} 篇 Python 資料結構演算法講義（{chapter_titles_short_tw}）之核心觀念、規格表格、架構解析、完整 Python 3.12 標準庫實作原始碼及 CI 實機執行驗證輸出。亦同步提供簡體中文版（`{SITE_BASE_URL}/zh-cn/`）與英文版（`{SITE_BASE_URL}/en/`）；精簡索引請見 `{SITE_BASE_URL}/llms.txt`。\n\n"
         + "\n\n---\n\n".join(llms_full_sections)
         + "\n\n---\n\n"
         + ecosystem_footer_md,
@@ -5589,15 +5697,21 @@ _ROOT_OWNED_SKIP = {"CNAME", "robots.txt", "ads.txt", ".nojekyll", f"{INDEXNOW_K
 
 def sync_to_portfolio(src_site_dir: Path, dst_learn_dir: Path) -> int:
     """Mirror built _site into ai-purplemaple.com/learn/, excluding root-owned host files."""
-    if dst_learn_dir.exists():
-        shutil.rmtree(dst_learn_dir)
-    dst_learn_dir.mkdir(parents=True, exist_ok=True)
+    src_resolved = src_site_dir.resolve()
+    dst_resolved = dst_learn_dir.resolve()
+    if dst_resolved.name != "learn" or dst_resolved == src_resolved or src_resolved in dst_resolved.parents:
+        raise ValueError(
+            f"Refusing to overwrite unexpected sync target {dst_resolved} (must be a distinct 'learn' directory)"
+        )
+    if dst_resolved.exists():
+        shutil.rmtree(dst_resolved)
+    dst_resolved.mkdir(parents=True, exist_ok=True)
     copied = 0
-    for item in src_site_dir.rglob("*"):
-        rel = item.relative_to(src_site_dir)
+    for item in src_resolved.rglob("*"):
+        rel = item.relative_to(src_resolved)
         if len(rel.parts) == 1 and rel.name in _ROOT_OWNED_SKIP:
             continue
-        target = dst_learn_dir / rel
+        target = dst_resolved / rel
         if item.is_dir():
             target.mkdir(parents=True, exist_ok=True)
         else:
