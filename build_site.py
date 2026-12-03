@@ -231,6 +231,7 @@ CHAPTER_YOUTUBE_VIDEOS: dict[str, dict[str, Any]] = {
         "upload_date": "2020-09-23T12:00:00+08:00",
         "views_label": "23,800+ 次觀看",
         "related": [
+            ("diuFReaFP1o", "【艾莉 VTuber 圖解】排隊號碼牌被切半重接怎麼找？用「必有一半整齊」秒懂旋轉二分搜尋 (LeetCode #33)"),
             ("f4s0phnI6mI", "【艾莉 VTuber 圖解】一億筆只找 27 次！用終極密碼看懂二分搜尋 Binary Search (LeetCode #704)"),
             ("3B4dXDxk_ck", "【OpenMotion 動態圖解】30秒徹底搞懂合併排序 Merge Sort 分治法 O(n log n)"),
             ("C9Xes8wH6Co", "輕鬆搞懂演算法：合併排序 Merge Sort（20,500+ 觀看）"),
@@ -259,6 +260,7 @@ CHAPTER_YOUTUBE_VIDEOS: dict[str, dict[str, Any]] = {
         "upload_date": "2020-09-27T12:00:00+08:00",
         "views_label": "22,600+ 次觀看",
         "related": [
+            ("6sqdqCqpE4Y", "【艾莉 VTuber 圖解】選課先修卡死怎麼抓？用「零先修課先搶」秒懂 Kahn 拓樸排序 (LeetCode #207)"),
             ("2QNj6zzLaRc", "【艾莉 VTuber 圖解】一箱橘子幾分鐘全爛光？用水波同時擴散看懂多源 BFS (LeetCode #994)"),
             ("ebkBxAvyFds", "【零基礎生活圖解】用「水波擴散與迷宮探險」3分鐘看懂 BFS / DFS 與數島嶼 (LeetCode #200)"),
             ("V_ajcNni6wk", "資工系在學些什麼？資料結構、演算法、物件導向（22,600+ 觀看）"),
