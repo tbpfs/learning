@@ -69,6 +69,25 @@ SITE_LASTMOD = "2026-12-03"
 DSA_DATE_PUBLISHED = "2026-03-01"
 _TZ_TAIPEI = timezone(timedelta(hours=8))
 
+LEARN_BGM_URL = "https://storage.googleapis.com/aily-media-gen-lang-client-0649311710/learn/bgm/press_deep_focus.mp3?v=82da3b16"
+LEARN_BGM_I18N: dict[str, dict[str, str]] = {
+    "zh-TW": {
+        "off": "專注配樂",
+        "on": "配樂播放中",
+        "aria": "切換紫楓出版社專注閱讀配樂",
+    },
+    "zh-CN": {
+        "off": "专注配乐",
+        "on": "配乐播放中",
+        "aria": "切换紫枫出版社专注阅读配乐",
+    },
+    "en": {
+        "off": "Focus Lo-Fi",
+        "on": "Lo-Fi Playing",
+        "aria": "Toggle Purple Maple Press focus reading music",
+    },
+}
+
 RSS_FEED_META: dict[str, dict[str, str]] = {
     "zh-TW": {
         "rel_out": "rss.xml",
@@ -2975,6 +2994,76 @@ def render_shared_styles() -> str:
         font-size: 16px;
       }
     }
+    .learn-bgm-pill {
+      position: fixed;
+      right: 1rem;
+      bottom: max(1rem, env(safe-area-inset-bottom));
+      z-index: 60;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      min-height: 44px;
+      padding: 0.45rem 0.9rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.94);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 0.82rem;
+      font-weight: 600;
+      line-height: 1;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.1);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+    }
+    .learn-bgm-pill:hover {
+      border-color: var(--accent);
+      color: var(--accent-strong);
+      transform: translateY(-1px);
+    }
+    .learn-bgm-pill.is-playing {
+      border-color: var(--accent);
+      background: var(--accent);
+      color: #ffffff;
+    }
+    .learn-bgm-pill svg {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+    }
+    .learn-bgm-bars {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 2px;
+      height: 12px;
+    }
+    .learn-bgm-bars i {
+      display: block;
+      width: 2.5px;
+      height: 4px;
+      border-radius: 2px;
+      background: currentColor;
+      opacity: 0.55;
+    }
+    .learn-bgm-pill.is-playing .learn-bgm-bars i {
+      opacity: 1;
+      animation: learnBgmEq 1.1s ease-in-out infinite;
+    }
+    .learn-bgm-pill.is-playing .learn-bgm-bars i:nth-child(2) {
+      animation-delay: 0.2s;
+    }
+    .learn-bgm-pill.is-playing .learn-bgm-bars i:nth-child(3) {
+      animation-delay: 0.45s;
+    }
+    @keyframes learnBgmEq {
+      0%, 100% { height: 4px; }
+      50% { height: 12px; }
+    }
+    @media print {
+      .learn-bgm-pill { display: none !important; }
+    }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
         animation-duration: 0.01ms !important;
@@ -2997,8 +3086,8 @@ def render_footer(ui: dict[str, Any]) -> str:
     </footer>"""
 
 
-def render_copy_script(ui: dict[str, Any], *, include_cms_fetch: bool) -> str:
-    """Render copy button handler, localized feedback/Q&A client, and (on zh-TW index only) CMS loader."""
+def render_copy_script(ui: dict[str, Any], *, include_cms_fetch: bool, locale_code: str = "zh-TW") -> str:
+    """Render copy button handler, localized feedback/Q&A client, focus BGM toggle, and (on zh-TW index only) CMS loader."""
     cms_block = ""
     if include_cms_fetch:
         cms_block = """
@@ -3066,6 +3155,7 @@ def render_copy_script(ui: dict[str, Any], *, include_cms_fetch: bool) -> str:
         .catch(function () {});
     }"""
 
+    bgm_i18n = LEARN_BGM_I18N.get(locale_code, LEARN_BGM_I18N["zh-TW"])
     js_msg = json.dumps(
         {
             "copied": ui["js_copied"],
@@ -3079,6 +3169,10 @@ def render_copy_script(ui: dict[str, Any], *, include_cms_fetch: bool) -> str:
             "qaCopyDone": ui["qa_copy_done"],
             "quizCorrect": ui["book_quiz_correct"],
             "quizWrong": ui["book_quiz_wrong"],
+            "bgmOff": bgm_i18n["off"],
+            "bgmOn": bgm_i18n["on"],
+            "bgmAria": bgm_i18n["aria"],
+            "bgmUrl": LEARN_BGM_URL,
         },
         ensure_ascii=False,
     )
@@ -3308,6 +3402,141 @@ def render_copy_script(ui: dict[str, Any], *, include_cms_fetch: bool) -> str:
             }});
         }});
       }}
+    }})();
+    (function () {{
+      if (typeof document === 'undefined' || !document.body || typeof Audio !== 'function') return;
+      var BGM_KEY = 'pm_learn_bgm_enabled';
+      var TARGET_VOL = 0.28;
+      var audio = null;
+      var fadeTimer = null;
+      var isPlaying = false;
+      var wantPlay = false;
+
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.id = 'learn-bgm-pill';
+      btn.className = 'learn-bgm-pill';
+      btn.setAttribute('aria-pressed', 'false');
+      btn.setAttribute('aria-label', UI_MSG.bgmAria);
+
+      var bars = document.createElement('span');
+      bars.className = 'learn-bgm-bars';
+      bars.setAttribute('aria-hidden', 'true');
+      bars.appendChild(document.createElement('i'));
+      bars.appendChild(document.createElement('i'));
+      bars.appendChild(document.createElement('i'));
+
+      var labelEl = document.createElement('span');
+      labelEl.textContent = UI_MSG.bgmOff;
+      btn.appendChild(bars);
+      btn.appendChild(labelEl);
+      document.body.appendChild(btn);
+
+      function syncBtn() {{
+        btn.classList.toggle('is-playing', isPlaying);
+        btn.setAttribute('aria-pressed', isPlaying ? 'true' : 'false');
+        labelEl.textContent = isPlaying ? UI_MSG.bgmOn : UI_MSG.bgmOff;
+      }}
+
+      function clearFade() {{
+        if (fadeTimer) {{
+          clearInterval(fadeTimer);
+          fadeTimer = null;
+        }}
+      }}
+
+      function fadeTo(target, ms, onDone) {{
+        clearFade();
+        if (!audio) {{ if (onDone) onDone(); return; }}
+        var start = audio.volume;
+        var steps = Math.max(1, Math.round(ms / 30));
+        var step = 0;
+        fadeTimer = setInterval(function () {{
+          step += 1;
+          var t = Math.min(1, step / steps);
+          try {{ audio.volume = Math.max(0, Math.min(1, start + (target - start) * t)); }} catch (_) {{}}
+          if (t >= 1) {{
+            clearFade();
+            if (onDone) onDone();
+          }}
+        }}, 30);
+      }}
+
+      function ensureAudio() {{
+        if (!audio) {{
+          audio = new Audio();
+          audio.loop = true;
+          audio.preload = 'none';
+          audio.volume = 0;
+          audio.src = UI_MSG.bgmUrl;
+        }}
+        return audio;
+      }}
+
+      function startBgm() {{
+        var a = ensureAudio();
+        wantPlay = true;
+        try {{ localStorage.setItem(BGM_KEY, '1'); }} catch (_) {{}}
+        a.volume = 0;
+        var p = a.play();
+        if (p && typeof p.then === 'function') {{
+          p.then(function () {{
+            isPlaying = true;
+            syncBtn();
+            fadeTo(TARGET_VOL, 450);
+          }}).catch(function () {{
+            isPlaying = false;
+            syncBtn();
+          }});
+        }} else {{
+          isPlaying = true;
+          syncBtn();
+          fadeTo(TARGET_VOL, 450);
+        }}
+      }}
+
+      function stopBgm(persistOff) {{
+        if (persistOff) {{
+          wantPlay = false;
+          try {{ localStorage.setItem(BGM_KEY, '0'); }} catch (_) {{}}
+        }}
+        isPlaying = false;
+        syncBtn();
+        if (!audio) return;
+        fadeTo(0, 300, function () {{
+          try {{ audio.pause(); }} catch (_) {{}}
+        }});
+      }}
+
+      btn.addEventListener('click', function () {{
+        if (isPlaying) {{
+          stopBgm(true);
+        }} else {{
+          startBgm();
+        }}
+      }});
+
+      document.addEventListener('visibilitychange', function () {{
+        if (document.hidden) {{
+          if (isPlaying) stopBgm(false);
+        }} else if (wantPlay && !isPlaying) {{
+          startBgm();
+        }}
+      }});
+
+      // Mutual exclusion with embedded YouTube video lectures
+      document.addEventListener('click', function (ev) {{
+        var target = ev.target;
+        if (target && typeof target.closest === 'function' && target.closest('.yt-facade-btn, .video-lecture-card a, iframe')) {{
+          if (isPlaying) stopBgm(true);
+        }}
+      }});
+      window.addEventListener('blur', function () {{
+        var ae = document.activeElement;
+        if (ae && ae.tagName === 'IFRAME' && isPlaying) {{
+          stopBgm(true);
+        }}
+      }});
     }})();{cms_block}
   </script>"""
 
@@ -3723,7 +3952,7 @@ def render_guide_page(
 
 {render_footer(ui)}
   </div>
-{render_copy_script(ui, include_cms_fetch=False)}
+{render_copy_script(ui, include_cms_fetch=False, locale_code=locale_code)}
 </body>
 </html>
 """
@@ -4433,7 +4662,7 @@ def render_book_index_page(
 
 {render_footer(ui)}
   </div>
-{render_copy_script(ui, include_cms_fetch=False)}
+{render_copy_script(ui, include_cms_fetch=False, locale_code=locale_code)}
 </body>
 </html>
 """
@@ -4768,7 +4997,7 @@ def render_book_chapter_page(
 
 {render_footer(ui)}
   </div>
-{render_copy_script(ui, include_cms_fetch=False)}
+{render_copy_script(ui, include_cms_fetch=False, locale_code=locale_code)}
 </body>
 </html>
 """
@@ -4969,7 +5198,7 @@ def render_index_page(
 {render_footer(ui)}
   </div>
 
-{render_copy_script(ui, include_cms_fetch=(locale_code == "zh-TW"))}
+{render_copy_script(ui, include_cms_fetch=(locale_code == "zh-TW"), locale_code=locale_code)}
 </body>
 </html>
 """
@@ -5216,7 +5445,7 @@ def render_chapter_page(
 {render_footer(ui)}
   </div>
 
-{render_copy_script(ui, include_cms_fetch=False)}
+{render_copy_script(ui, include_cms_fetch=False, locale_code=locale_code)}
   <script defer src="{html.escape(asset_root_href("assets/algo-lab.js"))}?v=20261203-r1"></script>
 </body>
 </html>

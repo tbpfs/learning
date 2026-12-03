@@ -1008,6 +1008,22 @@ class TestGuideModelsAndSafetyGates(unittest.TestCase):
             with self.assertRaises(ValueError):
                 sync_to_portfolio(out, Path(tmpdir) / "dangerous-dir")
 
+    def test_focus_bgm_widget_trilingual_purity(self):
+        from build_site import LEARN_BGM_URL, build_site
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            out = Path(tmpdir) / "_site"
+            build_site(out)
+            tw = (out / "index.html").read_text(encoding="utf-8")
+            cn = (out / "zh-cn" / "index.html").read_text(encoding="utf-8")
+            en = (out / "en" / "index.html").read_text(encoding="utf-8")
+            for page in (tw, cn, en):
+                self.assertIn(LEARN_BGM_URL, page)
+                self.assertIn("learn-bgm-pill", page)
+            self.assertIn("專注配樂", tw)
+            self.assertIn("专注配乐", cn)
+            self.assertIn("Focus Lo-Fi", en)
+
 
 if __name__ == "__main__":
     unittest.main()
