@@ -65,7 +65,7 @@ ADSENSE_CLIENT_ID = f"ca-{ADSENSE_PUBLISHER_ID}"
 ADSENSE_IN_ARTICLE_SLOT_ID = "1673180799"
 ENABLE_MANUAL_AD_SLOTS = False  # Pre-approval SEO/UX hygiene: keep <head> verification script + ads.txt, hide empty dashed <ins> boxes until approved
 INDEXNOW_KEY = "7f4e9c2a8b1d6035e4a92c7f1b8d3e60"
-SITE_LASTMOD = "2026-12-03"
+SITE_LASTMOD = "2026-12-04"
 DSA_DATE_PUBLISHED = "2026-03-01"
 _TZ_TAIPEI = timezone(timedelta(hours=8))
 
@@ -324,11 +324,10 @@ UI_ZH_TW: dict[str, Any] = {
     "hero_eyebrow": "紫楓出版社・AI 實戰教學網｜AI 認證攻略 × AI 系統工程 × Python 演算法",
     "hero_h1": "紫楓 AI 實戰教學網：從 Claude 認證、AI 工程專書到 Python 演算法",
     "hero_intro_html": (
-        "歡迎來到<strong>紫楓教學網</strong>！本站全面主打 <strong>AI 實戰工程與認證攻略</strong>——"
-        "打頭陣推出 30 天集齊 Claude 五張官方證照實戰指南，搭配全 10 章免裝環境 Colab《AI 工程師實戰聖經》，"
-        "並完整收錄經典 7 章 Python 3.12 資料結構與演算法基本功。"
+        "歡迎來到<strong>紫楓教學網</strong>！本站全面主打 <strong>AI 實戰工程、科技大廠面試與認證攻略</strong>——"
+        "收錄科技大廠 SWE 面試實戰系列（去識別化社群經驗彙整＋底層系統拆解）、30 天集齊 Claude 五張官方證照實戰指南、"
+        "全 10 章免裝環境 Colab《AI 工程師實戰聖經》，並完整收錄經典 7 章 Python 3.12 資料結構與演算法基本功。"
     ),
-    "cta_featured_guide": "首發攻略：30 天集齊 Claude 五張證照 →",
     "cta_featured_guide_tpl": "最新主打攻略：{short_title} →",
     "cta_ai_book": "翻開《AI 工程師實戰聖經》（10 章＋Colab）",
     "cta_youtube": "▶ 觀看 YouTube 完整教學播放清單",
@@ -350,7 +349,8 @@ UI_ZH_TW: dict[str, Any] = {
     ),
     "index_aeo_capsule": (
         "紫楓 AI 實戰教學網（<code>ai-purplemaple.com/learn/</code>）由紫楓出版社免費開源維護，主打 "
-        "<strong>2026 Claude 五張官方證照 30 天攻略</strong>、全 10 章完結附 Google Colab 之《AI 工程師實戰聖經》，"
+        "<strong>科技大廠 SWE 面試實戰系列</strong>、<strong>2026 Claude 五張官方證照 30 天攻略</strong>、"
+        "全 10 章完結附 Google Colab 之《AI 工程師實戰聖經》，"
         "以及 7 章 Python 3.12 資料結構與演算法講義（實機執行輸出、複雜度表、CPython 陷阱與 LeetCode 面試詳解）。"
     ),
     "toc_aria": "章節快速導覽",
@@ -517,12 +517,12 @@ UI_ZH_TW: dict[str, Any] = {
     "book_nav_pitfalls": "生產踩坑",
     "book_nav_quiz": "隨堂測驗",
     "book_nav_faq": "面試 FAQ",
-    "ai_guides_heading": "AI 實戰攻略與認證專題（主打首發）",
-    "ai_guides_intro": "聚焦最新 AI 認證考綱改版、Agent 工作流與工程實戰策略：直接核對官方規格與真實排雷經驗，附情境模擬自測題與專書章節對照。",
+    "ai_guides_heading": "AI 實戰攻略與大廠面試專題系列",
+    "ai_guides_intro": "涵蓋跨國科技大廠 SWE 面試實戰系列（社群經驗彙整＋底層工程拆解）與 AI 官方認證考綱攻略：每篇附路線圖解、對照矩陣、排程表、高頻避雷與本機互動情境自測。",
     "ai_guide_cta_read": "閱讀完整攻略與情境自測 →",
     "dsa_section_heading": "經典基礎功：從零開始寫程式，輕鬆搞懂資料結構，演算法（7 章全收錄）",
     "dsa_section_intro": "保留並持續維護的 7 大 Python 3.12 實機驗證章節：每章含複雜度對照表、CPython 底層陷阱、艾莉 VTuber 圖解長片與 LeetCode 面試詳解。",
-    "guide_breadcrumb_group": "AI 實戰攻略專題",
+    "guide_breadcrumb_group": "實戰攻略與面試專題",
     "guide_back_to_hub": "← 返回紫楓 AI 實戰教學網首頁",
     "guide_takeaways_heading": "讀完本攻略你將立刻掌握",
     "guide_diagram_heading": "核心路線與架構總覽圖",
@@ -545,8 +545,8 @@ UI_ZH_TW: dict[str, Any] = {
     "guide_pager_aria": "攻略延伸閱讀導覽",
     "guide_pager_prev_tpl": "← 上一篇攻略：{short}",
     "guide_pager_next_tpl": "下一篇攻略：{short} →",
-    "guide_fb_question": "這篇 AI 實戰攻略對你有幫助嗎？",
-    "guide_qa_heading": "對本攻略考綱或實戰細節有疑問？到紫楓 FB 學習社團交流",
+    "guide_fb_question": "這篇實戰攻略對你有幫助嗎？",
+    "guide_qa_heading": "對本攻略重點或實戰細節有疑問？到紫楓 FB 學習社團交流",
     "guide_qa_body": "為維持閱讀版面純淨、杜絕廣告留言，本攻略的所有技術交流與勘誤回報統一集中於官方 Facebook 學習社團。點下方按鈕可先一鍵複製發問模板，讓大家更快協助定位問題！",
 }
 
@@ -5548,7 +5548,7 @@ def build_site(out_dir: Path, *, guides_dir: Path | None = None) -> Path:
             }
         )
         llms_chapter_lines.append(
-            f"- [AI 攻略：{gd.title}]({g_url}): {gd.category_label}（{gd.date_modified}）"
+            f"- [{gd.badge}：{gd.title}]({g_url}): {gd.category_label}（{gd.date_modified}）"
         )
         (gdir / f"{gd.slug}.html").write_text(
             render_guide_page("zh-TW", UI_ZH_TW, gd, prev_guide=prev_gd, next_guide=next_gd),

@@ -26,12 +26,11 @@ UI_EN: dict[str, Any] = {
     "hero_eyebrow": "PURPLE MAPLE PRESS · AI LEARNING HUB · CERTIFICATIONS · MONOGRAPHS · PYTHON",
     "hero_h1": "Purple Maple AI Learning Hub: Claude Certifications, AI Systems & Python DSA",
     "hero_intro_html": (
-        "Welcome to the <strong>Purple Maple AI Learning Hub</strong>! We now lead with hands-on "
-        "<strong>AI certifications and production engineering</strong>—launching with our 30-day guide to all five "
-        "Anthropic Claude certifications, backed by our complete 10-chapter AI Engineer's Field Guide (with Google Colab) "
-        "and 7 core Python 3.12 Data Structures &amp; Algorithms chapters."
+        "Welcome to the <strong>Purple Maple AI Learning Hub</strong>! We lead with hands-on "
+        "<strong>Big Tech SWE interview playbooks, AI certifications, and production engineering</strong>—featuring "
+        "our anonymized Big Tech SWE Interview Series, 30-day guide to all five Anthropic Claude certifications, "
+        "complete 10-chapter AI Engineer's Field Guide (with Colab), and 7 Python 3.12 DSA chapters."
     ),
-    "cta_featured_guide": "Featured Guide: Pass All 5 Claude Certs in 30 Days ->",
     "cta_featured_guide_tpl": "Featured Guide: {short_title} ->",
     "cta_ai_book": "Read The AI Engineer's Field Guide (10 Ch + Colab)",
     "cta_youtube": "▶ Watch Full YouTube Lecture Playlist (Mandarin)",
@@ -54,9 +53,10 @@ UI_EN: dict[str, Any] = {
         "covering {chapter_titles_short}."
     ),
     "index_aeo_capsule": (
-        "Purple Maple Press's free open-source AI Learning Hub (<code>ai-purplemaple.com/learn/en/</code>) leads with the "
-        "<strong>2026 30-Day Guide to All 5 Claude Certifications</strong>, the complete 10-chapter AI Engineer's Field Guide "
-        "(with one-click Google Colab notebooks), and 7 CI-verified Python 3.12 DSA chapters with Big-O tables and interview walkthroughs."
+        "Purple Maple Press's free open-source AI Learning Hub (<code>ai-purplemaple.com/learn/en/</code>) leads with our "
+        "<strong>Big Tech SWE Interview Series</strong>, the <strong>2026 30-Day Guide to All 5 Claude Certifications</strong>, "
+        "the complete 10-chapter AI Engineer's Field Guide (with one-click Colab notebooks), and 7 CI-verified Python 3.12 "
+        "DSA chapters with Big-O tables and interview walkthroughs."
     ),
     "toc_aria": "Chapter Quick Navigation",
     "chapter_switcher_aria": "Course Chapter Switcher",
@@ -225,18 +225,18 @@ UI_EN: dict[str, Any] = {
     "book_nav_pitfalls": "Pitfalls",
     "book_nav_quiz": "Quiz",
     "book_nav_faq": "Interview FAQ",
-    "ai_guides_heading": "Featured AI Playbooks & Certification Guides",
-    "ai_guides_intro": "Actionable AI certification blueprints, exam-update breakdowns, and agentic engineering playbooks verified against official specs with interactive scenario drills.",
-    "ai_guide_cta_read": "Read Full Playbook & 5-Exam Drills ->",
+    "ai_guides_heading": "Featured AI & Big Tech Interview Playbooks",
+    "ai_guides_intro": "Actionable playbooks spanning our Big Tech SWE Interview Series (distilled from public engineering reports) and AI certification blueprints—complete with diagrams, matrices, schedules, pitfalls, and interactive drills.",
+    "ai_guide_cta_read": "Read Full Playbook & Scenario Drills ->",
     "dsa_section_heading": "CS Fundamentals: Python 3.12 Data Structures & Algorithms From Scratch (7 Chapters)",
     "dsa_section_intro": "Complete CI-verified Python 3.12 foundational chapters with live output, Big-O comparison tables, CPython internals, and LeetCode interview patterns.",
-    "guide_breadcrumb_group": "AI Playbooks & Certification Guides",
+    "guide_breadcrumb_group": "AI & Tech Interview Playbooks",
     "guide_back_to_hub": "<- Back to Purple Maple AI Learning Hub",
     "guide_takeaways_heading": "Key Takeaways Before You Start",
     "guide_diagram_heading": "Architecture & Progression Overview",
     "guide_comparison_heading": "Core Specification & Comparison Matrix",
     "guide_roadmap_heading": "Actionable Execution Schedule & Gates",
-    "guide_pitfalls_heading": "High-Frequency Production & Exam Pitfalls",
+    "guide_pitfalls_heading": "High-Frequency Pitfalls & Winning Defenses",
     "guide_pitfall_symptom_label": "Common Failure Symptom: ",
     "guide_pitfall_fix_label": "Root Cause & Winning Strategy: ",
     "guide_quiz_heading": "Interactive Scenario Self-Check Drills",
@@ -253,8 +253,8 @@ UI_EN: dict[str, Any] = {
     "guide_pager_aria": "Guide further reading navigation",
     "guide_pager_prev_tpl": "<- Previous Guide: {short}",
     "guide_pager_next_tpl": "Next Guide: {short} ->",
-    "guide_fb_question": "Was this AI guide helpful?",
-    "guide_qa_heading": "Questions or Errata on This Guide? Open a GitHub Issue",
+    "guide_fb_question": "Was this playbook helpful?",
+    "guide_qa_heading": "Questions or Errata on This Playbook? Open a GitHub Issue",
     "guide_qa_body": "To keep these playbooks clean and spam-free, all technical questions and errata updates are tracked on GitHub Issues. Copy the structured template below so we can follow up quickly.",
 }
 
