@@ -171,6 +171,8 @@ class TestLearningExamples(unittest.TestCase):
             self.assertIn("https://www.facebook.com/share/g/19jsJ8crsC/", html_text)
             self.assertNotIn("914880435669061", html_text)
             self.assertIn('id="ai-guides"', html_text)
+            self.assertIn("guides/llm-rag-agent-system-design-interview.html", html_text)
+            self.assertIn("guides/code-review-ai-debugging-interview.html", html_text)
             self.assertIn("guides/big-tech-swe-interview-roadmap.html", html_text)
             self.assertIn("guides/claude-certifications-30-day-guide.html", html_text)
             self.assertIn('id="purple-maple-press"', html_text)
@@ -208,7 +210,7 @@ class TestLearningExamples(unittest.TestCase):
             self.assertIsNotNone(idx_ld_match)
             idx_ld = json.loads(idx_ld_match.group(1))
             self.assertEqual(idx_ld["@type"], "Course")
-            self.assertEqual(len(idx_ld["hasPart"]), 9)
+            self.assertEqual(len(idx_ld["hasPart"]), 11)
             self.assertEqual(idx_ld["speakable"]["@type"], "SpeakableSpecification")
             self.assertIn('class="aeo-capsule"', html_text)
             self.assertIn(':has(ins[data-ad-status="unfilled"])', html_text)
@@ -384,15 +386,17 @@ class TestLearningExamples(unittest.TestCase):
                 self.assertTrue(ap.is_file(), f"Missing copied asset {asset_name}")
                 self.assertLess(ap.stat().st_size, 100_000, f"Asset {asset_name} exceeds 100 KB")
 
-            # 1) Exact 63 canonical HTML URLs in sitemap.xml (24 legacy + 6 guides + 3 Book 1 covers + 30 Book 1 Ch.01-10)
+            # 1) Exact 69 canonical HTML URLs in sitemap.xml (24 legacy + 12 guides + 3 Book 1 covers + 30 Book 1 Ch.01-10)
             sitemap = (root / "sitemap.xml").read_text(encoding="utf-8")
             locs = re.findall(r"<loc>(.*?)</loc>", sitemap)
-            self.assertEqual(len(locs), 63, f"Expected 63 URLs in sitemap.xml, got {len(locs)}")
-            self.assertEqual(len(set(locs)), 63)
+            self.assertEqual(len(locs), 69, f"Expected 69 URLs in sitemap.xml, got {len(locs)}")
+            self.assertEqual(len(set(locs)), 69)
 
             ch_ids = ("ch01", "ch02", "ch03", "ch04", "ch05", "ch06", "ch07")
             all_pages: tuple[str | None, ...] = (
                 None,
+                "guides/llm-rag-agent-system-design-interview.html",
+                "guides/code-review-ai-debugging-interview.html",
                 "guides/big-tech-swe-interview-roadmap.html",
                 "guides/claude-certifications-30-day-guide.html",
                 *(f"{cid}.html" for cid in ch_ids),
@@ -662,6 +666,12 @@ class TestLearningExamples(unittest.TestCase):
             for url_marker in (
                 "https://ai-purplemaple.com/learn/zh-cn/",
                 "https://ai-purplemaple.com/learn/en/",
+                "https://ai-purplemaple.com/learn/guides/llm-rag-agent-system-design-interview.html",
+                "https://ai-purplemaple.com/learn/zh-cn/guides/llm-rag-agent-system-design-interview.html",
+                "https://ai-purplemaple.com/learn/en/guides/llm-rag-agent-system-design-interview.html",
+                "https://ai-purplemaple.com/learn/guides/code-review-ai-debugging-interview.html",
+                "https://ai-purplemaple.com/learn/zh-cn/guides/code-review-ai-debugging-interview.html",
+                "https://ai-purplemaple.com/learn/en/guides/code-review-ai-debugging-interview.html",
                 "https://ai-purplemaple.com/learn/guides/big-tech-swe-interview-roadmap.html",
                 "https://ai-purplemaple.com/learn/zh-cn/guides/big-tech-swe-interview-roadmap.html",
                 "https://ai-purplemaple.com/learn/en/guides/big-tech-swe-interview-roadmap.html",
@@ -684,12 +694,12 @@ class TestLearningExamples(unittest.TestCase):
             ):
                 self.assertIn(url_marker, llms_txt)
 
-            # 4) Verify .github/workflows/pages.yml IndexNow JSON payload matches sitemap.xml + llms*.txt EXACTLY (65 URLs)
+            # 4) Verify .github/workflows/pages.yml IndexNow JSON payload matches sitemap.xml + llms*.txt EXACTLY (71 URLs)
             wf_text = (REPO_ROOT / ".github" / "workflows" / "pages.yml").read_text(encoding="utf-8")
             m_json = re.search(r"-d\s*'(\{.*?\})'", wf_text, flags=re.DOTALL)
             self.assertIsNotNone(m_json, "IndexNow JSON payload missing in pages.yml")
             idx_payload = json.loads(m_json.group(1))
-            self.assertEqual(len(idx_payload["urlList"]), 65)
+            self.assertEqual(len(idx_payload["urlList"]), 71)
             expected_indexnow = set(locs) | {
                 "https://ai-purplemaple.com/learn/llms.txt",
                 "https://ai-purplemaple.com/learn/llms-full.txt",
@@ -724,6 +734,12 @@ class TestLearningExamples(unittest.TestCase):
 
             for rel_page, expected_rss, expected_pub in (
                 ("index.html", "https://ai-purplemaple.com/learn/rss.xml", None),
+                ("guides/llm-rag-agent-system-design-interview.html", "https://ai-purplemaple.com/learn/rss.xml", "2026-12-04"),
+                ("zh-cn/guides/llm-rag-agent-system-design-interview.html", "https://ai-purplemaple.com/learn/zh-cn/rss.xml", "2026-12-04"),
+                ("en/guides/llm-rag-agent-system-design-interview.html", "https://ai-purplemaple.com/learn/en/rss.xml", "2026-12-04"),
+                ("guides/code-review-ai-debugging-interview.html", "https://ai-purplemaple.com/learn/rss.xml", "2026-12-04"),
+                ("zh-cn/guides/code-review-ai-debugging-interview.html", "https://ai-purplemaple.com/learn/zh-cn/rss.xml", "2026-12-04"),
+                ("en/guides/code-review-ai-debugging-interview.html", "https://ai-purplemaple.com/learn/en/rss.xml", "2026-12-04"),
                 ("guides/big-tech-swe-interview-roadmap.html", "https://ai-purplemaple.com/learn/rss.xml", "2026-12-04"),
                 ("zh-cn/guides/big-tech-swe-interview-roadmap.html", "https://ai-purplemaple.com/learn/zh-cn/rss.xml", "2026-12-04"),
                 ("en/guides/big-tech-swe-interview-roadmap.html", "https://ai-purplemaple.com/learn/en/rss.xml", "2026-12-04"),
@@ -1038,7 +1054,11 @@ class TestGuideModelsAndSafetyGates(unittest.TestCase):
     def test_big_tech_interview_guide_dekeywording_and_multiguide_pager(self):
         from build_site import build_site
 
-        slug = "big-tech-swe-interview-roadmap"
+        interview_slugs = (
+            "llm-rag-agent-system-design-interview",
+            "code-review-ai-debugging-interview",
+            "big-tech-swe-interview-roadmap",
+        )
         dekeyword_patterns = (
             r"google",
             r"googler",
@@ -1054,86 +1074,165 @@ class TestGuideModelsAndSafetyGates(unittest.TestCase):
             r"threads\.net",
             r"mohammad",
             r"\bL[3-7]\b",
+            r"colab\.research\.google\.com",
         )
         tw_banned_mainland = (
             "内存",
+            "內存",
             "线程池",
+            "線程池",
             "异步",
+            "異步",
             "简历",
+            "簡歷",
             "代码",
+            "代碼",
             "并发",
             "数组",
             "链表",
+            "鏈表",
             "缓存",
+            "緩存",
             "视频",
+            "視頻",
             "默认",
+            "默認",
             "调用",
+            "調用",
             "响应",
+            "響應",
             "创建",
+            "創建",
             "信息",
         )
 
-        # (A) Scan all visible fields across all 3 source JSONs
-        for loc in ("zh-TW", "zh-CN", "en"):
-            jpath = REPO_ROOT / "guides" / slug / f"{loc}.json"
-            raw_json = jpath.read_text(encoding="utf-8")
-            for pat in dekeyword_patterns:
-                self.assertIsNone(
-                    re.search(pat, raw_json, re.I),
-                    f"{slug}/{loc}.json leaked de-identified keyword pattern {pat!r}",
-                )
-            if loc == "zh-TW":
-                for bad in tw_banned_mainland:
-                    self.assertNotIn(bad, raw_json, f"{slug}/zh-TW.json leaked Mainland term {bad!r}")
-                self.assertIsNone(
-                    re.search(r"(?<!演)算法", raw_json),
-                    f"{slug}/zh-TW.json leaked standalone '算法'",
-                )
+        # (A) Scan all visible fields across all 3 interview series guides (9 JSONs) + internal further_reading locale prefixes
+        for slug in interview_slugs:
+            for loc in ("zh-TW", "zh-CN", "en"):
+                jpath = REPO_ROOT / "guides" / slug / f"{loc}.json"
+                raw_json = jpath.read_text(encoding="utf-8")
+                parsed = json.loads(raw_json)
+                for pat in dekeyword_patterns:
+                    self.assertIsNone(
+                        re.search(pat, raw_json, re.I),
+                        f"{slug}/{loc}.json leaked de-identified keyword pattern {pat!r}",
+                    )
+                if loc == "zh-TW":
+                    for bad in tw_banned_mainland:
+                        self.assertNotIn(bad, raw_json, f"{slug}/zh-TW.json leaked Mainland term {bad!r}")
+                    self.assertIsNone(
+                        re.search(r"(?<!演)算法", raw_json),
+                        f"{slug}/zh-TW.json leaked standalone '算法'",
+                    )
+                    self.assertIsNone(
+                        re.search(r"(?<!計)數組", raw_json),
+                        f"{slug}/zh-TW.json leaked Mainland term '數組'",
+                    )
+                for fr in parsed.get("further_reading", []):
+                    u = fr.get("url", "")
+                    if u.startswith("https://ai-purplemaple.com/learn/"):
+                        if loc == "zh-TW":
+                            self.assertFalse(
+                                u.startswith("https://ai-purplemaple.com/learn/zh-cn/")
+                                or u.startswith("https://ai-purplemaple.com/learn/en/"),
+                                f"{slug}/zh-TW further_reading points to wrong locale: {u}",
+                            )
+                        elif loc == "zh-CN":
+                            self.assertTrue(
+                                u.startswith("https://ai-purplemaple.com/learn/zh-cn/"),
+                                f"{slug}/zh-CN further_reading missing /zh-cn/ prefix: {u}",
+                            )
+                        else:
+                            self.assertTrue(
+                                u.startswith("https://ai-purplemaple.com/learn/en/"),
+                                f"{slug}/en further_reading missing /en/ prefix: {u}",
+                            )
 
-        # (B) Scan generated HTML (<header class="hero"> + <main id="main-content"> + JSON-LD) & verify pager/sourcing
+        def _extract_pager_hrefs(page_html: str) -> list[str]:
+            nav_m = re.search(r'<nav class="chapter-pager"[^>]*>.*?</nav>', page_html, re.S)
+            self.assertIsNotNone(nav_m, "Missing <nav class='chapter-pager'>")
+            return re.findall(r'href="([^"]+)"', nav_m.group(0))
+
+        # (B) Scan generated HTML (<header class="hero"> + <main id="main-content"> + JSON-LD) & verify exact 4-guide pager chain
         with tempfile.TemporaryDirectory() as tmpdir:
             root = Path(tmpdir)
             build_site(root)
-            locale_checks = (
-                ("zh-TW", "", ("網路公開", "去識別化")),
-                ("zh-CN", "zh-cn", ("网络公开", "去识别化")),
-                ("en", "en", ("public", "anonymized")),
+            locale_specs = (
+                ("zh-TW", ""),
+                ("zh-CN", "zh-cn"),
+                ("en", "en"),
             )
-            for loc, subdir, source_markers in locale_checks:
-                ep01_path = (root / subdir / "guides" / f"{slug}.html") if subdir else (root / "guides" / f"{slug}.html")
-                claude_path = (
-                    (root / subdir / "guides" / "claude-certifications-30-day-guide.html")
-                    if subdir
-                    else (root / "guides" / "claude-certifications-30-day-guide.html")
-                )
-                ep01_html = ep01_path.read_text(encoding="utf-8")
-                claude_html = claude_path.read_text(encoding="utf-8")
-
-                # Extract <header class="hero">, <main id="main-content">, and JSON-LD (excluding site-wide gtag/adsense head scripts)
-                hero_m = re.search(r'<header class="hero">.*?</header>', ep01_html, re.S)
-                main_m = re.search(r'<main id="main-content">.*?</main>', ep01_html, re.S)
-                ld_m = re.search(r'<script type="application/ld\+json">\s*(\{.*?\})\s*</script>', ep01_html, re.S)
-                self.assertIsNotNone(hero_m)
-                self.assertIsNotNone(main_m)
-                self.assertIsNotNone(ld_m)
-                audited_surface = "\n".join((hero_m.group(0), main_m.group(0), ld_m.group(1)))
-                for pat in dekeyword_patterns:
-                    self.assertIsNone(
-                        re.search(pat, audited_surface, re.I),
-                        f"Rendered {loc} EP.01 leaked de-identified keyword pattern {pat!r}",
-                    )
-                for sm in source_markers:
-                    self.assertIn(sm, audited_surface.lower() if loc == "en" else audited_surface)
-
-                # Multi-guide .chapter-pager links (EP.01 is newest -> links next to Claude; Claude links prev to EP.01 & next to Book 1)
+            for loc, subdir in locale_specs:
                 prefix = f"/learn/{subdir}/" if subdir else "/learn/"
-                self.assertIn(f'href="{prefix}guides/claude-certifications-30-day-guide.html"', ep01_html)
-                self.assertIn(f'href="{prefix}guides/{slug}.html"', claude_html)
-                self.assertIn(f'href="{prefix}books/ai-engineering/"', claude_html)
+                guide_base = (root / subdir / "guides") if subdir else (root / "guides")
 
-                # Homepage Hero primary CTA now dynamically features newest guide EP.01
+                for slug in interview_slugs:
+                    page_html = (guide_base / f"{slug}.html").read_text(encoding="utf-8")
+                    hero_m = re.search(r'<header class="hero">.*?</header>', page_html, re.S)
+                    main_m = re.search(r'<main id="main-content">.*?</main>', page_html, re.S)
+                    ld_m = re.search(r'<script type="application/ld\+json">\s*(\{.*?\})\s*</script>', page_html, re.S)
+                    self.assertIsNotNone(hero_m)
+                    self.assertIsNotNone(main_m)
+                    self.assertIsNotNone(ld_m)
+                    audited_surface = "\n".join((hero_m.group(0), main_m.group(0), ld_m.group(1)))
+                    for pat in dekeyword_patterns:
+                        self.assertIsNone(
+                            re.search(pat, audited_surface, re.I),
+                            f"Rendered {loc} {slug} leaked de-identified keyword pattern {pat!r}",
+                        )
+                    if loc == "zh-TW":
+                        self.assertIn("公開", audited_surface)
+                        self.assertIn("去識別化", audited_surface)
+                    elif loc == "zh-CN":
+                        self.assertIn("公开", audited_surface)
+                        self.assertIn("去识别化", audited_surface)
+                    else:
+                        low = audited_surface.lower()
+                        self.assertIn("public", low)
+                        self.assertTrue("anonymized" in low or "de-identified" in low)
+
+                # Exact ordered 4-guide .chapter-pager chain:
+                # EP.02 (guides[0]) -> EP.03 (guides[1]) -> EP.01 (guides[2]) -> Claude (guides[3]) -> Book 1
+                ep02_html = (guide_base / "llm-rag-agent-system-design-interview.html").read_text(encoding="utf-8")
+                ep03_html = (guide_base / "code-review-ai-debugging-interview.html").read_text(encoding="utf-8")
+                ep01_html = (guide_base / "big-tech-swe-interview-roadmap.html").read_text(encoding="utf-8")
+                claude_html = (guide_base / "claude-certifications-30-day-guide.html").read_text(encoding="utf-8")
+
+                self.assertEqual(
+                    _extract_pager_hrefs(ep02_html),
+                    [prefix, f"{prefix}guides/code-review-ai-debugging-interview.html"],
+                )
+                self.assertEqual(
+                    _extract_pager_hrefs(ep03_html),
+                    [
+                        f"{prefix}guides/llm-rag-agent-system-design-interview.html",
+                        prefix,
+                        f"{prefix}guides/big-tech-swe-interview-roadmap.html",
+                    ],
+                )
+                self.assertEqual(
+                    _extract_pager_hrefs(ep01_html),
+                    [
+                        f"{prefix}guides/code-review-ai-debugging-interview.html",
+                        prefix,
+                        f"{prefix}guides/claude-certifications-30-day-guide.html",
+                    ],
+                )
+                self.assertEqual(
+                    _extract_pager_hrefs(claude_html),
+                    [
+                        f"{prefix}guides/big-tech-swe-interview-roadmap.html",
+                        prefix,
+                        f"{prefix}books/ai-engineering/",
+                    ],
+                )
+
+                # Homepage Hero primary CTA dynamically features newest guide[0] (EP.02)
                 home_html = ((root / subdir / "index.html") if subdir else (root / "index.html")).read_text(encoding="utf-8")
-                self.assertIn(f'class="btn btn-primary" href="{prefix}guides/{slug}.html"', home_html)
+                self.assertIn(
+                    f'class="btn btn-primary" href="{prefix}guides/llm-rag-agent-system-design-interview.html"',
+                    home_html,
+                )
                 if loc == "en":
                     self.assertNotIn("5-Exam Drills ->", home_html)
 

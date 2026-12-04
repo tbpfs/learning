@@ -1,0 +1,364 @@
+{
+  "slug": "code-review-ai-debugging-interview",
+  "locale": "en",
+  "status": "published",
+  "badge": "BIG TECH INTERVIEW 03",
+  "category_label": "Big Tech SWE Interview Series",
+  "seo_title": "AI Code Review & Brownfield Debugging Interview (2026)",
+  "title": "AI Code Review & Brownfield Debugging Interview Playbook (EP.03): 5-Step SOP, 6 Hidden AI Bugs & 4-Tier Rubric",
+  "short_title": "AI Code Review & Debugging Interview (EP.03)",
+  "description": "De-identified 2026 guide to AI code review & brownfield debugging interviews: 5-step SOP, 6 hidden AI PR bugs, 4-tier rubric & 5 PR drills.",
+  "summary": "Episode 03 of the Big Tech SWE Interview Series, compiled from public security checklists, testing literature, and de-identified engineering interview experience: master 2026 brownfield multi-file debugging and AI-generated pull request review rounds with a 5-step debugging SOP, 6 hidden defect patterns, a 4-tier collaboration rubric, and 5 realistic spot-the-bug PR drills.",
+  "aeo_capsule": "Compiled from <strong>public engineering security standards and de-identified community interview practice</strong>: 2026 software engineering loops have shifted from blank whiteboards to <strong>brownfield multi-file debugging</strong> and <strong>AI-generated code review</strong>, scoring candidates on their <strong>anti-trust signal</strong> against concurrency races, IDOR leaks, N+1/memory growth, swallowed exceptions, and over-mocked false-green tests.",
+  "date_published": "2026-12-04",
+  "date_modified": "2026-12-04",
+  "reading_minutes": 18,
+  "audience": "Backend, full-stack, and platform software engineers preparing for 2026 brownfield debugging, AI-assisted coding, or pull request code review interview rounds",
+  "quiz_intro": "Five realistic 'Spot the Bug in This AI-Generated PR' interview drills covering shared-state race conditions, IDOR and SQL injection, N+1 and unbounded cache leaks, swallowed exceptions with fail-open defaults, and over-mocked false-green unit tests. Select an answer for instant local feedback.",
+  "section_headings": {
+    "diagram": "5-Step Brownfield Debugging & AI PR Review Loop Plus 6 Hidden Bug Radar",
+    "comparison": "Six High-Frequency Hidden Bugs in AI-Generated PRs & Engineering Fixes",
+    "roadmap": "4-Week Brownfield Debugging & Code Review Interview Training Plan",
+    "pitfalls": "Common Code Review & AI-Assisted Debugging Interview Pitfalls",
+    "quiz": "Realistic AI-Generated PR Spot-the-Bug Interview Drills (5 Questions)",
+    "faq": "Source Disclosure, AI Collaboration Boundaries & Interview FAQ"
+  },
+  "nav_labels": {
+    "diagram": "5-Step Loop",
+    "matrix": "6 Hidden Bugs",
+    "roadmap": "4-Week Plan",
+    "pitfalls": "Pitfalls",
+    "quiz": "5 PR Drills"
+  },
+  "keywords": [
+    "AI code review interview",
+    "brownfield debugging interview",
+    "code review interview AI generated code",
+    "multi-file debugging interview",
+    "AI coding interview rubric",
+    "anti-trust signal interview",
+    "IDOR N+1 false-green tests",
+    "pull request review interview",
+    "software engineer debugging SOP",
+    "Purple Maple Press"
+  ],
+  "takeaways": [
+    "Transparent sourcing: synthesized from public security standards (OWASP), testing architecture references, and de-identified community interview reports across international engineering teams, enriched with a 5-step SOP and 5 interactive PR drills.",
+    "Why 2026 loops moved past blank editors: generating 50 syntactically valid lines takes three seconds, so teams now hand you a 15-to-30-file brownfield service or a polished AI-authored pull request to test real-world system comprehension and production judgment.",
+    "The decisive signal is not prompting speed—it is the Anti-Trust Signal: challenging plausible AI explanations, verifying cross-file invariants, and grounding every fix in a deterministic failing reproduction test.",
+    "Six hidden AI PR defects account for most Senior-level rubric points: shared mutable state races, missing ownership checks (IDOR) and query injection, N+1 loops with unbounded caches, swallowed exceptions with insecure fallback defaults, silent contract-breaking refactors, and over-mocked false-green tests.",
+    "The Hire/No-Hire line sits squarely between Tier 2 and Tier 3: pasting stack traces and accepting patches lands a No Hire or Junior read, whereas scoping context, auditing diffs adversarially, and locking regression tests earns Strong Hire."
+  ],
+  "sections": [
+    {
+      "id": "sec1-shift-to-review-and-debug",
+      "heading": "01. Source Disclosure & The 2026 Shift Toward Brownfield Debugging and AI PR Review",
+      "paragraphs": [
+        "First, a clear note on scope and provenance: this guide is Episode 03 of the Big Tech SWE Interview Series on Purple Maple Press. It is compiled from public engineering security guidelines (OWASP), classic testing architecture literature, and anonymized reports from global software engineering communities. All examples are de-identified and vendor-neutral so you can build transferable review and debugging reflexes rather than chasing single-company leaks.",
+        "For over a decade, technical screening meant spending 45 minutes writing an isolated graph or dynamic programming solution from an empty file. In 2026, day-to-day software delivery relies heavily on coding assistants producing first drafts in seconds. Syntax errors and boilerplate mistakes have plummeted, while a far nastier class of production outages has surged: pull requests that look tidy, pass happy-path unit tests, and carry confident docstrings, yet silently corrupt data, leak cross-tenant records, or exhaust memory under production concurrency.",
+        "To measure real on-the-job judgment, modern engineering loops increasingly include two realistic formats. The first is **Brownfield Multi-File Debugging**: you receive a 15-to-30-file microservice with routing, business services, persistence helpers, and an existing test suite alongside an incident ticket or flaky trace, with 45 to 60 minutes to isolate root cause and ship a safe fix. The second is **AI-Generated Pull Request Review**: you inspect a 120-to-250-line diff authored by a coding model that intentionally conceals four to six subtle logic, security, performance, or testing defects, and deliver prioritized review feedback just as you would for a teammate.",
+        "Strong engineers who have never rehearsed these formats often fall into a surprising trap when AI assistants are allowed during the session: they paste the entire traceback into the assistant and accept the first plausible patch. What interviewers actually score in these rounds is the **Anti-Trust Signal**—your ability to stay skeptical of fluent model output, inspect cross-file assumptions directly, prioritize blast radius over cosmetic nitpicks, and prove every claim with executable evidence."
+      ],
+      "bullets": [
+        "Three micro-behaviors interviewers watch closely: whether you inspect stack traces and tests before prompting; whether your PR scan starts with authorization, concurrency, and resource bounds instead of formatting; and whether you verify caller contracts after applying any generated patch.",
+        "Mental model shift: when initial code generation approaches zero marginal cost, senior engineering value concentrates in navigating unfamiliar codebases, converging rapidly on root causes, and catching silent defects before they reach production."
+      ],
+      "callout_title": "Do Not Turn a Code Review Round into a Style Linter",
+      "callout_body": "Spending the first ten minutes of a 45-minute review round debating quote style, blank lines, or helper naming is the fastest path to a Weak No Hire. Triage visibly by severity: P0 security and data corruption first, P1 concurrency and resource exhaustion second, and P2 readability nits last."
+    },
+    {
+      "id": "sec2-five-step-debug-sop",
+      "heading": "02. The 5-Step Brownfield Debugging & AI Review SOP: Structure Under Time Pressure",
+      "paragraphs": [
+        "Opening an unfamiliar 25-file repository under a 45-minute clock while an interviewer watches your screen is stressful without a repeatable protocol. Whether AI tooling is permitted or disabled, enforce this five-step operating sequence and narrate every transition aloud so your reasoning stays transparent.",
+        "**Step 1: Isolate the Symptom with a Minimal Failing Test (0–7 min).** Resist the urge to edit production files on instinct. Run the existing test command first (`pytest`, `npm test`, or `go test`) to verify the baseline, then write the smallest automated test that reproduces the reported defect. Turning a vague symptom into a deterministic red test creates an objective referee for every subsequent edit and immediately signals disciplined engineering habits.",
+        "**Step 2: Map the Vertical Data Flow Across Files (7–15 min).** Never read a repository in directory order from top to bottom. Enter at the exact request handler, event consumer, or failing test and trace one vertical slice straight through: route and auth middleware -> domain service -> caching and persistence layer -> outbound clients. Note four core invariants as you read: where ownership authorization is enforced, where database transaction boundaries begin and end, which objects are shared across requests, and where exceptions are caught or transformed.",
+        "**Step 3: State a Hypothesis Before Prompting with Scoped Context (15–25 min).** If an AI assistant is allowed, never prompt 'fix the bug in this repo.' Voice your engineering hypothesis to the interviewer first (for example, 'the cache key omits tenant ID, or an async worker reads uncommitted state'), then share only the two or three relevant functions plus the failing assertion. Ask the model targeted questions—such as tracing edge cases on a specific execution path or contrasting two locking trade-offs.",
+        "**Step 4: Run an Adversarial Line-by-Line Diff Audit (25–38 min).** Whether you wrote the patch, the assistant drafted it, or the prompt handed you a PR to review, treat every changed line as guilty until proven safe against the six hidden bug classes below. Check explicitly for leaked handles, swallowed exceptions, altered public response shapes, and sneaky edits to existing test assertions designed to make broken behavior appear green.",
+        "**Step 5: Harden Edge Cases & Deliver a Crisp Production Summary (38–45 min).** Once your reproduction test turns green, add at least two adversarial edge-case tests (empty inputs, unauthorized caller, duplicate submission, or concurrent updates), run the full suite to confirm zero regressions, and close with a 60-second wrap-up covering root cause, blast radius, and production rollout telemetry."
+      ],
+      "bullets": [
+        "20-minute checkpoint rule: if you have not yet isolated root cause by minute 20, pause for 20 seconds to summarize the two hypotheses you already ruled out and the single discriminating check you are running next.",
+        "High-signal opening line: 'Before touching implementation files, let me lock this unauthorized-access bug into a minimal failing test so we share an exact definition of done and prevent regressions.'"
+      ],
+      "callout_title": "Where Coding Models Fail Quietly: Implicit Repo Conventions",
+      "callout_body": "Models excel at local syntax patterns but regularly miss cross-file conventions—such as a non-thread-safe DB session helper, an upstream retry interceptor that requires idempotent handlers, or legacy mobile clients that crash when an empty array becomes null. Always inspect callers alongside the diff."
+    },
+    {
+      "id": "sec3-six-hidden-ai-bugs",
+      "heading": "03. Deep Dive: Six Hidden Bugs AI-Generated PRs Sneak Past Casual Reviewers",
+      "paragraphs": [
+        "AI-authored pull requests fool unprepared reviewers because clean formatting, complete type annotations, and articulate comments create a strong halo effect. Across public security benchmarks and real-world review postmortems, six recurring defect classes show up disproportionately in model-generated diffs—and form the backbone of modern code review interview rubrics.",
+        "**1. Shared Mutable State & Concurrency Races.** To optimize latency or share helper state, models frequently introduce module-level dictionaries, lists, or singleton connections, or implement check-then-act balance updates across separate queries without atomic locks. Everything passes in single-threaded unit tests, then corrupts customer balances or leaks cross-request state under concurrent production load. Flag any module-global mutable structure or non-atomic Read-Modify-Write immediately.",
+        "**2. Broken Object-Level Authorization (IDOR) & Dynamic Injection.** Consistently ranked at the top of OWASP API security risks, IDOR occurs when a model remembers to attach `@require_login` (authentication) on a route yet forgets to scope the database query by `owner_id` or `tenant_id` (authorization). Any authenticated caller can iterate `invoice_id` and download another customer's records. Watch equally closely for string-interpolated `ORDER BY` columns, dynamic `IN` clauses, or shell commands that open SQL or command injection holes.",
+        "**3. N+1 Query Storms & Unbounded In-Memory Cache Leaks.** When hydrating list responses, generated code commonly fetches 500 parent records and runs per-item database or RPC lookups inside a `for` loop. With five fixture rows, latency looks instantaneous; under production volume, it exhausts connection pools. Equally dangerous are hand-rolled in-memory dictionaries without a maximum entry bound (LRU) or expiration (TTL), causing slow memory leaks and recurring out-of-memory restarts.",
+        "**4. Swallowed Exceptions & Hallucinated Insecure Defaults.** Optimized to produce code that 'does not crash,' models love wrapping network or database calls in broad `except Exception: return []` blocks—or worse, returning `True` on validation failures (fail-open). Similarly, models often add helpful fallback defaults for missing environment variables such as `os.getenv('JWT_SECRET', 'dev-secret')` or infinite HTTP timeouts, allowing broken, insecure services to boot cleanly.",
+        "**5. Scope Creep & Silent Contract Breaks.** Asked to patch a narrow bug, an assistant frequently 'cleans up' surrounding files, quietly changing JSON field casing, flipping `[]` to `null`, altering HTTP status codes, or removing defensive compatibility code relied on by older clients. Senior reviewers audit every diff hunk unrelated to the ticket and reject unrequested contract changes.",
+        "**6. Over-Mocked False-Green Unit Tests.** Perhaps the most deceptive AI habit: generating tests with 95%+ line coverage that mock out the database layer, serializers, and even core domain helpers so the test only asserts that a mocked stub returns its own hardcoded value. When someone breaks the actual business formula or misspells a SQL column, CI stays green. Always ask: 'If I introduce a deliberate bug in the implementation, will this test actually fail?'"
+      ],
+      "bullets": [
+        "Fast 6-point scan checklist (A-C-R-E-S-T): Authorization & injection (A) -> Concurrency & shared state (C) -> Resource bounds, N+1 & timeouts (R) -> Error handling & fail-safe defaults (E) -> Scope & API contracts (S) -> Test realism vs. over-mocking (T).",
+        "Constructive review comment formula: exact file/line + concrete trigger scenario and production blast radius + minimal clean fix (never leave vague 'looks suspicious' remarks)."
+      ],
+      "callout_title": "Escalating from Manual Review to Automated Guardrails",
+      "callout_body": "Interviewers love asking at the end: 'How would you stop an entire team from merging AI defects like these repeatedly?' Connect directly to Chapter 09 of our free AI Engineering book—combining static security rules, contract tests, and spec-driven CI quality gates."
+    },
+    {
+      "id": "sec4-four-tier-scorecard",
+      "heading": "04. The 4-Tier AI Collaboration Interview Rubric & High-Signal Narration",
+      "paragraphs": [
+        "Candidates often feel paralyzed when AI assistants are allowed: over-using the tool risks looking dependent, while avoiding it entirely risks running out of time. In practice, modern hiring rubrics evaluate engineering ownership across four clear tiers (**Tier 1 through Tier 4**) rather than counting prompt frequency.",
+        "**Tier 1 — Passive Copy-Paster (No Hire).** Pastes raw tracebacks or entire files straight into the prompt, applies generated patches without reading them, loops blindly whenever tests fail, and cannot explain why specific conditionals exist or spot hallucinated library arguments when probed.",
+        "**Tier 2 — Reactive Tool User (Junior / Borderline).** Breaks the feature into sub-tasks and runs existing tests to verify the happy path, but stops as soon as green checkmarks appear. Misses hidden IDOR gaps, N+1 queries, race conditions, and over-mocked tests unless explicitly nudged by the interviewer.",
+        "**Tier 3 — Skeptical Engineering Orchestrator (Strong Hire Target).** Owns the architecture and debugging tree end-to-end. Reproduces failures deterministically first, maps cross-file invariants, feeds strictly scoped context to accelerate boilerplate or compare hypotheses, audits every diff line adversarially for security, concurrency, and contracts, and closes with edge-case regression tests.",
+        "**Tier 4 — System Boundary & Guardrail Designer (Staff / Principal Signal).** Executes Tier 3 effortlessly, then zooms out to identify why the codebase made the defect easy to introduce in the first place. Proposes structural prevention—such as tenant-scoped repository primitives, immutable state models, real-DB integration checks, and automated CI linters—so neither humans nor coding agents can easily repeat the mistake."
+      ],
+      "bullets": [
+        "High-signal rejection script when the assistant proposes a flawed patch: 'The assistant suggests caching in a module dict and catching generic exceptions, which I am rejecting—it is unbounded, unsafe under concurrent workers, and hides DB outages. I will use a bounded TTL cache and propagate retryable storage errors explicitly.'",
+        "Calibrate review tone like a real teammate: separate blocking P0/P1 production defects cleanly from non-blocking P2 maintainability suggestions."
+      ],
+      "callout_title": "Treat the Session as a 45-Minute Working Collaboration",
+      "callout_body": "Code review and brownfield debugging rounds simulate working together on a Tuesday afternoon. Admitting an unknown honestly, verifying assumptions in code, and prioritizing production safety over stylistic perfection consistently outperform rigid perfectionism."
+    },
+    {
+      "id": "sec5-drill-plan-and-series",
+      "heading": "05. 4-Week Practice Workflow, Book Cross-Links & Series Roadmap",
+      "paragraphs": [
+        "Unlike algorithm practice sites, brownfield debugging and AI PR review feel harder to rehearse because nobody hands you broken multi-file repositories on demand. With open-source Git history and deliberate adversarial drills, you can build a zero-cost, high-fidelity training regimen in four weeks.",
+        "**Drill 1: Open-Source Git-History Time Travel.** Pick two medium-sized open-source repositories in your primary language (3,000 to 15,000 lines, such as a web router, task worker, or CLI). Browse merged bug-fix pull requests, check out the commit immediately **before** the fix, read only the issue symptom description, and set a 45-minute timer to reproduce, diagnose, and patch the bug. Afterward, diff your solution and test coverage against the real merged commit.",
+        "**Drill 2: Adversarial AI PR Bug Hunts.** Ask a coding assistant to implement a realistic multi-file feature (such as paginated report export with role permissions) without extra hardening prompts, or ask a peer to plant three hidden defects (missing ownership check, loop query, fail-open catch). Spend 25 minutes performing a static line-by-line review while recording your spoken triage (P0/P1/P2), then write executable tests to prove every defect you caught—and discover any you missed.",
+        "With this guide live alongside Episode 01 and Episode 02, the Big Tech SWE Interview Series now covers all three core technical pillars of 2026 hiring loops: overall strategy and cross-round pacing (EP.01), production LLM/RAG/Agent system design (EP.02), and AI code review plus brownfield debugging (EP.03). Next on the roadmap: **EP.04** will unpack Vibe Coding and AI Fluency behavioral interviews, followed by **EP.05** on low-level C++ and Linux systems performance rounds."
+      ],
+      "bullets": [
+        "Weekly 15-minute read-only drill: clone an unfamiliar open-source repository and sketch its request lifecycle, auth boundary, and persistence layer using only IDE jump-to-definition—no edits allowed.",
+        "Use the five interactive PR drills below as a timed warm-up until you can state the production blast radius and clean engineering fix within 30 seconds of reading each snippet."
+      ],
+      "callout_title": "Recommended Study Sequence Across the Series",
+      "callout_body": "Start with EP.01 to structure your overall application and study calendar, pair EP.02 (AI System Design) with EP.03 (Code Review & Debugging) according to your target role, and reinforce CI guardrails using Chapter 09 of our free AI Engineering book."
+    }
+  ],
+  "diagram_svg": "<svg viewBox=\"0 0 760 295\" role=\"img\" aria-label=\"5-Step Brownfield Debugging and AI PR Review Loop with 6 Hidden Bug Radar\" xmlns=\"http://www.w3.org/2000/svg\"><rect x=\"8\" y=\"8\" width=\"744\" height=\"279\" rx=\"14\" fill=\"#0f172a\" stroke=\"#334155\" stroke-width=\"1.5\"/><text x=\"380\" y=\"34\" text-anchor=\"middle\" fill=\"#f8fafc\" font-size=\"14\" font-weight=\"700\">2026 Brownfield Debugging &amp; AI PR Review: 5-Step SOP &amp; 6 Hidden Bug Radar</text><rect x=\"24\" y=\"52\" width=\"130\" height=\"78\" rx=\"10\" fill=\"#1e293b\" stroke=\"#38bdf8\" stroke-width=\"1.5\"/><text x=\"89\" y=\"73\" text-anchor=\"middle\" fill=\"#38bdf8\" font-size=\"11\" font-weight=\"700\">Step 1 · 0-7m</text><text x=\"89\" y=\"92\" text-anchor=\"middle\" fill=\"#f8fafc\" font-size=\"11\" font-weight=\"600\">Failing Repro Test</text><text x=\"89\" y=\"110\" text-anchor=\"middle\" fill=\"#94a3b8\" font-size=\"10\">Lock red referee</text><line x1=\"154\" y1=\"91\" x2=\"170\" y2=\"91\" stroke=\"#64748b\" stroke-width=\"2\"/><rect x=\"170\" y=\"52\" width=\"130\" height=\"78\" rx=\"10\" fill=\"#1e293b\" stroke=\"#38bdf8\" stroke-width=\"1.5\"/><text x=\"235\" y=\"73\" text-anchor=\"middle\" fill=\"#38bdf8\" font-size=\"11\" font-weight=\"700\">Step 2 · 7-15m</text><text x=\"235\" y=\"92\" text-anchor=\"middle\" fill=\"#f8fafc\" font-size=\"11\" font-weight=\"600\">Map Data Flow</text><text x=\"235\" y=\"110\" text-anchor=\"middle\" fill=\"#94a3b8\" font-size=\"10\">Auth / Tx / State</text><line x1=\"300\" y1=\"91\" x2=\"316\" y2=\"91\" stroke=\"#64748b\" stroke-width=\"2\"/><rect x=\"316\" y=\"52\" width=\"130\" height=\"78\" rx=\"10\" fill=\"#1e293b\" stroke=\"#fb7185\" stroke-width=\"1.5\"/><text x=\"381\" y=\"73\" text-anchor=\"middle\" fill=\"#fb7185\" font-size=\"11\" font-weight=\"700\">Step 3 · 15-25m</text><text x=\"381\" y=\"92\" text-anchor=\"middle\" fill=\"#f8fafc\" font-size=\"11\" font-weight=\"600\">Scoped AI Prompt</text><text x=\"381\" y=\"110\" text-anchor=\"middle\" fill=\"#94a3b8\" font-size=\"10\">Hypothesize first</text><line x1=\"446\" y1=\"91\" x2=\"462\" y2=\"91\" stroke=\"#64748b\" stroke-width=\"2\"/><rect x=\"462\" y=\"52\" width=\"130\" height=\"78\" rx=\"10\" fill=\"#1e293b\" stroke=\"#fb7185\" stroke-width=\"1.5\"/><text x=\"527\" y=\"73\" text-anchor=\"middle\" fill=\"#fb7185\" font-size=\"11\" font-weight=\"700\">Step 4 · 25-38m</text><text x=\"527\" y=\"92\" text-anchor=\"middle\" fill=\"#f8fafc\" font-size=\"11\" font-weight=\"600\">Adversarial Audit</text><text x=\"527\" y=\"110\" text-anchor=\"middle\" fill=\"#94a3b8\" font-size=\"10\">Anti-trust 6-bug scan</text><line x1=\"592\" y1=\"91\" x2=\"608\" y2=\"91\" stroke=\"#64748b\" stroke-width=\"2\"/><rect x=\"608\" y=\"52\" width=\"128\" height=\"78\" rx=\"10\" fill=\"#1e293b\" stroke=\"#34d399\" stroke-width=\"1.5\"/><text x=\"672\" y=\"73\" text-anchor=\"middle\" fill=\"#34d399\" font-size=\"11\" font-weight=\"700\">Step 5 · 38-45m</text><text x=\"672\" y=\"92\" text-anchor=\"middle\" fill=\"#f8fafc\" font-size=\"11\" font-weight=\"600\">Harden &amp; Wrap</text><text x=\"672\" y=\"110\" text-anchor=\"middle\" fill=\"#94a3b8\" font-size=\"10\">Edge tests + rollout</text><rect x=\"24\" y=\"148\" width=\"712\" height=\"124\" rx=\"10\" fill=\"#111827\" stroke=\"#475569\" stroke-width=\"1.2\"/><text x=\"380\" y=\"170\" text-anchor=\"middle\" fill=\"#fbbf24\" font-size=\"12\" font-weight=\"700\">Step 4 Adversarial Diff Radar: 6 Hidden Bugs in AI-Generated PRs (P0 -&gt; P1 -&gt; P2)</text><rect x=\"40\" y=\"182\" width=\"218\" height=\"36\" rx=\"7\" fill=\"#1f2937\" stroke=\"#f87171\" stroke-width=\"1.2\"/><text x=\"149\" y=\"204\" text-anchor=\"middle\" fill=\"#fecaca\" font-size=\"11\">1. Auth Gap: IDOR &amp; Injection</text><rect x=\"271\" y=\"182\" width=\"218\" height=\"36\" rx=\"7\" fill=\"#1f2937\" stroke=\"#f87171\" stroke-width=\"1.2\"/><text x=\"380\" y=\"204\" text-anchor=\"middle\" fill=\"#fecaca\" font-size=\"11\">2. Concurrency: Shared State Race</text><rect x=\"502\" y=\"182\" width=\"218\" height=\"36\" rx=\"7\" fill=\"#1f2937\" stroke=\"#fb923c\" stroke-width=\"1.2\"/><text x=\"611\" y=\"204\" text-anchor=\"middle\" fill=\"#fed7aa\" font-size=\"11\">3. Scale: N+1 &amp; Unbounded Cache</text><rect x=\"40\" y=\"226\" width=\"218\" height=\"36\" rx=\"7\" fill=\"#1f2937\" stroke=\"#fb923c\" stroke-width=\"1.2\"/><text x=\"149\" y=\"248\" text-anchor=\"middle\" fill=\"#fed7aa\" font-size=\"11\">4. Errors: Swallowed / Fail-Open</text><rect x=\"271\" y=\"226\" width=\"218\" height=\"36\" rx=\"7\" fill=\"#1f2937\" stroke=\"#38bdf8\" stroke-width=\"1.2\"/><text x=\"380\" y=\"248\" text-anchor=\"middle\" fill=\"#bae6fd\" font-size=\"11\">5. Scope: Silent Contract Break</text><rect x=\"502\" y=\"226\" width=\"218\" height=\"36\" rx=\"7\" fill=\"#1f2937\" stroke=\"#38bdf8\" stroke-width=\"1.2\"/><text x=\"611\" y=\"248\" text-anchor=\"middle\" fill=\"#bae6fd\" font-size=\"11\">6. Tests: Over-Mocked False Green</text></svg>",
+  "diagram_caption": "Figure 1: 45-minute brownfield debugging and AI pull request review pacing paired with the Step 4 six-defect adversarial audit radar.",
+  "comparison_table": {
+    "caption": "Table 1: Six High-Frequency Hidden Bugs in AI-Generated PRs, Production Blast Radius & Clean Fixes",
+    "headers": [
+      "Hidden Bug Class",
+      "Why Casual Review Misses It",
+      "Production Blast Radius",
+      "Fast Interview Detection Check",
+      "Clean Engineering Fix"
+    ],
+    "rows": [
+      [
+        "1. Shared Mutable State & Races",
+        "Single-threaded unit tests pass cleanly and variable naming looks tidy",
+        "Double-spending, overselling, cross-request state corruption under load",
+        "Scan module-level mutable dicts/lists and non-atomic check-then-act blocks",
+        "Keep handlers stateless; enforce atomic DB conditional updates, optimistic locking, or unique keys"
+      ],
+      [
+        "2. IDOR & Query Injection",
+        "An `@require_login` decorator creates a false sense of complete authorization",
+        "Authenticated users iterate IDs to read or mutate any tenant's data (P0 breach)",
+        "Trace every `id` parameter into queries for `owner_id`/`tenant_id` scoping and parameterization",
+        "Enforce ownership predicates inside the repository layer; strictly allowlist dynamic sort columns"
+      ],
+      [
+        "3. N+1 Queries & Unbounded Caches",
+        "Five-row local fixtures run in milliseconds with zero visible memory growth",
+        "DB connection pool exhaustion on list views and recurring OOM worker restarts",
+        "Inspect DB/RPC calls inside `for` loops and memory caches lacking `maxsize` or `TTL`",
+        "Batch with `IN`/`JOIN` preloading and hard page limits; use bounded LRU+TTL or external cache"
+      ],
+      [
+        "4. Swallowed Errors & Insecure Defaults",
+        "Wrapped in polite `try/except` fallbacks so the service never throws loudly",
+        "Silent data loss, bypassed auth checks (fail-open), or hardcoded weak secrets in prod",
+        "Grep broad `except` blocks returning defaults and `os.getenv(..., 'dev-secret')` fallbacks",
+        "Fail-fast at boot on missing secrets; fail-closed on security errors with structured logging"
+      ],
+      [
+        "5. Scope Creep & Contract Breaks",
+        "Model 'cleanups' inflate diff noise, hiding subtle field or status changes",
+        "Legacy mobile apps or downstream services fail JSON deserialization",
+        "Inspect hunks unrelated to the ticket, JSON key casing, `[]` vs `null`, and HTTP codes",
+        "Constrain PRs to minimal scoped edits; preserve backward compatibility with contract tests"
+      ],
+      [
+        "6. Over-Mocked False-Green Tests",
+        "High test counts and 95%+ coverage create misplaced CI confidence",
+        "Broken SQL columns or inverted business formulas ship straight to production",
+        "Check if tests mock the system under test itself; ask if breaking logic turns tests red",
+        "Follow the test pyramid: mock only external network edges; verify domain logic and queries for real"
+      ]
+    ]
+  },
+  "roadmap_table": {
+    "caption": "Table 2: 4-Week Brownfield Debugging & AI Code Review Training Plan (5-7 Hours/Week)",
+    "headers": [
+      "Week",
+      "Core Skill Target",
+      "Hands-On Practice Drills",
+      "Readiness Gate"
+    ],
+    "rows": [
+      [
+        "Week 1",
+        "Fast Multi-File Navigation & Reproduction",
+        "Pick 2 open-source bug-fix PRs, check out the parent commit, read only the issue symptom, and spend 45 min reproducing and fixing",
+        "Sketch request flow within 15 min and lock a deterministic failing test before editing logic"
+      ],
+      [
+        "Week 2",
+        "6-Defect Adversarial PR Audit Radar",
+        "Have an AI assistant generate 3 multi-file API PRs; run a timed 25-min static review tagging P0/P1/P2 defects and blast radius",
+        "Catch at least 3 non-syntactic security, concurrency, or performance flaws per PR using A-C-R-E-S-T"
+      ],
+      [
+        "Week 3",
+        "Scoped Context Prompting & Anti-Trust Narration",
+        "Record 2 timed debugging drills where you deliberately prompt a flawed suggestion and practice rejecting it aloud with evidence",
+        "Review recordings to confirm you lead every hypothesis and never dump raw tracebacks blindly"
+      ],
+      [
+        "Week 4",
+        "Full 45-Min Mocks & Tier 4 Guardrails",
+        "Run 2 full brownfield debugging/review mocks, reserving the final 3 minutes for structural root-cause prevention and CI gates",
+        "Deliver consistent Tier 3 Strong Hire pacing and naturally surface Tier 4 systemic guardrails"
+      ]
+    ]
+  },
+  "pitfalls": [
+    {
+      "title": "Pitfall 1: Dumping the Full Stack Trace into the AI Assistant and Clicking Accept",
+      "symptom": "As soon as tooling is allowed, the candidate pastes the entire traceback and blindly applies the first patch, breaking sibling tests or failing follow-up 'why' questions.",
+      "root_cause_and_fix": "Tool-enabled rounds test engineering judgment and anti-trust skepticism, not paste speed. Reproduce with a failing test first, state your hypothesis, feed minimal scoped context, and verify every diff line."
+    },
+    {
+      "title": "Pitfall 2: Spending the Whole Code Review on Style Nits While Missing P0 Bugs",
+      "symptom": "The candidate flags a dozen naming and formatting comments in 45 minutes while missing an unauthenticated/IDOR invoice leak and an N+1 query storm.",
+      "root_cause_and_fix": "Audit strictly by blast radius: P0 security and data corruption, then P1 concurrency and resource limits, then P2 style. Ban yourself from mentioning formatting during the first 20 minutes."
+    },
+    {
+      "title": "Pitfall 3: Trusting a Green Test Suite Without Checking for Over-Mocked Tests",
+      "symptom": "Tests pass with 98% coverage and the candidate declares victory, yet when the interviewer intentionally corrupts a business formula, every test stays green.",
+      "root_cause_and_fix": "Audit test files as rigorously as production code. Ensure real business rules and integration boundaries execute, and run a quick mental or manual mutation sanity check."
+    },
+    {
+      "title": "Pitfall 4: Navigating Twenty Files in Total Silence",
+      "symptom": "The candidate suspects a concurrency lock issue but stays silent for ten minutes jumping across tabs, causing the interviewer to assume they are stuck and intervene.",
+      "root_cause_and_fix": "Narrate a 10-second hypothesis before jumping between files—state what you expect to find and what evidence will confirm or eliminate that branch."
+    }
+  ],
+  "quiz": [
+    {
+      "question": "[PR Drill 1 | Shared State & Concurrency] An AI-generated FastAPI discount PR declares a module-level `_discount_cache = {}` and runs three separate queries—read balance, subtract credit, write balance back—without a lock. Unit tests are all green. What is the top P0/P1 finding?",
+      "options": [
+        "Rename `_discount_cache` to `DISCOUNT_CACHE` to satisfy uppercase naming style and approve.",
+        "Two severe flaws: the unbounded global dict causes memory leaks and multi-worker races, and the non-atomic read-modify-write allows concurrent requests to double-spend balances; replace with a bounded TTL cache and atomic DB conditional updates (`UPDATE ... WHERE balance >= amount`) or optimistic locking.",
+        "Add a two-line docstring explaining cache semantics so threads do not collide.",
+        "Upgrade Python from 3.11 to 3.12 to make separate database queries transactional automatically."
+      ],
+      "answer_index": 1,
+      "explanation": "Single-threaded unit tests never catch concurrent double-spend races or unbounded cache growth. Balance deductions must be enforced atomically in the database layer."
+    },
+    {
+      "question": "[PR Drill 2 | IDOR & Dynamic SQL] An AI-generated `GET /api/invoices/{invoice_id}` endpoint uses `@require_login`, then queries `f\"SELECT * FROM invoices WHERE id = {invoice_id} ORDER BY {sort_col}\"` and returns the invoice PDF. What are the blocking P0 security bugs?",
+      "options": [
+        "Change HTTP `GET` to `POST`; the query itself is safe because `@require_login` is attached.",
+        "Critical P0 vulnerabilities: missing `AND user_id = current_user.id` enables Broken Object-Level Authorization (IDOR) across all users, while string-interpolated `invoice_id` and `sort_col` expose SQL injection; enforce ownership scoping, parameterized queries, and a strict sort-column allowlist.",
+        "Replacing `SELECT *` with explicit columns eliminates all security risk.",
+        "Hiding other invoice links in the frontend UI prevents attackers from calling the endpoint."
+      ],
+      "answer_index": 1,
+      "explanation": "Authentication proves who is logged in, not whether they own the requested invoice. Missing ownership checks plus interpolated SQL require an immediate P0 block."
+    },
+    {
+      "question": "[PR Drill 3 | N+1 Queries & Memory Leak] An AI-generated admin report loads 500 recent orders, calls `db.fetch_user(order.user_id)` and `db.fetch_items(order.id)` inside `for order in orders:`, and caches every result forever in a module-global `report_memo[order.id]` dict. What happens under production traffic?",
+      "options": [
+        "No issue—separate queries inside a loop are easier to maintain than joins.",
+        "Each report request triggers 1,000+ DB round trips (classic N+1 storm) exhausting the connection pool, while the unbounded no-TTL dict grows until workers OOM-crash; batch via `IN`/`JOIN` queries, cap page sizes, and use a bounded LRU+TTL or external cache.",
+        "Inserting `time.sleep(0.1)` inside the loop removes database pressure.",
+        "Renaming `get_report` to `async_get_report` merges 1,000 queries into a single query."
+      ],
+      "answer_index": 1,
+      "explanation": "Small local fixtures mask N+1 query amplification and unbounded in-memory dictionaries. Production traffic rapidly saturates DB pools and memory."
+    },
+    {
+      "question": "[PR Drill 4 | Swallowed Exceptions & Fail-Open Defaults] In an AI-generated payment token verifier you spot `SECRET = os.getenv(\"PAY_SECRET\", \"default-secret-123\")` and `except Exception: return True` with a comment saying 'do not break checkout during transient outages.' How should you respond?",
+      "options": [
+        "Approve—the fallback prevents checkout errors and the comment explains the intent.",
+        "Block immediately as P0: missing secrets must fail-fast at startup instead of falling back to hardcoded credentials, and security verification must fail-closed on unknown exceptions with structured alerts—never swallow errors and return `True` to bypass authentication.",
+        "Make the hardcoded fallback string 32 characters longer and approve.",
+        "Change `return True` to `pass` so exceptions remain silent without an explicit boolean."
+      ],
+      "answer_index": 1,
+      "explanation": "Security boundaries require fail-fast boot validation for secrets and fail-closed rejection on unexpected errors. AI assistants often generate dangerous fail-open error handlers to avoid crashes."
+    },
+    {
+      "question": "[PR Drill 5 | Over-Mocked False-Green Tests] An AI-generated checkout PR ships with 10 unit tests and 98% line coverage, but every test mocks `calculate_tax`, `apply_coupon`, and `save_order` to return `100`, asserting only `assert checkout() == 100`. Why must you request changes?",
+      "options": [
+        "98% coverage is already high enough; merge immediately to stay agile.",
+        "These are over-mocked false-green tests: they bypass real tax, coupon, and persistence logic so broken formulas or invalid SQL still pass CI; execute core domain logic directly, mock only external payment network edges, and add negative-discount and duplicate-submit edge tests.",
+        "Loosen the assertion to `assert checkout() is not None` for better flexibility.",
+        "Duplicate ten more identical mocked tests to push coverage to 100%."
+      ],
+      "answer_index": 1,
+      "explanation": "Tests only protect production when breaking core behavior turns them red. Over-mocking internal domain logic validates the mock library instead of the application."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Where does this AI code review and debugging guide come from? Is it tied to a specific company?",
+      "answer": "This is Episode 03 of the Big Tech SWE Interview Series on Purple Maple Press, compiled from public security checklists (OWASP), testing architecture references, and de-identified community interview experiences across international engineering teams. It is enriched with a 5-step SOP, 6-defect matrix, and 5 interactive PR drills without referencing any single company's proprietary questions."
+    },
+    {
+      "question": "If an interview explicitly allows an AI coding assistant, should I use it or avoid it?",
+      "answer": "Use it strategically while retaining full engineering ownership. Refusing available tools can slow navigation unnecessarily, while pasting blindly fails the rubric. Operate at Tier 3: reproduce the bug first, map cross-file flow, prompt with minimal scoped context, and adversarially review every diff line."
+    },
+    {
+      "question": "How do I handle an unfamiliar 25-file codebase within 45 minutes without reading everything?",
+      "answer": "Never read files sequentially. Spend two minutes checking folder layout and running the test suite, then jump directly to the error entry point, API route, or failing test and trace a single vertical slice down to persistence. Once your minimal failing reproduction test is running, only three to five files usually matter."
+    },
+    {
+      "question": "In a code review interview, do I fail automatically if I miss one planted bug?",
+      "answer": "Rarely. Interviewers primarily grade your systematic scan priority and severity calibration. Catching P0 security/data-loss bugs and P1 concurrency or scale hazards, articulating blast radius and clean fixes, and proposing preventative tests or CI guardrails typically earns a strong score even if one minor nit is skipped."
+    },
+    {
+      "question": "How should I answer the closing question: 'How do you prevent AI-generated bugs across a whole team?'",
+      "answer": "Answer in three systemic layers (Tier 4 thinking): (1) safe-by-default primitives that enforce tenant scoping, parameterization, and timeouts centrally; (2) automated CI quality gates combining static security scans, contract tests, and real-DB integration checks to catch false-green tests; and (3) small scoped PRs with progressive rollout and automatic error-rate rollback—also covered in Chapter 09 of our AI Engineering book."
+    }
+  ],
+  "further_reading": [
+    {
+      "title": "OWASP API Security Project (Including BOLA / IDOR Top Risk)",
+      "url": "https://owasp.org/API-Security/",
+      "note": "Authoritative API security risk taxonomy covering broken object-level authorization, excessive data exposure, and resource exhaustion."
+    },
+    {
+      "title": "OWASP Cheat Sheet Series for Developers",
+      "url": "https://cheatsheetseries.owasp.org/",
+      "note": "Line-by-line engineering checklists for SQL injection prevention, secret management, fail-closed error handling, and input validation."
+    },
+    {
+      "title": "Martin Fowler | The Practical Test Pyramid",
+      "url": "https://martinfowler.com/articles/practical-test-pyramid.html",
+      "note": "Classic reference separating unit, integration, and contract test layers—essential for diagnosing over-mocked false-green AI tests."
+    },
+    {
+      "title": "Previous Episode (EP.02) | LLM, RAG & AI Agent System Design Interview",
+      "url": "https://ai-purplemaple.com/learn/en/guides/llm-rag-agent-system-design-interview.html",
+      "note": "Pair code review mastery with 2026 AI system design: ACL-aware hybrid RAG, idempotent FSM agents, and token capacity math."
+    },
+    {
+      "title": "Series Overview (EP.01) | Big Tech SWE Interview Playbook",
+      "url": "https://ai-purplemaple.com/learn/en/guides/big-tech-swe-interview-roadmap.html",
+      "note": "Review end-to-end application strategy, OA and cross-round pacing, offer negotiation, and the 12-week master preparation roadmap."
+    },
+    {
+      "title": "Purple Maple Book Ch.09 | Spec-Driven AI Development & CI Quality Gates",
+      "url": "https://ai-purplemaple.com/learn/en/books/ai-engineering/ch09.html",
+      "note": "Turn manual PR review heuristics into automated team CI quality gates using zero-dependency Python 3.12 code."
+    }
+  ]
+}

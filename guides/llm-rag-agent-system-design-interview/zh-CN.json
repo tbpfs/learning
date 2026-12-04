@@ -1,0 +1,342 @@
+{
+  "slug": "llm-rag-agent-system-design-interview",
+  "locale": "zh-CN",
+  "status": "published",
+  "badge": "大厂面试实战 02",
+  "category_label": "科技大厂 SWE 面试系列",
+  "seo_title": "2026 LLM、RAG 与 AI 智能体系统设计面试实战",
+  "title": "LLM、RAG 与 AI 智能体系统设计面试实战（EP.02）：权限感知检索、幂等代理与 Token 容量估算",
+  "short_title": "LLM 与智能体系统设计面试（EP.02）",
+  "description": "汇总公开架构规范与工程社区实战题，去识别化拆解 2026 大厂 AI 系统设计面试：企业权限 RAG、FSM＋幂等键智能体、多模型 LLM Gateway、KV Cache 与 Token 估算，附 5 道互动自测。",
+  "summary": "本攻略为「科技大厂 SWE 面试实战系列」第二集，取材自公开 AI 系统架构文献与跨国工程社区面试题库并经去识别化汇总：系统化拆解 45 至 60 分钟 AI 系统设计四段式答题框架，深入企业权限感知混合 RAG、有限状态机＋幂等键 AI 智能体平台、多模型 LLM Gateway 与 PagedAttention／Token 容量速算，并直连本站免费《AI 工程师实战圣经》真实代码。",
+  "aeo_capsule": "本系列攻略取材自<strong>公开 AI 架构论文与工程社区实战讨论</strong>并经去识别化整理：2026 年跨国大厂 AI 系统设计面试聚焦「<strong>权限感知混合 RAG（BM25＋向量＋Rerank＋ACL）</strong>」、「<strong>确定性 FSM＋幂等键 AI 智能体</strong>」、「<strong>多模型 LLM Gateway（Prompt Caching / KV Cache / PagedAttention）</strong>」与「<strong>Token 经济学与持续评测管线</strong>」四大主轴。",
+  "date_published": "2026-12-04",
+  "date_modified": "2026-12-04",
+  "reading_minutes": 20,
+  "audience": "准备后端、全栈或 AI 应用工程师系统设计关卡，需要将传统高并发架构升级为生产级 LLM、RAG 与智能体系统的在职工程师",
+  "quiz_intro": "五道高频 AI 系统设计压轴追问分别涵盖企业 RAG 权限防漏、智能体重复退款幂等保护、KV Cache 与显存估算、语义缓存与前缀缓存取舍、以及线上评测防幻觉，点选选项即可在本地即时验收。",
+  "section_headings": {
+    "diagram": "生产级 LLM、RAG 与 AI 智能体端到端系统架构图",
+    "comparison": "四大高频 AI 系统设计考题型、核心瓶颈与本站专著对比表",
+    "roadmap": "4 周 AI 系统设计面试冲刺排期与核查门禁",
+    "pitfalls": "AI 系统设计面试高频避坑与对策",
+    "quiz": "AI 系统设计面试五大压轴追问互动自测（共 5 题）",
+    "faq": "来源声明、容量估算与准备策略常见问答（FAQ）"
+  },
+  "nav_labels": {
+    "diagram": "架构总览图",
+    "matrix": "四大题型表",
+    "roadmap": "4 周冲刺表",
+    "pitfalls": "设计避坑",
+    "quiz": "五题追问测"
+  },
+  "keywords": [
+    "LLM 系统设计面试",
+    "RAG 系统设计",
+    "AI Agent 面试题",
+    "企业 RAG 权限过滤",
+    "AI 智能体幂等键",
+    "LLM Gateway 架构",
+    "KV Cache PagedAttention",
+    "Token 容量估算",
+    "LLM-as-a-Judge 评测",
+    "紫枫 AI 教学网"
+  ],
+  "takeaways": [
+    "来源与定位透明说明：本篇整理自公开 AI 系统论文、推理引擎官方规格与网络公开工程社区面试题目汇总，经严格去识别化后由紫枫补齐容量估算公式、架构图解与五道压轴自测。",
+    "2026 系统设计面试已跨出「短网址与聊天室」：面试官检验的是你能否用确定性的软件工程手段（ACL 权限、有限状态机、幂等键、熔断降级与自动化评测），去驾驭具概率性与高延迟成本的大语言模型。",
+    "企业 RAG 必答三硬核点：语义／父子分块、BM25＋向量混合检索搭 Cross-Encoder 重排、以及「查询期前置权限过滤（Pre-Filtering ACL）」防止机密文档跨部门外泄。",
+    "交易型 AI 智能体绝不能只靠无约束 ReAct 循环：必须采用 FSM／DAG 状态机收敛流程、设定最大步数与费用熔断，并对退款或写入型外部 API 强制带入幂等键（Idempotency Key）。",
+    "LLM 容量估算改以 Token 与显存为单位：熟记 TTFT 与总完成时间分离、KV Cache 显存碎片与 PagedAttention 原理、Prompt Caching 静态前缀锁定，以及 DAU 推算并发 Token 吞吐的速算框架。"
+  ],
+  "sections": [
+    {
+      "id": "sec1-ai-sd-framework",
+      "heading": "01. 来源说明与 45 分钟 AI 系统设计四段式答题框架",
+      "paragraphs": [
+        "在切入具体架构前，先透明说明本篇的整理边界：本攻略为紫枫 AI 教学网「科技大厂 SWE 面试实战系列」第二集（EP.02），内容汇总自公开分布式推理论文、模型协议官方技术规格与跨国工程社区公开讨论的高频 AI 系统设计考题，经去识别化重新编排，并非单一企业的内部机密题库，旨在建立可横跨各家大厂通用的生产级 AI 系统设计直觉。",
+        "传统后端系统设计面试（例如设计短网址、信息流或分布式限流器）的核心语言是 QPS、数据库分片、缓存一致性与 CAP 定理；到了 2026 年，越来越多后端、全栈与平台工程岗位已将「AI 与 LLM 系统设计」列为正式关卡。与过去模型研究员面试不同，SWE 系统设计几乎不考反向传播微积分推导，而是直指线上生产环境最痛的四个问题：幻觉控制、高延迟流式体验、失控的 Token 与 GPU 账单，以及非确定性代理行为的安全性。",
+        "要在 45 至 60 分钟内拿下资深工程师级别的 Strong Hire 评价，切忌一听完题目就猛画向量数据库与框架名称。建议严格遵守「四段式时间分配节奏」：前 5 至 7 分钟先做需求与约束澄清——主动确认延迟指标要拆分首字延迟（TTFT，Time to First Token）与整句吞吐速度（Tokens/sec）、数据隐私边界（是否要求零数据留存策略或私有网络部署）、以及单次查询的成本天花板；第 8 至 20 分钟画出端到端主数据流（客户端 SSE 流式输出 → API 网关与护栏 → 检索或代理编排层 → 多模型路由与推理集群 → 异步可观测与评测管线）；第 21 至 40 分钟针对面试官最关心的两个瓶颈做深挖（如千万级文档新鲜度、代理死循环熔断或峰值 GPU 扩容）；最后 5 至 10 分钟主动补上故障降级备援、语义与前缀缓存降本，以及上线后的自动化评测闭环。"
+      ],
+      "bullets": [
+        "高分开局三问：确认「TTFT 目标（如 800ms 内）vs. 总延迟容忍度」、「允许离线批处理还是必须实时交互流式输出」、「合规与权限边界（是否含多租户或个人敏感信息 PII）」。",
+        "核心心法一句话：传统系统设计在解决确定性程序的扩展瓶颈；AI 系统设计则是「用确定性的工程护栏，包裹非确定性的模型输出」。"
+      ],
+      "callout_title": "别再把框架名词当架构图",
+      "callout_body": "在白板上只画一个方块写着 LangChain 或向量数据库，是 AI 系统设计最常见的扣分点。面试官想听的是数据如何分块、权限何时过滤、重试如何保幂等、以及上游模型故障时流量往哪里降级。"
+    },
+    {
+      "id": "sec2-enterprise-rag-design",
+      "heading": "02. 企业级权限感知 RAG 设计：从分块、混合检索到防越权与评测",
+      "paragraphs": [
+        "「请设计一套企业内部智能知识库助手，整合数千万份 PDF、Wiki 与即时通讯记录，要求回答精准、附来源引用、低幻觉且严格遵守员工权限。」这是目前中英文大厂系统设计点名率最高的题目。解这道题必须把系统拆成「离线／近实时入库管线（Ingestion Pipeline）」与「线上查询管线（Serving Pipeline）」两条独立扩展的数据流，否则面试官只要追问「两千名员工同时上传 200 页财报 PDF 怎么办」，单体架构立刻崩溃。",
+        "在入库管线上，切忌只回答「每 500 字固定切一块」。固定分块会把表格拦腰斩断、破坏代码或法规条文上下文，进而制造严重幻觉。实务高分做法是按文档类型分流解析器，采用**语义分块（Semantic Chunking）**或**父子分块（Parent-Child Indexing）**——用较细的子块（例如 200 至 300 Token）做高精度向量比对，命中后回捞较完整的父段落（800 至 1,200 Token）送给 LLM 阅读，兼顾检索精准度与生成脉络完整度。同时通过事件队列（如 Kafka／PubSub）与文档内容哈希（Content Hash）做到增量更新与软删除同步，避免员工删掉机密简报后仍被旧向量检索出来。",
+        "在线上查询管线上，纯向量搜索在遇到型号代码、错误码（如 `ERR_CONN_RESET`）或专有名词缩写时表现极差。标准解是**混合检索（Hybrid Search）**：并行执行关键词稀疏检索（BM25）与稠密向量检索（Dense Vector ANN），以倒数排名融合（RRF，Reciprocal Rank Fusion）合并前 50 至 100 条候选，再经过一层轻量 **Cross-Encoder Reranker** 精排取前 5 至 8 条送入上下文，同时注意把关键证据放在上下文头尾以缓解「Lost in the Middle」长文遗忘效应。",
+        "整道题最容易拉开资深与初级差距的关键，在于**权限过滤（Document-Level ACL Security Trimming）**。千万不可把文档全部检索完交给 LLM 生成后，再叫 LLM「不要吐出无权限的内容」——这在安全上完全无效且会泄露机密。正确设计是将文档所属的访问控制列表（群组 ID、部门角色）存入元数据索引，在向量与 BM25 检索阶段就执行**前置过滤（Pre-Filtering）**，确保未授权文档根本不可能进入模型上下文；若权限图谱极度复杂，则在查询前先由缓存化的权限服务展开用户有效群组清单并带入过滤条件。"
+      ],
+      "bullets": [
+        "入库抗峰值设计：文件上传先写对象存储并发送异步任务至消息队列，由无状态 Worker 集群做 OCR／解析、分块、批量向量化与幂等写入索引，彻底隔离线上查询延迟。",
+        "RAG 三元评测指标（面试必背）：Context Precision／Recall@K（检索有没有找对且找齐）、Faithfulness 忠实度（答案每一句是否严格落地于检索段落、有无捏造）、Answer Relevance（是否正面回答用户意图）。"
+      ],
+      "callout_title": "站内实测代码直接对照",
+      "callout_body": "想把语义分块、BM25＋向量 RRF 混合检索与 Recall@K／MRR／Faithfulness 评测内化成肌肉记忆，可直接打开本站《AI 工程师实战圣经》Ch.03 与 Ch.04，在浏览器免安装 Colab 一键跑完零依赖 Python 3.12 实现。"
+    },
+    {
+      "id": "sec3-agent-platform-design",
+      "heading": "03. 生产级 AI 智能体平台设计：FSM 编排、工具幂等键与安全护栏",
+      "paragraphs": [
+        "第二道爆发性高频题是：「请设计一个能自主查询订单、核对退货条款并执行电商退款的生产级 AI 智能体（Agent）平台。」许多候选人一听到 Agent 就开始背纯 ReAct（Thought → Action → Observation）开放式循环，这在演示 Demo 很好看，但在真实资金与运营场景中极易陷入无限工具重试、跳过合规校验步骤或重复发起退款事故。",
+        "资深架构师答这题的核心原则是**「确定性与自主性的精准分界（Determinism vs. Autonomy）」**。涉及合规审计、金额门槛与不可逆写入的业务主干，必须交给**有限状态机（FSM）或确定性有向无环图（DAG）编排层**掌控状态转移（例如：`接收请求 → 资格核查 → 风险评分 → 金额超门槛转人工审批／未超限执行退款 → 写入审计日志`）；大语言模型只负责在受限节点内进行意图理解、非结构化证据判读与结构化参数抽取，并通过严格的 JSON Schema 或 **Model Context Protocol（MCP）** 接口声明工具契约。",
+        "面对不可逆外部动作（如调用支付退款或修改账户状态），面试官几乎必问：「如果智能体调用退款工具时遇到网络超时，模型看到错误后再次重试，如何保证不会退两次款？」标准答案必须同时包含三个组件：第一，编排层针对每个业务意图生成唯一且确定性的**幂等键（Idempotency Key，例如订单号加上退款步骤哈希）**随工具调用送往支付服务；第二，工具端搭配数据库唯一约束或分布式锁记录已处理键值，重复请求直接返回前次结果；第三，在写入高风险操作前建立 **Human-in-the-Loop（人工确认停顿点）** 与确定性的最大步数、单次对话 Token 上限及连续同错熔断器（Circuit Breaker），超限立刻安全降级转接人工客服。",
+        "在安全与隔离维度上，必须明确区分「系统指令（Trusted）」与「外部检索／工具返回数据（Untrusted）」，通过输入／输出双层安全护栏（Guardrails）检测间接提示词注入（Indirect Prompt Injection）与敏感信息泄露（PII Redaction），并针对工具权限落实最小权限原则（Least Privilege）——查询工具仅持只读凭据，退款工具必须通过额外签名与金额上限校验，绝不让单一模型凭据拥有整库最高写入权。"
+      ],
+      "bullets": [
+        "多轮状态与长短期记忆分层：短期对话工作记忆放 Redis（设滑动上下文压缩与 TTL），长期审计轨迹与状态机 Checkpoint 写入关系型数据库，支持人工接手后无缝续跑。",
+        "防失控三道硬锁：最大循环步数上限（如 8 步）、重复工具错误次数熔断（连错 2 次即中止）、以及单一 Session Token 费用天花板。"
+      ],
+      "callout_title": "别让 LLM 自己决定何时停止重试",
+      "callout_body": "把终止条件写进提示词（例如「最多试三次」）是不可靠的概率控制；真正的生产可靠性来自编排层代码里的确定性计数器、状态机白名单与幂等键保护。"
+    },
+    {
+      "id": "sec4-llm-gateway-capacity",
+      "heading": "04. 多模型 LLM Gateway、KV Cache 与 Token 容量速算实战",
+      "paragraphs": [
+        "第三类直击基础设施与成本神经的考题是：「请为一家百万日活（1M DAU）的科技公司设计统一的内部 LLM API Gateway 与推理服务平台，同时支持开源权重自建集群与多家外部商业模型 API，兼顾低延迟、高可用与成本管控。」这题考验的是你对现代推理底层瓶颈与 **Token 经济学** 的真实掌握。",
+        "答推理底层优化时，必讲三大关键机制：第一，**KV Cache 与内存墙**——自回归解码每生成一个新 Token 都需要读取过去所有 Token 的 Key／Value 状态，当并发请求变多且上下文拉长时，瓶颈从算力受限（Compute-bound，发生在 Prefill 阶段）迅速转变为显存带宽与显存容量受限（Memory-bound，发生在 Decode 阶段）；第二，**PagedAttention（如 vLLM 核心思想）与 Continuous Batching**——仿照操作系统虚拟内存分页将 KV Cache 切成非连续固定区块动态分配，消除传统预留最大长度造成的显存碎片浪费，并以连续批次调度在任一请求结束时立即塞入新请求，将 GPU 吞吐量拉升数倍；第三，**投机解码（Speculative Decoding）**——用轻量草稿模型先快速猜测数个候选 Token，再交由大模型单次前向并行校验，在不改变输出概率分布的前提下压低解码延迟。",
+        "在 Gateway 路由与降本层面，架构必须具备四重杠杆：第一，**Prompt Caching 静态前缀锁定**——将固定不变的 System Prompt、工具定义与共享规范文档置于最前端，动态用户输入放尾端，最大化命中厂商或自建 Prefix Cache 以大幅压低输入费用与 TTFT；第二，**分层模型路由（Model Tiering Router）**——先用极低成本分类器或规则判断请求难度，将 70% 简单意图分类与摘要导向轻量高速模型，仅将复杂推理与跨文件调试送往旗舰模型；第三，**语义缓存（Semantic Cache）**——针对高重复 FAQ 查询以向量相似度缓存直接返回（但须注意含个人状态或实时信息的查询不可误用缓存）；第四，**流式输出与跨供应商熔断降级**——前端采用 Server-Sent Events（SSE）实时吐字改善体感延迟，后端按每个租户实现令牌桶双维限流（RPM 请求数 ＋ TPM Token 数），当主供应商出现 429／5xx 或 P95 延迟飙升时自动触发熔断并无缝切换至备援区域或开源集群。",
+        "面试中若被要求做 **Back-of-the-Envelope 容量速算**，千万别只算 HTTP QPS，要立刻转成 Token 吞吐与显存公式：假设 100 万 DAU，每人每日平均发起 5 次对话，每次平均输入 1,500 Token、输出 500 Token，则日均总请求为 500 万次（平均约 58 QPS，3 倍峰值约 174 QPS）；峰值每秒输出吞吐量约 `174 × 500 = 87,000 Output Tokens/sec`。若单节点 8 张 80GB 级 GPU 在张量并行与连续批次下可稳定支撑约 3,000 至 4,000 Output Tokens/sec（视模型参数量、量化精度与上下文长度而定），峰值至少需规划约 25 至 30 组同级节点外加 20% 冗余缓冲——能这样条理分明把假设、算式与变量敏感度讲出来，几乎直接锁定高分。"
+      ],
+      "bullets": [
+        "Prefill vs. Decode 分离意识（Disaggregated Serving）：长输入 Prefill 吃算力、逐字 Decode 吃显存带宽，超大规模系统会将两阶段拆分至不同节点群避免长输入卡住所有线上用户的逐字延迟。",
+        "限流必做 TPM 而非只做 RPM：单一 100K Token 超长请求消耗的 GPU 资源可能等于 100 条短请求，网关必须按预估输入加上最大输出 Token 预扣额度，返回完成后再按实际消耗多退少补。"
+      ],
+      "callout_title": "语义缓存（Semantic Cache）vs. 前缀缓存（Prompt Cache）别搞混",
+      "callout_body": "语义缓存在应用层比对问题向量直接跳过模型调用，适合静态高重复 FAQ；前缀缓存则在推理层复用相同前缀的 KV Cache 状态，每次仍会针对不同尾端问题生成定制答案，两者互补而非互相取代。"
+    },
+    {
+      "id": "sec5-evals-and-book-bridge",
+      "heading": "05. 持续自动化评测（Evals）、可观测性与紫枫专著实战对照",
+      "paragraphs": [
+        "一场高分 AI 系统设计的压轴收尾，往往决定于最后 8 分钟你能不能主动补上「上线后如何证明系统没有退化？」。传统软件改一行代码可以靠确定性单元测试亮绿灯，但 AI 系统换一个模型版本、微调一句系统提示词、甚至更新分块长度，都可能让某个隐性场景的幻觉率翻倍。因此面试官极度看重你是否把 **Evals-Driven Development（评测驱动研发）** 纳入整体架构。",
+        "完整的生产评测与可观测管线应分为离线与线上两层：离线层在 CI/CD 流程建立黄金测试集（Golden Dataset，涵盖正常查询、无答案拒答题、跨权限探测题与对抗性提示注入题），每次改动提示词或检索参数均自动跑确定性规则检查（JSON Schema、延迟、引用格式）加上 **LLM-as-a-Judge** 评分（使用经人工抽检校准的高阶评审模型并固定温度与评分标准），未达回归门槛直接阻断发布。线上层则将每次请求的完整分布式追踪（Trace：原始查询、检索命中分数、工具调用步数、输入输出 Token 费用、TTFT、护栏拦截原因与用户反馈信号）异步写入观测管线，定期抽样送回人工标注与黄金集扩充，形成持续飞轮。",
+        "准备这类面试最有效率的方式，不是只背架构名词，而是把核心模块亲手写过一次。紫枫出版社已全本完结开放的《AI 工程师实战圣经》（全 10 章，均附免安装 Colab 零依赖 Python 3.12 实现）刚好与本篇四大考题一对一咬合：Ch.02 对应结构化输出与 Token 预算、Ch.03–04 对应混合 RAG 与反幻觉评测、Ch.05–06 对应 FSM 状态机与手写 MCP Server、Ch.07 对应防 Prompt Injection 护栏、Ch.08 对应 KV Cache 与显存估算、Ch.10 对应 LLM Gateway 成本路由与熔断降级。搭配下一集 EP.03《AI 生成代码 Code Review 与多文件调试面试实战》，即可把系统设计与实战编码审查两大高比重关卡一次打通。"
+      ],
+      "bullets": [
+        "压轴加分细节：提及「黄金测试集要纳入负样本（系统该诚实回答不知道的题目）」，能瞬间证明你真的运维过线上 RAG 系统。",
+        "观测追踪必收五大指标：TTFT P95、单次对话总 Token 费用、Prompt Cache 命中率、工具重试与熔断率、拒答与幻觉抽检率。"
+      ],
+      "callout_title": "立刻把抽象架构变成可跑的代码直觉",
+      "callout_body": "先做完本页底部的 5 道压轴追问互动自测，任何答错或犹豫的题目，直接点击延伸阅读跳进《AI 工程师实战圣经》对应章节跑一遍实测代码，面试白板画图将完全不同档次。"
+    }
+  ],
+  "diagram_caption": "图 1：生产级 LLM、RAG 与 AI 智能体端到端系统架构图（整合 SSE 网关、权限感知混合 RAG、FSM＋幂等键代理、多模型路由／PagedAttention 与持续评测闭环）。",
+  "diagram_svg": "<svg viewBox=\"0 0 760 295\" role=\"img\" aria-label=\"生产级 LLM、RAG 与 AI 智能体端到端系统架构图：最左侧为客户端 SSE 流式输出与 API 网关限流护栏，中段上下分流权限感知混合 RAG 检索管线与确定性 FSM 幂等代理编排，右侧连接多模型路由与 PagedAttention KV Cache 推理层，底部为分布式追踪与自动化评测闭环\" xmlns=\"http://www.w3.org/2000/svg\"><rect x=\"4\" y=\"4\" width=\"752\" height=\"287\" rx=\"8\" fill=\"#fdfcf9\" stroke=\"#dcd5c7\" stroke-width=\"1.5\"/><text x=\"380\" y=\"30\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"15\" font-weight=\"700\" fill=\"#1c1917\">生产级 AI 系统设计总览：RAG ＋ 智能体 ＋ LLM Gateway 端到端架构</text><rect x=\"18\" y=\"52\" width=\"150\" height=\"156\" rx=\"6\" fill=\"#eef8f1\" stroke=\"#15803d\" stroke-width=\"1.8\"/><text x=\"93\" y=\"74\" text-anchor=\"middle\" font-family=\"monospace\" font-size=\"10.5\" font-weight=\"700\" fill=\"#166534\">1. ENTRY &amp; GUARD</text><text x=\"93\" y=\"96\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"12.5\" font-weight=\"700\" fill=\"#1c1917\">API 网关与护栏</text><text x=\"93\" y=\"118\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"10.5\" fill=\"#44403c\">SSE 流式 / TTFT 优化</text><text x=\"93\" y=\"138\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"10.5\" fill=\"#44403c\">RPM + TPM 双维限流</text><text x=\"93\" y=\"158\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"10.5\" fill=\"#44403c\">PII 脱敏 / 注入防护</text><text x=\"93\" y=\"182\" text-anchor=\"middle\" font-family=\"monospace\" font-size=\"9.5\" fill=\"#166534\">语义缓存（静态 FAQ）</text><line x1=\"168\" y1=\"96\" x2=\"190\" y2=\"96\" stroke=\"#15803d\" stroke-width=\"2\"/><polygon points=\"190,91 198,96 190,101\" fill=\"#15803d\"/><line x1=\"168\" y1=\"166\" x2=\"190\" y2=\"166\" stroke=\"#1d4ed8\" stroke-width=\"2\"/><polygon points=\"190,161 198,166 190,171\" fill=\"#1d4ed8\"/><rect x=\"198\" y=\"52\" width=\"246\" height=\"72\" rx=\"6\" fill=\"#eff6ff\" stroke=\"#1d4ed8\" stroke-width=\"1.8\"/><text x=\"321\" y=\"72\" text-anchor=\"middle\" font-family=\"monospace\" font-size=\"10.5\" font-weight=\"700\" fill=\"#1e40af\">2A. PERMISSION-AWARE HYBRID RAG</text><text x=\"321\" y=\"92\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"11\" font-weight=\"700\" fill=\"#1c1917\">前置 ACL 过滤 -&gt; BM25＋向量 RRF -&gt; Rerank</text><text x=\"321\" y=\"111\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"10\" fill=\"#44403c\">父子分块 · 队列异步入库 · 防跨租户泄露</text><rect x=\"198\" y=\"136\" width=\"246\" height=\"72\" rx=\"6\" fill=\"#fffbeb\" stroke=\"#b45309\" stroke-width=\"1.8\"/><text x=\"321\" y=\"156\" text-anchor=\"middle\" font-family=\"monospace\" font-size=\"10.5\" font-weight=\"700\" fill=\"#92400e\">2B. DETERMINISTIC AGENT ORCHESTRATOR</text><text x=\"321\" y=\"176\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"11\" font-weight=\"700\" fill=\"#1c1917\">FSM / DAG 状态机 ＋ MCP 工具 ＋ 幂等键</text><text x=\"321\" y=\"195\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"10\" fill=\"#44403c\">步数／费用熔断 · 高风险转人工审批</text><line x1=\"444\" y1=\"96\" x2=\"466\" y2=\"96\" stroke=\"#1d4ed8\" stroke-width=\"2\"/><polygon points=\"466,91 474,96 466,101\" fill=\"#1d4ed8\"/><line x1=\"444\" y1=\"166\" x2=\"466\" y2=\"166\" stroke=\"#b45309\" stroke-width=\"2\"/><polygon points=\"466,161 474,166 466,171\" fill=\"#b45309\"/><rect x=\"474\" y=\"52\" width=\"268\" height=\"156\" rx=\"6\" fill=\"#fef2f2\" stroke=\"#991b1b\" stroke-width=\"1.8\"/><text x=\"608\" y=\"74\" text-anchor=\"middle\" font-family=\"monospace\" font-size=\"10.5\" font-weight=\"700\" fill=\"#991b1b\">3. MODEL ROUTER &amp; SERVING</text><text x=\"608\" y=\"96\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"12.5\" font-weight=\"700\" fill=\"#1c1917\">多模型路由与高效推理层</text><text x=\"608\" y=\"118\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"10.5\" fill=\"#44403c\">难度分层：轻量模型 70% / 旗舰 30%</text><text x=\"608\" y=\"138\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"10.5\" fill=\"#44403c\">Prompt Caching 静态前缀锁定</text><text x=\"608\" y=\"158\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"10.5\" fill=\"#44403c\">PagedAttention / Continuous Batching</text><text x=\"608\" y=\"182\" text-anchor=\"middle\" font-family=\"monospace\" font-size=\"9.5\" fill=\"#991b1b\">熔断自动备援（跨区 / 开源集群）</text><rect x=\"18\" y=\"222\" width=\"724\" height=\"56\" rx=\"5\" fill=\"#f2efe7\" stroke=\"#dcd5c7\" stroke-width=\"1.2\"/><text x=\"380\" y=\"243\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"11\" font-weight=\"700\" fill=\"#1c1917\">4. 可观测性与评测闭环：分布式 Trace（TTFT / Token / Cache 命中 / 工具重试）-&gt; CI 黄金集 ＋ LLM-as-a-Judge 回归门禁</text><text x=\"380\" y=\"263\" text-anchor=\"middle\" font-family=\"monospace\" font-size=\"10\" fill=\"#57534e\">对应专著实战：Ch.02 Context · Ch.03-04 Hybrid RAG &amp; Evals · Ch.05-06 FSM/MCP · Ch.07 Guardrails · Ch.08 VRAM · Ch.10 LLMOps</text></svg>",
+  "comparison_table": {
+    "caption": "表 1：2026 四大高频 AI / LLM 系统设计考题型、核心瓶颈、关键架构取舍与本站专著对应章节",
+    "headers": [
+      "AI 系统设计题型",
+      "面试官必追核心瓶颈",
+      "高分架构取舍关键",
+      "必算容量／质量指标",
+      "本站免费专著对照"
+    ],
+    "rows": [
+      [
+        "企业级权限感知 RAG",
+        "跨部门权限泄露、长表切坏、专有名词漏召回、文档删除同步延迟",
+        "前置 ACL 过滤＋父子分块＋BM25/向量 RRF＋Cross-Encoder Rerank＋事件队列增量入库",
+        "Recall@K、MRR、Faithfulness 忠实度、入库 P99 同步延迟",
+        "《AI 工程师实战圣经》Ch.03 / Ch.04"
+      ],
+      [
+        "交易型 AI 智能体平台",
+        "无止境工具重试循环、网络超时重复退款、间接提示词注入越权",
+        "FSM／DAG 状态机控主干＋严格 MCP Schema＋退款幂等键＋步数／费用熔断＋人工停顿点",
+        "任务完成率、平均工具步数、熔断触发率、零重复写入率",
+        "《AI 工程师实战圣经》Ch.05 / Ch.06 / Ch.07"
+      ],
+      [
+        "高吞吐多模型 LLM Gateway",
+        "KV Cache 显存碎片、TTFT 峰值飙升、单笔超长请求打爆速率限制、账单失控",
+        "PagedAttention＋Continuous Batching＋静态前缀 Prompt Cache＋分层路由＋TPM 限流与跨区备援",
+        "TTFT P95、Output Tokens/sec、Prompt Cache 命中率、每千次请求成本",
+        "《AI 工程师实战圣经》Ch.02 / Ch.08 / Ch.10"
+      ],
+      [
+        "持续评测与防幻觉管线",
+        "改提示词引发隐性退化、只测正面案例不测拒答、线上漂移事后才发现",
+        "CI 黄金集（含拒答与对抗负样本）＋确定性规则＋校准后 LLM-as-a-Judge＋线上 Trace 抽样回流",
+        "拒答准确率、幻觉率、评审模型与人工标注一致率（Cohen's Kappa）",
+        "《AI 工程师实战圣经》Ch.04 / Ch.09"
+      ]
+    ]
+  },
+  "roadmap_table": {
+    "caption": "表 2：4 周 AI / LLM 系统设计面试冲刺排期表（每周 6–8 小时，结合理论推导与实战验证）",
+    "headers": [
+      "冲刺周次",
+      "核心攻克主题",
+      "每周实战任务与口述练习",
+      "过关核查门禁"
+    ],
+    "rows": [
+      [
+        "Week 1",
+        "四段式答题框架 ＋ 企业级混合 RAG",
+        "亲手跑完 Book 1 Ch.03–04 Colab 实战；计时 45 分钟白板画完「千万文档＋ACL 前置过滤＋队列增量更新」完整架构",
+        "能流畅讲清父子分块、RRF 融合公式、前置 vs. 后置权限差异与三元评测指标"
+      ],
+      [
+        "Week 2",
+        "生产级 AI 智能体状态机与安全护栏",
+        "研读 Book 1 Ch.05–07；演练「电商自动退款智能体」高压追问，手写幂等键流程图、步数熔断与间接提示注入防御",
+        "清楚界定何时用确定性 FSM、何时放手让 LLM 调用工具，并能即时列出三道安全锁"
+      ],
+      [
+        "Week 3",
+        "LLM Gateway、推理底层与容量速算",
+        "研读 Book 1 Ch.08 & Ch.10＋vLLM PagedAttention 摘要；用 100 万 DAU 题目从零手算 3 遍 Token 吞吐与 GPU 节点数",
+        "3 分钟内完成 DAU 到 Output Tokens/sec 与节点估算，能秒答语义缓存与前缀缓存差别"
+      ],
+      [
+        "Week 4",
+        "全真计时模拟 ＋ 压轴 Evals 闭环收官",
+        "与同行或录音进行 3 场 45 分钟全真 AI 系统设计模拟，刻意接受「模型宕机／账单暴冲／机密外泄」三种突袭追问",
+        "全程掌控时间节奏，主动交代降级备援、TPM 限流与 CI 黄金集回归防线"
+      ]
+    ]
+  },
+  "pitfalls": [
+    {
+      "title": "避坑 1：把文档权限检查放在 RAG 检索之后，甚至交给提示词叫 LLM「别泄露」",
+      "symptom": "设计企业搜索系统时回答「先查 Top-20 向量再在提示词要求模型隐藏机密字段」，当场遭面试官判定安全红牌。",
+      "root_cause_and_fix": "提示词无法作为安全边界，容易遭提示注入绕过，且后置过滤会让 Top-K 被无权限文档塞满而漏掉合法结果。务必在向量与 BM25 索引层执行前置 ACL 过滤（Pre-Filtering），让未授权段落完全不进入上下文。"
+    },
+    {
+      "title": "避坑 2：智能体写入工具缺少幂等键与确定性步数上限，重试酿成重复扣款与账单爆炸",
+      "symptom": "把退款或下单 API 直接挂给开放式 ReAct 循环，未设计幂等保护与步数熔断，面试官一问「网络超时重试怎么办」立刻卡住。",
+      "root_cause_and_fix": "高风险流程必须由确定性 FSM／DAG 管控状态，写入型工具强制由编排层生成唯一 Idempotency Key 搭配下游唯一约束防重复执行，并加上硬性最大步数、重复错误熔断与人工审批关卡。"
+    },
+    {
+      "title": "避坑 3：做 LLM 容量估算时只会算 HTTP QPS，完全漏算 Token 长度、KV Cache 与 TPM 限流",
+      "symptom": "照搬传统 Web 系统估算公式回答「每秒 100 QPS 两台服务器就够」，忽略长文本输出吞吐与显存内存墙。",
+      "root_cause_and_fix": "AI 推理是 Token 与显存驱动而非单纯请求数驱动。估算时务必同时列出平均输入／输出 Token、区分 TTFT 与每秒输出 Token 吞吐量、点出 PagedAttention 解 KV Cache 碎片，并在网关实现 RPM＋TPM 双维限流。"
+    },
+    {
+      "title": "避坑 4：将动态用户问题放在静态文档前面，把 Prompt Caching 命中率直接归零",
+      "symptom": "号称架构引入了 Prompt Caching 降本 80%，但组装提示词时把随机时间戳或用户查询摆在 System Prompt 前方。",
+      "root_cause_and_fix": "前缀缓存依赖 Token 序列从第 0 个位置起完全一致才能复用 KV 状态。永远遵守「固定 System Prompt → 工具定义 → 共享静态知识 → 动态对话历史与最新查询」的严格顺序。"
+    }
+  ],
+  "quiz": [
+    {
+      "question": "【企业 RAG 安全与检索架构】某万人企业部署内部 RAG 知识助手，人资薪资规章仅限主管查看，普通员工不可查阅。哪种权限管控架构最安全且不影响 Top-K 召回率？",
+      "options": [
+        "不需在检索层过滤，只要在 System Prompt 强调「若提问者是普通员工，请绝对不要揭露薪资文档内容」。",
+        "将文档所属角色／群组 ACL 存入索引元数据，查询前先展开用户有效群组清单，在 BM25 与向量检索阶段执行前置过滤（Pre-Filtering），确保无权限文档根本不进入模型上下文。",
+        "先不带权限检索全公司 Top-5 文档，再在应用层把无权限文档直接丢弃，即便最后剩 0 条也直接回答。",
+        "把每个部门的数据完全分开训练成数百个独立微调模型。"
+      ],
+      "answer_index": 1,
+      "explanation": "前置过滤（Pre-Filtering ACL）同时守住零机密外泄（绝不靠提示词当安全防线）与 Top-K 有效召回率（避免无权限高分文档挤掉合法候选），是企业级 RAG 的唯一黄金标准。"
+    },
+    {
+      "question": "【交易型 AI 智能体防重复执行】客服 AI 智能体具备调用电商「执行退款 API」工具的能力。某次调用因下游响应超时 5 秒，智能体收到超时错误后决定重试该工具，最正确的防重复退款设计为何？",
+      "options": [
+        "在系统提示词多写一行「每次对话绝对不要调用两次退款工具」。",
+        "由确定性编排层为该笔退货单生成固定唯一的 Idempotency Key 随工具参数送出，退款服务端以数据库唯一约束保证同键仅扣款／退款一次并返回原结果；同时由编排层实现最大重试次数与高金额人工审批关卡。",
+        "把网络超时延长到 120 秒并完全关闭重试机制。",
+        "只要看到超时就直接回报用户「退款成功」不再查询状态。"
+      ],
+      "answer_index": 1,
+      "explanation": "面对网络不确定性与 LLM 重试行为，唯有「确定性编排层生成幂等键 ＋ 下游唯一约束幂等实现 ＋ 熔断与人工关卡」才能在分布式系统中达成绝对不重复退款。"
+    },
+    {
+      "question": "【推理底层与显存瓶颈】当自建 LLM 推理服务面对大量并发长对话请求时，GPU 算力利用率偏低但显存快速爆满（OOM）且延迟飙升。下列哪一组根因与解法最准确？",
+      "options": [
+        "原因是 CPU 线程不足，把服务器 CPU 核心数翻倍即可解决。",
+        "主要瓶颈来自自回归 Decode 阶段膨胀的 KV Cache 与传统连续预分配造成的严重显存碎片；引入 PagedAttention（分页管理非连续 KV 区块）与 Continuous Batching 可大幅释放显存空间并倍增吞吐量。",
+        "把模型温度参数（temperature）调高至 1.2 即可减少一半显存占用。",
+        "改用固定静态批次（Static Batching）强迫所有短请求等待最长请求完成，就能压低 P95 延迟。"
+      ],
+      "answer_index": 1,
+      "explanation": "vLLM 论文揭示的核心洞见：传统静态连续预留 KV Cache 会浪费超过 60% 显存于内部与预留碎片，PagedAttention 借鉴操作系统分页技术搭配 Continuous Batching 是提升推理吞吐的标准解。"
+    },
+    {
+      "question": "【LLM Gateway 成本与缓存策略】团队运维一个客服与合同分析平台：客服区有大量重复的运费与退货 FAQ，合同分析区则每次针对「同一份 20,000 Token 法规手册」回答不同客户的定制化合同条款。哪一组缓存配置最正确？",
+      "options": [
+        "两区全部套用高门槛语义缓存，让不同客户的合同问题共用同一份缓存答案。",
+        "客服静态 FAQ 区套用语义缓存（Semantic Cache）直接命中返回；合同分析区将不变的系统指令、工具定义与 20,000 Token 法规手册锁定在最前端启用前缀缓存（Prompt Caching），尾端放个别客户合同内容以兼顾准确度与降本。",
+        "在合同分析区把客户姓名与当前毫秒时间戳放在 System Prompt 第一行以帮助模型辨识。",
+        "完全停用缓存，一律使用最高阶旗舰模型处理所有 FAQ 与合同查询。"
+      ],
+      "answer_index": 1,
+      "explanation": "语义缓存适合无个人状态的重复 FAQ；含个别数据的任务不可共用最终答案，应将共享长文档锁定在前缀启用 Prompt Caching，大幅节省输入费用与 TTFT。"
+    },
+    {
+      "question": "【持续评测与防幻觉治理】团队准备将 RAG 系统的分块策略与系统提示词升级上线，哪一套评测与发布防线最能防范线上幻觉率恶化？",
+      "options": [
+        "工程师手动问 3 个常见问题觉得回答顺畅就直接全量上线。",
+        "在 CI 管线跑过涵盖正面查询、无答案拒答负样本与提示注入测试的黄金数据集，量测 Recall@K、Faithfulness 与拒答准确率，搭配经人工校准的 LLM-as-a-Judge 质量门禁；上线采用灰度放量并将线上 Trace 持续抽样回流。",
+        "只要单元测试语法没报错且 API 返回 HTTP 200 就代表质量没有退化。",
+        "为了节省评测成本，把所有拒答测试题移除，只测系统能回答的题目。"
+      ],
+      "answer_index": 1,
+      "explanation": "AI 系统质量具有非确定性，CI 黄金测试集必须同时纳入拒答负样本与对抗测试，并结合确定性检索指标、校准后评审模型与线上 Trace 回流，才能安全持续迭代。"
+    }
+  ],
+  "faqs": [
+    {
+      "question": "这篇 AI 系统设计面试攻略的内容来源是什么？是否绑定特定公司考题？",
+      "answer": "本篇为紫枫 AI 教学网「科技大厂 SWE 面试实战系列」第二集（EP.02），内容汇总自公开分布式推理论文（如 vLLM PagedAttention）、模型协议官方文档与网络公开工程社区讨论的高频 AI 系统设计题型，经全面去识别化整理后补充容量速算与五道互动自测。本攻略不代表任何单一公司的官方题库。"
+    },
+    {
+      "question": "我原本是一般后端工程师，没有训练过大模型，面试 AI 系统设计会吃亏吗？",
+      "answer": "反而往往更有优势。2026 年 SWE 方向的 AI 系统设计几乎不考模型训练数学，90% 考验的都是后端分布式工程硬功——例如事件队列削峰、ACL 权限安全、幂等键防重试、熔断降级、缓存分层与可观测追踪。只要补上 RAG 分块／混合检索、KV Cache 与 Token 经济学三大概念，后端背景能快速转化为极高胜率。"
+    },
+    {
+      "question": "在 AI 系统设计面试里，什么时候该选微调（Fine-tuning），什么时候该选 RAG？",
+      "answer": "面试标准答题框架是「知识更新与事实落地优先选 RAG；风格、格式与特定领域推理模式才考虑微调」。RAG 能实时同步最新文档、落实文档级 ACL 权限并提供来源引用以压低幻觉；微调无法实时删除过期知识也不适合作为动态数据库，实务上常先做强健 RAG 与评测基准，确有延迟或格式瓶颈时再辅以小模型蒸馏微调。"
+    },
+    {
+      "question": "系统设计面试只剩 45 分钟，怎么避免在某个细节讲太久导致没讲到容量估算与评测？",
+      "answer": "严格守住四段节奏：5 分钟对齐需求（必提 TTFT、隐私、成本）→ 12 分钟画完端到端数据流 → 20 分钟与面试官协商挑选 2 个核心瓶颈深挖 → 保留最后 8 分钟主动收敛故障降级、Token 速算与 CI 评测闭环。每切换一个阶段前花 10 秒向面试官确认优先级，是掌控全局的关键。"
+    },
+    {
+      "question": "想搭配代码实战练习这篇攻略提到的 RAG、FSM 智能体与 LLMOps 路由，本站有免费教材吗？",
+      "answer": "有！本站《AI 工程师实战圣经》（全 10 章完结免费开放）就是专为此类工程实战打造：每章均附零外部依赖 Python 3.12 实测验证代码与免安装 Colab 练习本，直接涵盖混合 RAG（Ch.03）、反幻觉评测（Ch.04）、智能体有限状态机（Ch.05）、手写 MCP Server（Ch.06）、安全护栏（Ch.07）、显存估算（Ch.08）与 LLMOps 成本路由（Ch.10）。"
+    }
+  ],
+  "further_reading": [
+    {
+      "title": "arXiv 原始论文｜vLLM：Efficient Memory Management for LLM Serving with PagedAttention",
+      "url": "https://arxiv.org/abs/2309.06180",
+      "note": "彻底搞懂 KV Cache 显存碎片瓶颈、操作系统分页式内存管理与高吞吐推理调度的第一手经典论文。"
+    },
+    {
+      "title": "vLLM 官方技术文档（推理引擎、Continuous Batching 与 Prefix Caching）",
+      "url": "https://docs.vllm.ai/en/latest/",
+      "note": "核查生产级开源 LLM 推理架构、Automatic Prefix Caching、投机解码与分布式部署规格的权威文档。"
+    },
+    {
+      "title": "Model Context Protocol (MCP) 官方技术规范",
+      "url": "https://modelcontextprotocol.io/",
+      "note": "AI 智能体系统设计面试必懂的工具接口契约、资源边界与安全执行标准。"
+    },
+    {
+      "title": "紫枫出版社《AI 工程师实战圣经》（全 10 章完结＋免安装 Colab 练习本）",
+      "url": "https://ai-purplemaple.com/learn/zh-cn/books/ai-engineering/",
+      "note": "一对一对应本攻略所有核心组件的免费零依赖 Python 3.12 实战专著：混合 RAG、评测、FSM 智能体、MCP 与安全护栏。"
+    },
+    {
+      "title": "紫枫专著 Ch.10《LLMOps 成本路由、令牌桶限流与熔断降级》",
+      "url": "https://ai-purplemaple.com/learn/zh-cn/books/ai-engineering/ch10.html",
+      "note": "直接对照本篇第 04 节 LLM Gateway 设计，查看完整的双维限流、分层路由与熔断降级实测代码。"
+    },
+    {
+      "title": "同系列下一篇（EP.03）《AI 生成代码 Code Review 与多文件调试面试实战》",
+      "url": "https://ai-purplemaple.com/learn/zh-cn/guides/code-review-ai-debugging-interview.html",
+      "note": "打通系统设计后，接续攻克 2026 高频 AI 代码审查与遗留项目调试关卡（含 5 份真实 PR 找茬自测）。"
+    }
+  ]
+}

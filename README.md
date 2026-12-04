@@ -26,10 +26,16 @@ https://www.youtube.com/playlist?list=PLhxdaTcUMi3nRM5mtOdQgO4VEtAEsTiYd
 
 ## 實戰攻略與科技大廠面試系列（三語免費開放）
 
-### 1. 大廠面試實戰 EP.01：《科技大廠軟體工程師面試全攻略》（來源：網路公開社群經驗去識別化整理）
+### 1. 大廠面試實戰 EP.02：《LLM、RAG 與 AI Agent 系統設計面試實戰》（來源：公開架構文獻與工程社群經驗去識別化整理）
+- **完整三語線上攻略（含 45 分鐘四段框架、企業權限 RAG、FSM＋冪等鍵 Agent、多模型 LLM Gateway、KV Cache 與 Token 估算及 5 題壓軸自測）**：[繁體中文](https://ai-purplemaple.com/learn/guides/llm-rag-agent-system-design-interview.html) ｜ [简体中文](https://ai-purplemaple.com/learn/zh-cn/guides/llm-rag-agent-system-design-interview.html) ｜ [English](https://ai-purplemaple.com/learn/en/guides/llm-rag-agent-system-design-interview.html)
+
+### 2. 大廠面試實戰 EP.03：《AI 生成程式碼審查與多檔除錯面試實戰》（來源：公開安全準則與工程社群經驗去識別化整理）
+- **完整三語線上攻略（含五步 Brownfield 除錯 SOP、六大 AI PR 隱性漏洞矩陣、四級評分表與 5 題真實 PR 找碴互動演練）**：[繁體中文](https://ai-purplemaple.com/learn/guides/code-review-ai-debugging-interview.html) ｜ [简体中文](https://ai-purplemaple.com/learn/zh-cn/guides/code-review-ai-debugging-interview.html) ｜ [English](https://ai-purplemaple.com/learn/en/guides/code-review-ai-debugging-interview.html)
+
+### 3. 大廠面試實戰 EP.01：《科技大廠軟體工程師面試全攻略》（來源：網路公開社群經驗去識別化整理）
 - **完整三語線上攻略（含三階段演算法、STAR 決策 BQ、AI 協作除錯與 Outbox、履歷內推、C++/Linux 底層補強與 5 題互動自測）**：[繁體中文](https://ai-purplemaple.com/learn/guides/big-tech-swe-interview-roadmap.html) ｜ [简体中文](https://ai-purplemaple.com/learn/zh-cn/guides/big-tech-swe-interview-roadmap.html) ｜ [English](https://ai-purplemaple.com/learn/en/guides/big-tech-swe-interview-roadmap.html)
 
-### 2. AI 認證專題 01：《2026 一個月集齊 Claude 五張官方證照攻略》
+### 4. AI 認證專題 01：《2026 一個月集齊 Claude 五張官方證照攻略》
 - **完整三語線上攻略（含 2026/12/07 改版差異、考綱權重矩陣、四週衝刺路線與五科考場模擬自測）**：[繁體中文](https://ai-purplemaple.com/learn/guides/claude-certifications-30-day-guide.html) ｜ [简体中文](https://ai-purplemaple.com/learn/zh-cn/guides/claude-certifications-30-day-guide.html) ｜ [English](https://ai-purplemaple.com/learn/en/guides/claude-certifications-30-day-guide.html)
 - 完整涵蓋 Anthropic Pearson VUE 五張官方認證（`CCAO-F`、`CCDV-F`、`CCAR-F`、`CCAR-P`、`CCDV-P`），並提供非 Claude Partner Network 個人自學者的免費替代學習與作品集路線。
 
