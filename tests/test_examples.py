@@ -171,6 +171,7 @@ class TestLearningExamples(unittest.TestCase):
             self.assertIn("https://www.facebook.com/share/g/19jsJ8crsC/", html_text)
             self.assertNotIn("914880435669061", html_text)
             self.assertIn('id="ai-guides"', html_text)
+            self.assertIn("guides/big-tech-swe-interview-roadmap.html", html_text)
             self.assertIn("guides/claude-certifications-30-day-guide.html", html_text)
             self.assertIn('id="purple-maple-press"', html_text)
             self.assertIn("/learn/assets/cover-ai-engineering.webp", html_text)
@@ -207,7 +208,7 @@ class TestLearningExamples(unittest.TestCase):
             self.assertIsNotNone(idx_ld_match)
             idx_ld = json.loads(idx_ld_match.group(1))
             self.assertEqual(idx_ld["@type"], "Course")
-            self.assertEqual(len(idx_ld["hasPart"]), 8)
+            self.assertEqual(len(idx_ld["hasPart"]), 9)
             self.assertEqual(idx_ld["speakable"]["@type"], "SpeakableSpecification")
             self.assertIn('class="aeo-capsule"', html_text)
             self.assertIn(':has(ins[data-ad-status="unfilled"])', html_text)
@@ -383,15 +384,16 @@ class TestLearningExamples(unittest.TestCase):
                 self.assertTrue(ap.is_file(), f"Missing copied asset {asset_name}")
                 self.assertLess(ap.stat().st_size, 100_000, f"Asset {asset_name} exceeds 100 KB")
 
-            # 1) Exact 60 canonical HTML URLs in sitemap.xml (24 legacy + 3 AI guide + 3 Book 1 covers + 30 Book 1 Ch.01-10)
+            # 1) Exact 63 canonical HTML URLs in sitemap.xml (24 legacy + 6 guides + 3 Book 1 covers + 30 Book 1 Ch.01-10)
             sitemap = (root / "sitemap.xml").read_text(encoding="utf-8")
             locs = re.findall(r"<loc>(.*?)</loc>", sitemap)
-            self.assertEqual(len(locs), 60, f"Expected 60 URLs in sitemap.xml, got {len(locs)}")
-            self.assertEqual(len(set(locs)), 60)
+            self.assertEqual(len(locs), 63, f"Expected 63 URLs in sitemap.xml, got {len(locs)}")
+            self.assertEqual(len(set(locs)), 63)
 
             ch_ids = ("ch01", "ch02", "ch03", "ch04", "ch05", "ch06", "ch07")
             all_pages: tuple[str | None, ...] = (
                 None,
+                "guides/big-tech-swe-interview-roadmap.html",
                 "guides/claude-certifications-30-day-guide.html",
                 *(f"{cid}.html" for cid in ch_ids),
                 "books/ai-engineering/",
@@ -455,15 +457,16 @@ class TestLearningExamples(unittest.TestCase):
                     dc.feed(raw_html)
                     self.assertLess(dc.n, 1500, f"{loc_code}/{page_fn or 'index.html'} DOM={dc.n} >= 1500")
 
-                    # Standalone AI Guide invariants
-                    if page_fn == "guides/claude-certifications-30-day-guide.html":
+                    # Standalone Guide invariants (all guides under guides/)
+                    if page_fn and page_fn.startswith("guides/"):
                         self.assertIn('data-fb-mode="local"', raw_html)
                         self.assertIn('id="readProgressBar"', raw_html)
                         self.assertIn('class="diagram-figure"', raw_html)
                         self.assertIn("<svg ", raw_html)
                         self.assertEqual(raw_html.count('class="quiz-card"'), 5)
-                        for code_tok in ("CCAO-F", "CCDV-F", "CCAR-F", "CCAR-P", "CCDV-P"):
-                            self.assertIn(code_tok, raw_html)
+                        if page_fn == "guides/claude-certifications-30-day-guide.html":
+                            for code_tok in ("CCAO-F", "CCDV-F", "CCAR-F", "CCAR-P", "CCDV-P"):
+                                self.assertIn(code_tok, raw_html)
                         ld_m = re.search(
                             r'<script type="application/ld\+json">\s*(\{.*?\})\s*</script>',
                             raw_html,
@@ -631,18 +634,20 @@ class TestLearningExamples(unittest.TestCase):
                                 f"zh-cn/{page_fn} prose CJK char count {cjk_cnt} < {min_cjk}",
                             )
 
-                    elif loc_code == "zh-TW" and page_fn in (
-                        "guides/claude-certifications-30-day-guide.html",
-                        "books/ai-engineering/ch01.html",
-                        "books/ai-engineering/ch02.html",
-                        "books/ai-engineering/ch03.html",
-                        "books/ai-engineering/ch04.html",
-                        "books/ai-engineering/ch05.html",
-                        "books/ai-engineering/ch06.html",
-                        "books/ai-engineering/ch07.html",
-                        "books/ai-engineering/ch08.html",
-                        "books/ai-engineering/ch09.html",
-                        "books/ai-engineering/ch10.html",
+                    elif loc_code == "zh-TW" and page_fn and (
+                        page_fn.startswith("guides/")
+                        or page_fn in (
+                            "books/ai-engineering/ch01.html",
+                            "books/ai-engineering/ch02.html",
+                            "books/ai-engineering/ch03.html",
+                            "books/ai-engineering/ch04.html",
+                            "books/ai-engineering/ch05.html",
+                            "books/ai-engineering/ch06.html",
+                            "books/ai-engineering/ch07.html",
+                            "books/ai-engineering/ch08.html",
+                            "books/ai-engineering/ch09.html",
+                            "books/ai-engineering/ch10.html",
+                        )
                     ):
                         prose = re.sub(r"<style\b[^>]*>.*?</style>", "", no_switcher, flags=re.DOTALL)
                         prose = re.sub(r"<script\b[^>]*>.*?</script>", "", prose, flags=re.DOTALL)
@@ -652,11 +657,14 @@ class TestLearningExamples(unittest.TestCase):
                         cjk_cnt = len(re.findall(r"[\u4e00-\u9fff]", prose))
                         self.assertGreaterEqual(cjk_cnt, 2500, f"zh-TW {page_fn} CJK {cjk_cnt} < 2500")
 
-            # 3) Verify llms.txt references all 3 language editions + AI Guide + Book 1 Ch.01-10
+            # 3) Verify llms.txt references all 3 language editions + Guides + Book 1 Ch.01-10
             llms_txt = (root / "llms.txt").read_text(encoding="utf-8")
             for url_marker in (
                 "https://ai-purplemaple.com/learn/zh-cn/",
                 "https://ai-purplemaple.com/learn/en/",
+                "https://ai-purplemaple.com/learn/guides/big-tech-swe-interview-roadmap.html",
+                "https://ai-purplemaple.com/learn/zh-cn/guides/big-tech-swe-interview-roadmap.html",
+                "https://ai-purplemaple.com/learn/en/guides/big-tech-swe-interview-roadmap.html",
                 "https://ai-purplemaple.com/learn/guides/claude-certifications-30-day-guide.html",
                 "https://ai-purplemaple.com/learn/zh-cn/guides/claude-certifications-30-day-guide.html",
                 "https://ai-purplemaple.com/learn/en/guides/claude-certifications-30-day-guide.html",
@@ -676,12 +684,12 @@ class TestLearningExamples(unittest.TestCase):
             ):
                 self.assertIn(url_marker, llms_txt)
 
-            # 4) Verify .github/workflows/pages.yml IndexNow JSON payload matches sitemap.xml + llms*.txt EXACTLY (62 URLs)
+            # 4) Verify .github/workflows/pages.yml IndexNow JSON payload matches sitemap.xml + llms*.txt EXACTLY (65 URLs)
             wf_text = (REPO_ROOT / ".github" / "workflows" / "pages.yml").read_text(encoding="utf-8")
             m_json = re.search(r"-d\s*'(\{.*?\})'", wf_text, flags=re.DOTALL)
             self.assertIsNotNone(m_json, "IndexNow JSON payload missing in pages.yml")
             idx_payload = json.loads(m_json.group(1))
-            self.assertEqual(len(idx_payload["urlList"]), 62)
+            self.assertEqual(len(idx_payload["urlList"]), 65)
             expected_indexnow = set(locs) | {
                 "https://ai-purplemaple.com/learn/llms.txt",
                 "https://ai-purplemaple.com/learn/llms-full.txt",
@@ -716,6 +724,9 @@ class TestLearningExamples(unittest.TestCase):
 
             for rel_page, expected_rss, expected_pub in (
                 ("index.html", "https://ai-purplemaple.com/learn/rss.xml", None),
+                ("guides/big-tech-swe-interview-roadmap.html", "https://ai-purplemaple.com/learn/rss.xml", "2026-12-04"),
+                ("zh-cn/guides/big-tech-swe-interview-roadmap.html", "https://ai-purplemaple.com/learn/zh-cn/rss.xml", "2026-12-04"),
+                ("en/guides/big-tech-swe-interview-roadmap.html", "https://ai-purplemaple.com/learn/en/rss.xml", "2026-12-04"),
                 ("guides/claude-certifications-30-day-guide.html", "https://ai-purplemaple.com/learn/rss.xml", "2026-12-03"),
                 ("zh-cn/guides/claude-certifications-30-day-guide.html", "https://ai-purplemaple.com/learn/zh-cn/rss.xml", "2026-12-03"),
                 ("en/guides/claude-certifications-30-day-guide.html", "https://ai-purplemaple.com/learn/en/rss.xml", "2026-12-03"),
@@ -1023,6 +1034,108 @@ class TestGuideModelsAndSafetyGates(unittest.TestCase):
             self.assertIn("專注配樂", tw)
             self.assertIn("专注配乐", cn)
             self.assertIn("Focus Lo-Fi", en)
+
+    def test_big_tech_interview_guide_dekeywording_and_multiguide_pager(self):
+        from build_site import build_site
+
+        slug = "big-tech-swe-interview-roadmap"
+        dekeyword_patterns = (
+            r"google",
+            r"googler",
+            r"谷歌",
+            r"alphabet",
+            r"pixel",
+            r"android",
+            r"chill\.vic",
+            r"chillvic",
+            r"大大帶我飛",
+            r"大大带我飞",
+            r"threads\.com",
+            r"threads\.net",
+            r"mohammad",
+            r"\bL[3-7]\b",
+        )
+        tw_banned_mainland = (
+            "内存",
+            "线程池",
+            "异步",
+            "简历",
+            "代码",
+            "并发",
+            "数组",
+            "链表",
+            "缓存",
+            "视频",
+            "默认",
+            "调用",
+            "响应",
+            "创建",
+            "信息",
+        )
+
+        # (A) Scan all visible fields across all 3 source JSONs
+        for loc in ("zh-TW", "zh-CN", "en"):
+            jpath = REPO_ROOT / "guides" / slug / f"{loc}.json"
+            raw_json = jpath.read_text(encoding="utf-8")
+            for pat in dekeyword_patterns:
+                self.assertIsNone(
+                    re.search(pat, raw_json, re.I),
+                    f"{slug}/{loc}.json leaked de-identified keyword pattern {pat!r}",
+                )
+            if loc == "zh-TW":
+                for bad in tw_banned_mainland:
+                    self.assertNotIn(bad, raw_json, f"{slug}/zh-TW.json leaked Mainland term {bad!r}")
+                self.assertIsNone(
+                    re.search(r"(?<!演)算法", raw_json),
+                    f"{slug}/zh-TW.json leaked standalone '算法'",
+                )
+
+        # (B) Scan generated HTML (<header class="hero"> + <main id="main-content"> + JSON-LD) & verify pager/sourcing
+        with tempfile.TemporaryDirectory() as tmpdir:
+            root = Path(tmpdir)
+            build_site(root)
+            locale_checks = (
+                ("zh-TW", "", ("網路公開", "去識別化")),
+                ("zh-CN", "zh-cn", ("网络公开", "去识别化")),
+                ("en", "en", ("public", "anonymized")),
+            )
+            for loc, subdir, source_markers in locale_checks:
+                ep01_path = (root / subdir / "guides" / f"{slug}.html") if subdir else (root / "guides" / f"{slug}.html")
+                claude_path = (
+                    (root / subdir / "guides" / "claude-certifications-30-day-guide.html")
+                    if subdir
+                    else (root / "guides" / "claude-certifications-30-day-guide.html")
+                )
+                ep01_html = ep01_path.read_text(encoding="utf-8")
+                claude_html = claude_path.read_text(encoding="utf-8")
+
+                # Extract <header class="hero">, <main id="main-content">, and JSON-LD (excluding site-wide gtag/adsense head scripts)
+                hero_m = re.search(r'<header class="hero">.*?</header>', ep01_html, re.S)
+                main_m = re.search(r'<main id="main-content">.*?</main>', ep01_html, re.S)
+                ld_m = re.search(r'<script type="application/ld\+json">\s*(\{.*?\})\s*</script>', ep01_html, re.S)
+                self.assertIsNotNone(hero_m)
+                self.assertIsNotNone(main_m)
+                self.assertIsNotNone(ld_m)
+                audited_surface = "\n".join((hero_m.group(0), main_m.group(0), ld_m.group(1)))
+                for pat in dekeyword_patterns:
+                    self.assertIsNone(
+                        re.search(pat, audited_surface, re.I),
+                        f"Rendered {loc} EP.01 leaked de-identified keyword pattern {pat!r}",
+                    )
+                for sm in source_markers:
+                    self.assertIn(sm, audited_surface.lower() if loc == "en" else audited_surface)
+
+                # Multi-guide .chapter-pager links (EP.01 is newest -> links next to Claude; Claude links prev to EP.01 & next to Book 1)
+                prefix = f"/learn/{subdir}/" if subdir else "/learn/"
+                self.assertIn(f'href="{prefix}guides/claude-certifications-30-day-guide.html"', ep01_html)
+                self.assertIn(f'href="{prefix}guides/{slug}.html"', claude_html)
+                self.assertIn(f'href="{prefix}books/ai-engineering/"', claude_html)
+
+                # Homepage Hero primary CTA now dynamically features newest guide EP.01
+                home_html = ((root / subdir / "index.html") if subdir else (root / "index.html")).read_text(encoding="utf-8")
+                self.assertIn(f'class="btn btn-primary" href="{prefix}guides/{slug}.html"', home_html)
+                if loc == "en":
+                    self.assertNotIn("5-Exam Drills ->", home_html)
 
 
 if __name__ == "__main__":

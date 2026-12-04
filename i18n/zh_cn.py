@@ -26,11 +26,10 @@ UI_ZH_CN: dict[str, Any] = {
     "hero_eyebrow": "紫枫出版社・AI 实战教学网｜AI 认证攻略 × AI 系统工程 × Python 算法",
     "hero_h1": "紫枫 AI 实战教学网：从 Claude 认证、AI 工程专著到 Python 算法",
     "hero_intro_html": (
-        "欢迎来到<strong>紫枫教学网</strong>！本站全面主打 <strong>AI 实战工程与认证攻略</strong>——"
-        "首发推出 30 天集齐 Claude 五张官方认证实战指南，搭配全 10 章免装环境 Colab《AI 工程师实战圣经》，"
-        "并完整收录经典 7 章 Python 3.12 数据结构与算法基本功。"
+        "欢迎来到<strong>紫枫教学网</strong>！本站全面主打 <strong>AI 实战工程、科技大厂面试与认证攻略</strong>——"
+        "收录科技大厂 SWE 面试实战系列（去识别化社区经验汇总＋底层系统拆解）、30 天集齐 Claude 五张官方认证实战指南、"
+        "全 10 章免装环境 Colab《AI 工程师实战圣经》，并完整收录经典 7 章 Python 3.12 数据结构与算法基本功。"
     ),
-    "cta_featured_guide": "首发攻略：30 天集齐 Claude 五张认证 →",
     "cta_featured_guide_tpl": "最新主打攻略：{short_title} →",
     "cta_ai_book": "翻开《AI 工程师实战圣经》（10 章＋Colab）",
     "cta_youtube": "▶ 观看 YouTube 完整教学播放列表",
@@ -53,7 +52,8 @@ UI_ZH_CN: dict[str, Any] = {
     ),
     "index_aeo_capsule": (
         "紫枫 AI 实战教学网（<code>ai-purplemaple.com/learn/zh-cn/</code>）由紫枫出版社免费开源维护，主打 "
-        "<strong>2026 Claude 五张官方认证 30 天攻略</strong>、全 10 章完结附 Google Colab 的《AI 工程师实战圣经》，"
+        "<strong>科技大厂 SWE 面试实战系列</strong>、<strong>2026 Claude 五张官方认证 30 天攻略</strong>、"
+        "全 10 章完结附 Google Colab 的《AI 工程师实战圣经》，"
         "以及 7 章 Python 3.12 数据结构与算法教程（真实运行输出、复杂度对比表、CPython 底层陷阱与力扣面试详解）。"
     ),
     "toc_aria": "章节快速导航",
@@ -220,12 +220,12 @@ UI_ZH_CN: dict[str, Any] = {
     "book_nav_pitfalls": "生产避坑",
     "book_nav_quiz": "随堂测验",
     "book_nav_faq": "面试 FAQ",
-    "ai_guides_heading": "AI 实战攻略与认证专题（主打首发）",
-    "ai_guides_intro": "聚焦最新 AI 认证考纲改版、智能体工作流与工程实战策略：核对官方规格与真实避坑经验，附考场情景自测与专著章节对照。",
+    "ai_guides_heading": "AI 实战攻略与大厂面试专题系列",
+    "ai_guides_intro": "涵盖跨国科技大厂 SWE 面试实战系列（社区经验汇总＋底层工程拆解）与 AI 官方认证考纲攻略：每篇附路线图解、对比矩阵、排期表、高频避坑与本地互动情景自测。",
     "ai_guide_cta_read": "阅读完整攻略与情景自测 →",
     "dsa_section_heading": "经典基本功：从零开始写代码，轻松搞懂数据结构与算法（7 章全收录）",
     "dsa_section_intro": "保留并持续维护的 7 大 Python 3.12 实测验证章节：每章附复杂度对比表、CPython 底层陷阱与力扣面试详解。",
-    "guide_breadcrumb_group": "AI 实战攻略专题",
+    "guide_breadcrumb_group": "实战攻略与面试专题",
     "guide_back_to_hub": "← 返回紫枫 AI 实战教学网首页",
     "guide_takeaways_heading": "读完本攻略你将立刻掌握",
     "guide_diagram_heading": "核心路线与架构总览图",
@@ -248,8 +248,8 @@ UI_ZH_CN: dict[str, Any] = {
     "guide_pager_aria": "攻略延伸阅读导航",
     "guide_pager_prev_tpl": "← 上一篇攻略：{short}",
     "guide_pager_next_tpl": "下一篇攻略：{short} →",
-    "guide_fb_question": "这篇 AI 实战攻略对你有帮助吗？",
-    "guide_qa_heading": "对本攻略考纲或实战细节有疑问？前往紫枫 Facebook 学习群交流",
+    "guide_fb_question": "这篇实战攻略对你有帮助吗？",
+    "guide_qa_heading": "对本攻略重点或实战细节有疑问？前往紫枫 Facebook 学习群交流",
     "guide_qa_body": "为保持阅读版面纯净、杜绝垃圾广告，本攻略的技术提问与勘误反馈统一集中于官方 Facebook 学习问答群。点击下方按钮可先一键复制标准提问模板，方便大家更快协助定位问题！",
 }
 
