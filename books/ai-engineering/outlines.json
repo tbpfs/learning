@@ -29,6 +29,7 @@
       ],
       "key_topics": ["BPE", "Tokenizer", "Embedding", "Cosine Similarity", "Scaled Dot-Product Attention", "Softmax", "KV Cache"],
       "youtube_references": [
+        "紫楓出版社（白瀬アイリ） - AI為何連幾個r都數錯？艾莉拆解LLM底層BPE分詞、詞向量與Attention (https://www.youtube.com/watch?v=tRT1vIaUIAk)",
         "Andrej Karpathy - Let's build the GPT Tokenizer",
         "3Blue1Brown - Attention in Transformers, visually explained",
         "Hung-yi Lee (李宏毅) - Generative AI & Transformer Fundamentals"
