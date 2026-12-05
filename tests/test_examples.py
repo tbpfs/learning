@@ -428,7 +428,7 @@ class TestLearningExamples(unittest.TestCase):
                     return base_dir / rel_page / "index.html"
                 return base_dir / rel_page
 
-            # 2) Verify all 30 pages: All-to-All bidirectional hreflang, canonical, og:locale, DOM < 1500, /ads.txt
+            # 2) Verify all 30 pages: All-to-All bidirectional hreflang, canonical, og:locale, DOM < 1500, no visible /ads.txt footer link
             for page_fn in all_pages:
                 tw_url = f"https://ai-purplemaple.com/learn/{page_fn or ''}"
                 cn_url = f"https://ai-purplemaple.com/learn/zh-cn/{page_fn or ''}"
@@ -449,7 +449,7 @@ class TestLearningExamples(unittest.TestCase):
                     self.assertIn(f'<link rel="alternate" hreflang="en" href="{en_url}">', raw_html)
                     self.assertIn(f'<link rel="alternate" hreflang="x-default" href="{tw_url}">', raw_html)
                     self.assertIn(f'<meta property="og:locale" content="{og_loc}">', raw_html)
-                    self.assertIn('href="/ads.txt"', raw_html)
+                    self.assertNotIn('href="/ads.txt"', raw_html)
                     self.assertNotIn('href="index.html"', raw_html)
                     self.assertNotIn('id="askForm"', raw_html)
                     self.assertNotIn("/api/v1/learn-question", raw_html)
