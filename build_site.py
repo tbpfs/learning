@@ -3082,7 +3082,7 @@ def render_footer(ui: dict[str, Any]) -> str:
         <p>{ui["privacy_body_html"]}</p>
       </div>
       <p style="margin-bottom:0.45rem;">{html.escape(ui["footer_copyright_notice"])} · <a href="https://ai-purplemaple.com/privacy.html#copyright" style="color: var(--accent);">{html.escape(ui["footer_copyright_label"])}</a></p>
-      <p>Created by <strong><a href="https://ai-purplemaple.com/" style="color: var(--accent);">{html.escape(ui["brand_anchor_footer"])}</a></strong> · <a href="https://ai-purplemaple.com/articles/" style="color: var(--muted);">Articles</a> · <a href="https://ai-purplemaple.com/about.html" style="color: var(--muted);">About</a> · <a href="https://ai-purplemaple.com/contact.html" style="color: var(--muted);">Contact</a> · <a href="https://ai-purplemaple.com/privacy.html" style="color: var(--muted);">Privacy</a> · <a href="https://ai-purplemaple.com/terms.html" style="color: var(--muted);">Terms</a> · <a href="https://github.com/tbpfs/learning" target="_blank" rel="noopener noreferrer" style="color: var(--muted);">{html.escape(ui["footer_github_label"])}</a> · <a href="/ads.txt">ads.txt</a></p>
+      <p>Created by <strong><a href="https://ai-purplemaple.com/" style="color: var(--accent);">{html.escape(ui["brand_anchor_footer"])}</a></strong> · <a href="https://ai-purplemaple.com/articles/" style="color: var(--muted);">Articles</a> · <a href="https://ai-purplemaple.com/about.html" style="color: var(--muted);">About</a> · <a href="https://ai-purplemaple.com/contact.html" style="color: var(--muted);">Contact</a> · <a href="https://ai-purplemaple.com/privacy.html" style="color: var(--muted);">Privacy</a> · <a href="https://ai-purplemaple.com/terms.html" style="color: var(--muted);">Terms</a> · <a href="https://github.com/tbpfs/learning" target="_blank" rel="noopener noreferrer" style="color: var(--muted);">{html.escape(ui["footer_github_label"])}</a></p>
     </footer>"""
 
 
@@ -3834,6 +3834,7 @@ def render_guide_page(
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-B24GXZ32MW"></script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="index, follow, max-image-preview:large">
   <title>{html.escape(guide.seo_title)}</title>
   <meta name="description" content="{html.escape(guide.description)}">
   <meta name="keywords" content="{html.escape(', '.join(guide.keywords))}">
@@ -4605,6 +4606,7 @@ def render_book_index_page(
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-B24GXZ32MW"></script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="index, follow, max-image-preview:large">
   <title>{html.escape(page_title)}</title>
   <meta name="description" content="{html.escape(meta.description[locale_code])}">
   <meta name="keywords" content="{html.escape(meta.keywords[locale_code])}">
@@ -4842,6 +4844,7 @@ def render_book_chapter_page(
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-B24GXZ32MW"></script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="index, follow, max-image-preview:large">
   <title>{html.escape(page_title)}</title>
   <meta name="description" content="{html.escape(ch.summary)}">
   <meta name="keywords" content="{html.escape(', '.join(ch.keywords))}">
@@ -5132,6 +5135,7 @@ def render_index_page(
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-B24GXZ32MW"></script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="index, follow, max-image-preview:large">
   <title>{html.escape(ui["page_title"])}</title>
   <meta name="description" content="{index_desc_esc}">
   <meta name="keywords" content="{html.escape(ui["index_keywords"])}">
@@ -5326,6 +5330,7 @@ def render_chapter_page(
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-B24GXZ32MW"></script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="index, follow, max-image-preview:large">
   <title>{ch_title_esc}</title>
   <meta name="description" content="{ch_desc_esc}">
   <meta name="keywords" content="{ch_keywords_esc}">
