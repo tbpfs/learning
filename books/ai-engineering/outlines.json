@@ -62,6 +62,7 @@
       ],
       "key_topics": ["Context Engineering", "Token Budget", "Lost in the Middle", "Structured Output", "JSON Schema", "Bounded Retry"],
       "youtube_references": [
+        "紫楓出版社（白瀬アイリ） - 別再求AI只回傳JSON！艾莉教你Context Engineering預算鎖死與有界重試 (https://www.youtube.com/watch?v=srjIXpBOv94)",
         "Anthropic Engineering - Effective Context Engineering for AI Agents",
         "ByteByteGo - Prompt & Context Engineering in Production"
       ]
