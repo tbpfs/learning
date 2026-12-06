@@ -11,7 +11,7 @@
   "summary": "Episode 01 of our Big Tech SWE Interview Series—synthesized and anonymized from public engineering community debriefs and expanded with systems-level breakdowns: a 12-month working-engineer playbook covering 3-stage DSA training, decision-driven STAR behavioral answers, AI-assisted debugging and design, language-agnostic resumes, Team Match portfolios, and modern C++/Linux kernel foundations.",
   "aeo_capsule": "Distilled and <strong>anonymized from public engineering community debriefs</strong>, this Big Tech SWE interview roadmap centers on five pillars: <strong>3-stage DSA pattern classification with a 4-step coding SOP</strong>, <strong>decision-driven STAR behavioral stories</strong>, <strong>AI-assisted debugging</strong> (from long transaction locks to the <code>Transactional Outbox Pattern</code>), language-agnostic resumes with referrals, and targeted <strong>modern C++ and Linux kernel systems prep</strong>.",
   "date_published": "2026-12-04",
-  "date_modified": "2026-12-04",
+  "date_modified": "2026-12-06",
   "reading_minutes": 18,
   "audience": "Working software engineers from non-CS or non-Big-Tech backgrounds preparing for junior-to-mid-level multinational tech SWE loops",
   "quiz_intro": "Five interview scenarios covering DSA intuition, AI debugging concurrency trade-offs, STAR decision framing, hiring-loop strategy, and C++/Linux internals. Check your answers locally in your browser.",
@@ -28,7 +28,8 @@
     "matrix": "5-Pillar Matrix",
     "roadmap": "12-Month Plan",
     "pitfalls": "Pitfalls",
-    "quiz": "5 Drills"
+    "quiz": "5 Drills",
+    "video": "Video Walkthrough"
   },
   "keywords": [
     "Big Tech SWE interview",
@@ -352,5 +353,18 @@
       "url": "https://ai-purplemaple.com/learn/en/guides/claude-certifications-30-day-guide.html",
       "note": "If you want to pair interview readiness with verified AI architecture credentials, review our 30-day blueprint and 5-exam drills."
     }
-  ]
+  ],
+  "youtube_video": {
+    "video_id": "Sw0Qz5KUwjY",
+    "title": "2026 Big Tech SWE AI Interview Trilogy Walkthrough: LLM/RAG System Design & AI Code Review",
+    "description": "A 2.5-minute guided walkthrough of our Big Tech SWE Interview Trilogy (EP.01 roadmap, EP.02 LLM/RAG/Agent system design, EP.03 AI code review and brownfield debugging), including a live buggy-vs-fixed AI PR code comparison (Mandarin voiceover with Traditional Chinese captions).",
+    "upload_date": "2026-12-06T22:24:00+08:00",
+    "duration": "PT2M25S",
+    "in_language": "zh-Hant",
+    "playlist_id": "PLX1pSRfTeb3Q",
+    "heading": "Video Walkthrough (2m 25s | Trilogy Overview & Live AI PR Bug Fix)",
+    "intro": "Want a fast visual walkthrough of all three episodes—including the live buggy-vs-fixed invoice API pull request and interactive quiz preview? Watch our 16:9 guide below (Mandarin narration with captions).",
+    "watch_label": "Watch on YouTube: ",
+    "playlist_label": "Open full series playlist ->"
+  }
 }

@@ -572,12 +572,17 @@ GUIDE_ANTISLOP_TERMS: tuple[str, ...] = (
 
 GUIDE_SLUG_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 GUIDE_DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+YOUTUBE_VIDEO_ID_RE = re.compile(r"^[A-Za-z0-9_-]{11}$")
+YOUTUBE_PLAYLIST_ID_RE = re.compile(r"^[A-Za-z0-9_-]{10,64}$")
+ISO_DURATION_RE = re.compile(r"^PT(?:\d+H)?(?:\d+M)?(?:\d+S)?$")
+ISO_DATETIME_TZ_RE = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:Z|[+-]\d{2}:\d{2})$")
 VALID_GUIDE_STATUSES: frozenset[str] = frozenset({"draft", "published"})
 GUIDE_RESERVED_IDS: frozenset[str] = frozenset(
     {
         "main-content",
         "readProgressBar",
         "takeaways",
+        "video-lecture",
         "diagram",
         "matrix",
         "roadmap",
@@ -687,6 +692,21 @@ def _validate_table_structure(label: str, tbl: BookComparisonTable) -> list[str]
 
 
 @dataclass(frozen=True)
+class GuideVideoEmbed:
+    video_id: str
+    title: str
+    description: str
+    upload_date: str
+    duration: str
+    in_language: str = "zh-Hant"
+    playlist_id: str = ""
+    heading: str = ""
+    intro: str = ""
+    watch_label: str = ""
+    playlist_label: str = ""
+
+
+@dataclass(frozen=True)
 class GuideData:
     slug: str
     locale: str
@@ -718,6 +738,7 @@ class GuideData:
     quiz_intro: str = ""
     section_headings: dict[str, str] = field(default_factory=dict)
     nav_labels: dict[str, str] = field(default_factory=dict)
+    youtube_video: GuideVideoEmbed | None = None
 
 
 @dataclass(frozen=True)
@@ -774,6 +795,24 @@ def parse_guide_json(raw: dict[str, Any]) -> GuideData:
     )
     raw_headings = raw.get("section_headings") or {}
     raw_navs = raw.get("nav_labels") or {}
+    raw_vid = raw.get("youtube_video")
+    yt_video = (
+        GuideVideoEmbed(
+            video_id=str(raw_vid["video_id"]),
+            title=str(raw_vid["title"]),
+            description=str(raw_vid["description"]),
+            upload_date=str(raw_vid["upload_date"]),
+            duration=str(raw_vid["duration"]),
+            in_language=str(raw_vid.get("in_language", "zh-Hant")),
+            playlist_id=str(raw_vid.get("playlist_id", "")),
+            heading=str(raw_vid.get("heading", "")),
+            intro=str(raw_vid.get("intro", "")),
+            watch_label=str(raw_vid.get("watch_label", "")),
+            playlist_label=str(raw_vid.get("playlist_label", "")),
+        )
+        if isinstance(raw_vid, dict)
+        else None
+    )
     return GuideData(
         slug=str(raw["slug"]),
         locale=str(raw["locale"]),
@@ -805,6 +844,7 @@ def parse_guide_json(raw: dict[str, Any]) -> GuideData:
         quiz_intro=str(raw.get("quiz_intro", "")),
         section_headings={str(k): str(v) for k, v in raw_headings.items()},
         nav_labels={str(k): str(v) for k, v in raw_navs.items()},
+        youtube_video=yt_video,
     )
 
 
@@ -896,6 +936,19 @@ def audit_guide_quality(guide: GuideData) -> list[str]:
     if len(guide.faqs) < 3:
         issues.append(f"faqs count {len(guide.faqs)} < 3")
 
+    if guide.youtube_video is not None:
+        yv = guide.youtube_video
+        if not YOUTUBE_VIDEO_ID_RE.match(yv.video_id):
+            issues.append(f"invalid youtube_video.video_id: {yv.video_id!r}")
+        if not yv.title.strip() or not yv.description.strip():
+            issues.append("youtube_video title and description must not be empty")
+        if not ISO_DATETIME_TZ_RE.match(yv.upload_date):
+            issues.append(f"invalid youtube_video.upload_date: {yv.upload_date!r}")
+        if yv.duration == "PT" or not ISO_DURATION_RE.match(yv.duration):
+            issues.append(f"invalid youtube_video.duration: {yv.duration!r}")
+        if yv.playlist_id and not YOUTUBE_PLAYLIST_ID_RE.match(yv.playlist_id):
+            issues.append(f"invalid youtube_video.playlist_id: {yv.playlist_id!r}")
+
     all_visible = json.dumps(
         {
             "badge": guide.badge,
@@ -932,6 +985,18 @@ def audit_guide_quality(guide: GuideData) -> list[str]:
             "quiz": [(q.question, q.options, q.explanation) for q in guide.quiz],
             "faqs": [(f.question, f.answer) for f in guide.faqs],
             "further_reading": [(r.title, r.note) for r in guide.further_reading],
+            "youtube_video": (
+                (
+                    guide.youtube_video.title,
+                    guide.youtube_video.description,
+                    guide.youtube_video.heading,
+                    guide.youtube_video.intro,
+                    guide.youtube_video.watch_label,
+                    guide.youtube_video.playlist_label,
+                )
+                if guide.youtube_video is not None
+                else ()
+            ),
         },
         ensure_ascii=False,
     )

@@ -11,7 +11,7 @@
   "summary": "本攻略为「科技大厂 SWE 面试实战系列」第二集，取材自公开 AI 系统架构文献与跨国工程社区面试题库并经去识别化汇总：系统化拆解 45 至 60 分钟 AI 系统设计四段式答题框架，深入企业权限感知混合 RAG、有限状态机＋幂等键 AI 智能体平台、多模型 LLM Gateway 与 PagedAttention／Token 容量速算，并直连本站免费《AI 工程师实战圣经》真实代码。",
   "aeo_capsule": "本系列攻略取材自<strong>公开 AI 架构论文与工程社区实战讨论</strong>并经去识别化整理：2026 年跨国大厂 AI 系统设计面试聚焦「<strong>权限感知混合 RAG（BM25＋向量＋Rerank＋ACL）</strong>」、「<strong>确定性 FSM＋幂等键 AI 智能体</strong>」、「<strong>多模型 LLM Gateway（Prompt Caching / KV Cache / PagedAttention）</strong>」与「<strong>Token 经济学与持续评测管线</strong>」四大主轴。",
   "date_published": "2026-12-04",
-  "date_modified": "2026-12-04",
+  "date_modified": "2026-12-06",
   "reading_minutes": 20,
   "audience": "准备后端、全栈或 AI 应用工程师系统设计关卡，需要将传统高并发架构升级为生产级 LLM、RAG 与智能体系统的在职工程师",
   "quiz_intro": "五道高频 AI 系统设计压轴追问分别涵盖企业 RAG 权限防漏、智能体重复退款幂等保护、KV Cache 与显存估算、语义缓存与前缀缓存取舍、以及线上评测防幻觉，点选选项即可在本地即时验收。",
@@ -28,7 +28,8 @@
     "matrix": "四大题型表",
     "roadmap": "4 周冲刺表",
     "pitfalls": "设计避坑",
-    "quiz": "五题追问测"
+    "quiz": "五题追问测",
+    "video": "视频导览"
   },
   "keywords": [
     "LLM 系统设计面试",
@@ -338,5 +339,18 @@
       "url": "https://ai-purplemaple.com/learn/zh-cn/guides/code-review-ai-debugging-interview.html",
       "note": "打通系统设计后，接续攻克 2026 高频 AI 代码审查与遗留项目调试关卡（含 5 份真实 PR 找茬自测）。"
     }
-  ]
+  ],
+  "youtube_video": {
+    "video_id": "Sw0Qz5KUwjY",
+    "title": "2026 科技大厂软件工程师 AI 面试三部曲全拆解：LLM/RAG 系统设计 × AI 代码审查与实战调试",
+    "description": "艾莉两分半带你实机导览科技大厂 SWE 面试三部曲（EP.01 全流程总纲、EP.02 LLM/RAG/Agent 系统设计、EP.03 AI 代码审查与多文件调试），现场拆解真实 AI PR 漏洞对照代码与 15 题免登录自测。",
+    "upload_date": "2026-12-06T22:24:00+08:00",
+    "duration": "PT2M25S",
+    "in_language": "zh-Hant",
+    "playlist_id": "PLX1pSRfTeb3Q",
+    "heading": "配套视频导览（2 分 25 秒｜三部曲实战重点＋真实 AI PR 找茬代码）",
+    "intro": "想在两分半内快速掌握大厂 SWE 面试三部曲脉络（刷题与 BQ 总纲、企业权限 RAG 与 FSM 幂等代理、AI PR 越权注入修法）？可直接在下方懒加载播放器观看艾莉实机导览。",
+    "watch_label": "YouTube 完整教学片：",
+    "playlist_label": "前往三部曲完整播放列表 ↗"
+  }
 }

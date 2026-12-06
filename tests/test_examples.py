@@ -1191,12 +1191,29 @@ class TestGuideModelsAndSafetyGates(unittest.TestCase):
                         self.assertIn("public", low)
                         self.assertTrue("anonymized" in low or "de-identified" in low)
 
+                    # Verify bidirectional YouTube VideoObject JSON-LD & lazy-loaded <iframe>
+                    ld_obj = json.loads(ld_m.group(1))
+                    graph_by_type = {n.get("@type"): n for n in ld_obj["@graph"]}
+                    self.assertIn("VideoObject", graph_by_type, f"{loc}/{slug} missing VideoObject in JSON-LD")
+                    vid_node = graph_by_type["VideoObject"]
+                    art_node = graph_by_type["TechArticle"]
+                    self.assertEqual(vid_node["embedUrl"], "https://www.youtube.com/embed/Sw0Qz5KUwjY")
+                    self.assertEqual(vid_node["contentUrl"], "https://www.youtube.com/watch?v=Sw0Qz5KUwjY")
+                    self.assertEqual(vid_node["duration"], "PT2M25S")
+                    self.assertEqual(art_node.get("video"), {"@id": vid_node["@id"]})
+                    self.assertIn('id="video-lecture"', page_html)
+                    self.assertIn('src="https://www.youtube.com/embed/Sw0Qz5KUwjY"', page_html)
+                    self.assertIn('loading="lazy"', page_html)
+                    self.assertIn("https://www.youtube.com/playlist?list=PLX1pSRfTeb3Q", page_html)
+
                 # Exact ordered 4-guide .chapter-pager chain:
                 # EP.02 (guides[0]) -> EP.03 (guides[1]) -> EP.01 (guides[2]) -> Claude (guides[3]) -> Book 1
                 ep02_html = (guide_base / "llm-rag-agent-system-design-interview.html").read_text(encoding="utf-8")
                 ep03_html = (guide_base / "code-review-ai-debugging-interview.html").read_text(encoding="utf-8")
                 ep01_html = (guide_base / "big-tech-swe-interview-roadmap.html").read_text(encoding="utf-8")
                 claude_html = (guide_base / "claude-certifications-30-day-guide.html").read_text(encoding="utf-8")
+                self.assertNotIn('id="video-lecture"', claude_html)
+                self.assertNotIn('"VideoObject"', claude_html)
 
                 self.assertEqual(
                     _extract_pager_hrefs(ep02_html),

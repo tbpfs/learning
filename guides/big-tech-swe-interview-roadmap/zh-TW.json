@@ -11,7 +11,7 @@
   "summary": "本攻略為「科技大廠 SWE 面試實戰系列」首發總覽，取材自網路公開工程師社群之跨國大廠上岸經驗蒐集，經去識別化彙整並補充底層系統架構拆解：完整梳理非大廠背景在職工程師如何用一年完成三階段 DSA 刷題、STAR 決策型 BQ、AI 協作除錯與系統設計、去語言標籤履歷內推、Team Match 作品集策略，以及現代 C++ 與 Linux Kernel 核心補強清單。",
   "aeo_capsule": "本系列攻略取材自<strong>網路公開工程社群實戰心得蒐集</strong>並經去識別化整理：在職工程師攻克跨國一線科技大廠 SWE 面試，核心靠「<strong>三階段 DSA 題型分類＋四步溝通 SOP</strong>」、「<strong>STAR 決策脈絡 BQ</strong>」、「<strong>AI 協作除錯（長交易鎖競爭到 Transactional Outbox Pattern）</strong>」、「去語言標籤履歷與內推」以及「<strong>現代 C++ 與 Linux Kernel 系統呼叫補強</strong>」五大支柱。",
   "date_published": "2026-12-04",
-  "date_modified": "2026-12-04",
+  "date_modified": "2026-12-06",
   "reading_minutes": 18,
   "audience": "非本科或非大廠出身、已有數年開發年資，正規劃衝刺跨國一線科技大廠初／中階 SWE 面試的在職工程師與轉職學習者",
   "quiz_intro": "五道高頻面試情境分別對應演算法直覺、AI 協作除錯、行為決策、流程策略與底層系統觀念，點選選項即可於本機瀏覽器即時對答案與查看工程詳解。",
@@ -28,7 +28,8 @@
     "matrix": "五大關卡表",
     "roadmap": "12 個月排程",
     "pitfalls": "面試避雷",
-    "quiz": "五維度自測"
+    "quiz": "五維度自測",
+    "video": "影片導覽"
   },
   "keywords": [
     "科技大廠面試",
@@ -354,5 +355,18 @@
       "url": "https://ai-purplemaple.com/learn/guides/claude-certifications-30-day-guide.html",
       "note": "若想同時透過專業 AI 認證強化履歷篩選訊號，可參考這篇完整考綱權重與四週衝刺路線。"
     }
-  ]
+  ],
+  "youtube_video": {
+    "video_id": "Sw0Qz5KUwjY",
+    "title": "2026 科技大廠軟體工程師 AI 面試三部曲全拆解：LLM/RAG 系統設計 × AI 程式碼審查與實戰除錯",
+    "description": "艾莉 2 分半帶你實機導覽科技大廠 SWE 面試三部曲（EP.01 全流程總綱、EP.02 LLM/RAG/Agent 系統設計、EP.03 AI 程式碼審查與多檔除錯），並現場拆解真實 AI PR 漏洞對照程式碼與 15 題免登入自測。",
+    "upload_date": "2026-12-06T22:24:00+08:00",
+    "duration": "PT2M25S",
+    "in_language": "zh-Hant",
+    "playlist_id": "PLX1pSRfTeb3Q",
+    "heading": "搭配影片導覽（2 分 25 秒｜三部曲實戰重點＋真實 AI PR 找碴程式碼）",
+    "intro": "想在 2 分半內快速掌握大廠 SWE 面試三部曲脈絡（刷題與 BQ 總綱、企業權限 RAG 與 FSM 冪等代理、AI PR 越權注入修法）？可直接於下方懶載入播放器收看艾莉實機導覽。",
+    "watch_label": "YouTube 完整教學片：",
+    "playlist_label": "前往三部曲完整播放清單 ↗"
+  }
 }
