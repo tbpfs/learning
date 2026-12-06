@@ -3603,37 +3603,60 @@ def build_guide_json_ld(
         "url": "https://ai-purplemaple.com/",
         "sameAs": CREATOR_SAME_AS,
     }
-    return {
-        "@context": "https://schema.org",
-        "@graph": [
+    article_node: dict[str, Any] = {
+        "@type": "TechArticle",
+        "@id": f"{guide_url}#article",
+        "headline": guide.title,
+        "description": guide.description,
+        "url": guide_url,
+        "mainEntityOfPage": guide_url,
+        "image": asset_canonical_url(og_asset),
+        "inLanguage": loc.jsonld_lang,
+        "datePublished": guide.date_published,
+        "dateModified": guide.date_modified,
+        "keywords": ", ".join(guide.keywords),
+        "author": creator_ref,
+        "publisher": creator_ref,
+        "copyrightHolder": {"@id": "https://ai-purplemaple.com/#creator"},
+        "copyrightYear": 2026,
+        "license": "https://ai-purplemaple.com/privacy.html#copyright",
+        "isPartOf": {
+            "@type": "Course",
+            "@id": f"{home_url}#course",
+            "name": ui["course_name"],
+            "url": home_url,
+        },
+        "speakable": {
+            "@type": "SpeakableSpecification",
+            "cssSelector": [".aeo-capsule", "header.hero h1"],
+        },
+    }
+    graph: list[dict[str, Any]] = [article_node]
+    if guide.youtube_video is not None:
+        yv = guide.youtube_video
+        video_id_ref = f"{guide_url}#video"
+        article_node["video"] = {"@id": video_id_ref}
+        graph.append(
             {
-                "@type": "TechArticle",
-                "@id": f"{guide_url}#article",
-                "headline": guide.title,
-                "description": guide.description,
-                "url": guide_url,
-                "mainEntityOfPage": guide_url,
-                "image": asset_canonical_url(og_asset),
-                "inLanguage": loc.jsonld_lang,
-                "datePublished": guide.date_published,
-                "dateModified": guide.date_modified,
-                "keywords": ", ".join(guide.keywords),
+                "@type": "VideoObject",
+                "@id": video_id_ref,
+                "name": yv.title,
+                "description": yv.description,
+                "thumbnailUrl": [
+                    f"https://i.ytimg.com/vi/{yv.video_id}/maxresdefault.jpg",
+                    f"https://i.ytimg.com/vi/{yv.video_id}/hqdefault.jpg",
+                ],
+                "uploadDate": yv.upload_date,
+                "duration": yv.duration,
+                "inLanguage": yv.in_language,
+                "contentUrl": f"https://www.youtube.com/watch?v={yv.video_id}",
+                "embedUrl": f"https://www.youtube.com/embed/{yv.video_id}",
                 "author": creator_ref,
                 "publisher": creator_ref,
-                "copyrightHolder": {"@id": "https://ai-purplemaple.com/#creator"},
-                "copyrightYear": 2026,
-                "license": "https://ai-purplemaple.com/privacy.html#copyright",
-                "isPartOf": {
-                    "@type": "Course",
-                    "@id": f"{home_url}#course",
-                    "name": ui["course_name"],
-                    "url": home_url,
-                },
-                "speakable": {
-                    "@type": "SpeakableSpecification",
-                    "cssSelector": [".aeo-capsule", "header.hero h1"],
-                },
-            },
+            }
+        )
+    graph.extend(
+        [
             {
                 "@type": "FAQPage",
                 "@id": f"{guide_url}#faq",
@@ -3655,7 +3678,11 @@ def build_guide_json_ld(
                     {"@type": "ListItem", "position": 3, "name": guide.short_title, "item": guide_url},
                 ],
             },
-        ],
+        ]
+    )
+    return {
+        "@context": "https://schema.org",
+        "@graph": graph,
     }
 
 
@@ -3821,6 +3848,42 @@ def render_guide_page(
     comp_table_html = _render_book_table_html(guide.comparison_table)
     roadmap_table_html = _render_book_table_html(guide.roadmap_table)
 
+    video_nav_chip = ""
+    video_section_html = ""
+    if guide.youtube_video is not None:
+        yv = guide.youtube_video
+        v_nav_lbl = html.escape(guide.nav_labels.get("video") or ui["nav_video"])
+        video_nav_chip = f'\n      <a href="#video-lecture">{v_nav_lbl}</a>'
+        v_heading = html.escape(yv.heading or ui["nav_video"])
+        v_intro = html.escape(yv.intro or yv.description)
+        v_title = html.escape(yv.title)
+        v_watch_lbl = html.escape(yv.watch_label or ui["video_main_label"])
+        v_pl_span = ""
+        if yv.playlist_id:
+            v_pl_lbl = html.escape(yv.playlist_label or ui["video_playlist_cta"])
+            v_pl_span = (
+                f'\n          <span><a href="https://www.youtube.com/playlist?list={html.escape(yv.playlist_id)}" '
+                f'target="_blank" rel="noopener noreferrer">{v_pl_lbl}</a></span>'
+            )
+        video_section_html = f"""
+      <section class="chapter-card" id="video-lecture">
+        <h2>{v_heading}</h2>
+        <p class="chapter-summary">{v_intro}</p>
+        <div class="video-embed-container" style="position: relative; width: 100%; padding-bottom: 56.25%; height: 0; overflow: hidden; border-radius: 6px; border: 1px solid var(--border); background: var(--code-bg);">
+          <iframe
+            src="https://www.youtube.com/embed/{html.escape(yv.video_id)}"
+            title="{v_title}"
+            loading="lazy"
+            style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0;"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            referrerpolicy="strict-origin-when-cross-origin"
+            allowfullscreen></iframe>
+        </div>
+        <div class="meta-bar" style="margin-top: 0.85rem; margin-bottom: 0;">
+          <span><strong>{v_watch_lbl}</strong><a href="https://www.youtube.com/watch?v={html.escape(yv.video_id)}" target="_blank" rel="noopener noreferrer">{v_title}</a></span>{v_pl_span}
+        </div>
+      </section>"""
+
     return f"""<!DOCTYPE html>
 <html lang="{loc.html_lang}">
 <head>
@@ -3884,7 +3947,7 @@ def render_guide_page(
 
     <nav class="section-subnav" aria-label="{html.escape(ui["section_subnav_aria"])}">
       <span>{html.escape(ui["guide_subnav_label"])}</span>
-      <a href="#takeaways">{html.escape(_nav_l("takeaways", "guide_nav_takeaways"))}</a>
+      <a href="#takeaways">{html.escape(_nav_l("takeaways", "guide_nav_takeaways"))}</a>{video_nav_chip}
       <a href="#diagram">{html.escape(_nav_l("diagram", "guide_nav_diagram"))}</a>
       <a href="#matrix">{html.escape(_nav_l("matrix", "guide_nav_matrix"))}</a>
       <a href="#roadmap">{html.escape(_nav_l("roadmap", "guide_nav_roadmap"))}</a>
@@ -3905,7 +3968,7 @@ def render_guide_page(
       </article>
 
 {prose_sections_joined}
-
+{video_section_html}
       <section class="chapter-card" id="diagram">
         <h2>{html.escape(_sec_h("diagram", "guide_diagram_heading"))}</h2>
         <figure class="diagram-figure">

@@ -11,7 +11,7 @@
   "summary": "本攻略为「科技大厂 SWE 面试实战系列」第三集，汇总公开现代技术面试指南与跨国工程社区实战观察并经严格去识别化整理：系统拆解当今科技大厂全面引入的 AI 生成代码审查（Code Review）与多文件遗留项目调试（Brownfield Debugging）关卡，提供五步调试 SOP、六大 AI 隐蔽缺陷对照表、四级面试官评分标准与五道真实 PR 找茬互动演练。",
   "aeo_capsule": "本攻略汇总自<strong>公开现代技术面试指南与工程社区实战案例</strong>并经去识别化整理：2026 年软件工程师面试已从空白白板转向「<strong>多文件遗留项目调试（Brownfield Debugging）</strong>」与「<strong>AI 生成 PR 审查（Code Review）</strong>」，面试官通过「<strong>反盲信信号</strong>」检验你能否揪出并发竞争、IDOR 越权、N+1 与内存泄漏、吞异常幻觉默认值及过度 Mock 假绿测试。",
   "date_published": "2026-12-04",
-  "date_modified": "2026-12-04",
+  "date_modified": "2026-12-06",
   "reading_minutes": 18,
   "audience": "准备后端、全栈或平台软件工程师技术面试，将面对多文件遗留代码调试、AI 辅助开发实机测验或 Pull Request 审查关卡的工程师",
   "quiz_intro": "五道模拟真实面试的「AI 生成 PR 找茬」情境题，分别锁定共享全局缓存竞争、IDOR 与 SQL 注入、N+1 查询与缓存泄漏、静默吞异常与幻觉默认值，以及过度 Mock 假绿测试，点击选项即可本地即时判题并查看根因解析。",
@@ -28,7 +28,8 @@
     "matrix": "六大漏洞表",
     "roadmap": "4 周训练表",
     "pitfalls": "面试避雷",
-    "quiz": "五题 PR 找茬"
+    "quiz": "五题 PR 找茬",
+    "video": "视频导览"
   },
   "keywords": [
     "Code Review 面试",
@@ -360,5 +361,18 @@
       "url": "https://ai-purplemaple.com/learn/zh-cn/books/ai-engineering/ch09.html",
       "note": "将本篇人工审查原则升级为团队 CI 自动化防线，内附零外部依赖 Python 3.12 实机验证代码。"
     }
-  ]
+  ],
+  "youtube_video": {
+    "video_id": "Sw0Qz5KUwjY",
+    "title": "2026 科技大厂软件工程师 AI 面试三部曲全拆解：LLM/RAG 系统设计 × AI 代码审查与实战调试",
+    "description": "艾莉两分半带你实机导览科技大厂 SWE 面试三部曲（EP.01 全流程总纲、EP.02 LLM/RAG/Agent 系统设计、EP.03 AI 代码审查与多文件调试），现场拆解真实 AI PR 漏洞对照代码与 15 题免登录自测。",
+    "upload_date": "2026-12-06T22:24:00+08:00",
+    "duration": "PT2M25S",
+    "in_language": "zh-Hant",
+    "playlist_id": "PLX1pSRfTeb3Q",
+    "heading": "配套视频导览（2 分 25 秒｜三部曲实战重点＋真实 AI PR 找茬代码）",
+    "intro": "想在两分半内快速掌握大厂 SWE 面试三部曲脉络（刷题与 BQ 总纲、企业权限 RAG 与 FSM 幂等代理、AI PR 越权注入修法）？可直接在下方懒加载播放器观看艾莉实机导览。",
+    "watch_label": "YouTube 完整教学片：",
+    "playlist_label": "前往三部曲完整播放列表 ↗"
+  }
 }

@@ -11,7 +11,7 @@
   "summary": "本攻略為「科技大廠 SWE 面試實戰系列」第三集，彙整公開現代技術面試指南與跨國工程社群實戰觀察並經嚴格去識別化整理：系統拆解當今科技大廠全面導入的 AI 生成程式碼審查（Code Review）與多檔遺留專案除錯（Brownfield Debugging）關卡，提供五步除錯 SOP、六大 AI 隱性漏洞對照表、四級面試官評分標準與五道真實 PR 找碴互動演練。",
   "aeo_capsule": "本攻略彙整自<strong>公開現代技術面試指南與工程社群實戰案例</strong>並經去識別化整理：2026 年軟體工程師面試已從空白白板轉向「<strong>多檔遺留專案除錯（Brownfield Debugging）</strong>」與「<strong>AI 生成 PR 審查（Code Review）</strong>」，面試官透過「<strong>反盲信訊號</strong>」檢驗你能否揪出並發競爭、IDOR 越權、N+1 與記憶體洩漏、吞例外幻覺預設值及過度 Mock 假綠測試。",
   "date_published": "2026-12-04",
-  "date_modified": "2026-12-04",
+  "date_modified": "2026-12-06",
   "reading_minutes": 18,
   "audience": "準備後端、全端或平台軟體工程師技術面試，將面對多檔遺留程式碼除錯、AI 輔助開發實機測驗或 Pull Request 審查關卡的工程師",
   "quiz_intro": "五道模擬真實面試的「AI 生成 PR 找碴」情境題，分別鎖定共享全域快取競爭、IDOR 與 SQL 注入、N+1 查詢與快取洩漏、靜默吞例外與幻覺預設值，以及過度 Mock 假綠測試，點選選項即可本機即時判題與看根因解析。",
@@ -28,7 +28,8 @@
     "matrix": "六大漏洞表",
     "roadmap": "4 週訓練表",
     "pitfalls": "面試避雷",
-    "quiz": "五題 PR 找碴"
+    "quiz": "五題 PR 找碴",
+    "video": "影片導覽"
   },
   "keywords": [
     "Code Review 面試",
@@ -360,5 +361,18 @@
       "url": "https://ai-purplemaple.com/learn/books/ai-engineering/ch09.html",
       "note": "將本篇人工審查原則升級為團隊 CI 自動化防線，內附零外部依賴 Python 3.12 實機驗證程式碼。"
     }
-  ]
+  ],
+  "youtube_video": {
+    "video_id": "Sw0Qz5KUwjY",
+    "title": "2026 科技大廠軟體工程師 AI 面試三部曲全拆解：LLM/RAG 系統設計 × AI 程式碼審查與實戰除錯",
+    "description": "艾莉 2 分半帶你實機導覽科技大廠 SWE 面試三部曲（EP.01 全流程總綱、EP.02 LLM/RAG/Agent 系統設計、EP.03 AI 程式碼審查與多檔除錯），並現場拆解真實 AI PR 漏洞對照程式碼與 15 題免登入自測。",
+    "upload_date": "2026-12-06T22:24:00+08:00",
+    "duration": "PT2M25S",
+    "in_language": "zh-Hant",
+    "playlist_id": "PLX1pSRfTeb3Q",
+    "heading": "搭配影片導覽（2 分 25 秒｜三部曲實戰重點＋真實 AI PR 找碴程式碼）",
+    "intro": "想在 2 分半內快速掌握大廠 SWE 面試三部曲脈絡（刷題與 BQ 總綱、企業權限 RAG 與 FSM 冪等代理、AI PR 越權注入修法）？可直接於下方懶載入播放器收看艾莉實機導覽。",
+    "watch_label": "YouTube 完整教學片：",
+    "playlist_label": "前往三部曲完整播放清單 ↗"
+  }
 }
