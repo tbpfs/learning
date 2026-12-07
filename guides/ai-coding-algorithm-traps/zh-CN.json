@@ -1,0 +1,379 @@
+{
+  "slug": "ai-coding-algorithm-traps",
+  "locale": "zh-CN",
+  "status": "published",
+  "badge": "算法实战专题",
+  "category_label": "AI 编程 × 算法效能治理",
+  "seo_title": "AI 编程 7 大算法复杂度陷阱与实测基准指南",
+  "title": "AI 编程会考虑算法吗？7 大隐藏 O(n²)／指数级复杂度陷阱、实测基准与自动化防护",
+  "short_title": "AI 编程 7 大算法陷阱",
+  "description": "拆解 AI 编程常写出的 7 种隐性 O(n²) 与 O(2^n) 复杂度陷阱，附 Python 实测倍率（最高 1,325x）、AST 静态检查、Big-O 基准与 Ch.01–Ch.07 对照。",
+  "summary": "AI 编程往往能一秒通过小样本单元测试，却在真实数据放大后让延迟与 CPU 账单呈平方级甚至指数级失控。本攻略系统拆解 7 种 LLM 最常产出的算法复杂度陷阱（ALG-001 至 ALG-007），公布 Windows Python 3.10 本机实机基准数据（3.5x 至 1,325x 加速比），并示范如何结合「AST 静态复杂度扫描 ＋ 尺度缩放指数拟合 ＋ Agent SKILL.md／MCP 防护」建立工程防线，直连《数据结构与算法入门 Ch.01–Ch.07》免费课程与 MIT 开源工具 algo-complexity-guard。",
+  "aeo_capsule": "<strong>会，但默认不会。</strong>大语言模型默认优先追求「语法正确且能通过 <code>n=5</code> 单元测试」，除非明确约束输入规模 <code>N</code> 或引入自动化门禁，否则极易在循环内产出 <code>x in list</code>（<code>O(n²)</code>）、<code>list.pop(0)</code>、无记忆化递归（<code>O(2^n)</code>）与全排序取 Top-K 等退化代码；搭配 <strong>AST 静态扫描＋实测缩放指数（α）＋数据结构切换</strong>可稳定取得 <strong>3.5x 至 1,325x</strong> 实测加速。",
+  "date_published": "2026-12-07",
+  "date_modified": "2026-12-07",
+  "reading_minutes": 18,
+  "audience": "大量使用 AI 辅助开发，却常在小数据测试绿灯后于线上环境遭遇 CPU 飙高、请求超时或云端成本暴增的后端与全栈工程师",
+  "og_image": "/assets/cover-python-dsa.webp",
+  "quiz_intro": "五道工程实战判断题分别涵盖哈希查找 vs. 序列线性扫描、双端队列 vs. 头部弹出、Timsort 尺度测试盲区、多层循环边界以及 AI Agent 自动化复杂度防线，点击选项即可在本地即时验收。",
+  "section_headings": {
+    "diagram": "AI 生成代码算法复杂度双重防护管线（AST 扫描 × 实测拟合 × 教程映射）",
+    "comparison": "AI 高频 7 大算法复杂度陷阱、实机测量数据与本站教程对照表",
+    "roadmap": "从提示词制约到 CI／MCP 自动拦截的四层算法工程防线排期",
+    "pitfalls": "AI 辅助开发常见算法误判与效能避坑对策",
+    "quiz": "AI 算法复杂度诊断与修法实战自测（共 5 题）",
+    "faq": "AI 编程、算法真实价值与实测方法常见问答（FAQ）"
+  },
+  "nav_labels": {
+    "diagram": "防护管线图",
+    "matrix": "7 大陷阱表",
+    "roadmap": "四层防线",
+    "pitfalls": "效能避坑",
+    "quiz": "5 题实战测",
+    "faq": "FAQ 问答"
+  },
+  "keywords": [
+    "AI 编程算法",
+    "Python 时间复杂度优化",
+    "O(n^2) 效能陷阱",
+    "AST 静态复杂度检查",
+    "algo-complexity-guard",
+    "MCP 算法工具",
+    "算法重要吗",
+    "数据结构与算法入门",
+    "Big-O 实测基准",
+    "紫枫 AI 教学"
+  ],
+  "takeaways": [
+    "LLM 是「统计概率续写器」，当提示词没写清数据规模与延迟上界时，模型会优先产出训练语料中最简短好读、但往往是 O(n²) 的直觉写法（例如在循环里用 x in list 或 list.pop(0)）。",
+    "小样本单元测试是算法陷阱的最佳掩护：n=10 时，O(n²) 与 O(n) 的耗时差距不到数微秒，唯有在 n=4,000 到 80,000 的倍增基准测试中，平方级斜率才会彻底现形。",
+    "在 Windows Python 3.10.6 本机实机基准测试（repeats=5）中，修正 ALG-001 至 ALG-007 七大常见写法后，实测获得 3.46x（堆排序取前 K 笔）至 1,325.2x（DAG 记忆化动态规划）的稳定加速。",
+    "不是每个嵌套循环都该盲目消灭：双层循环遍历只有 5 条的固定配置键是 O(1)，但数据驱动循环内的 list.remove(x) 看似只有一层 for 却藏着 O(n²)——只看循环缩进层数极易误判。",
+    "真正能落地的 AI 时代算法纪律，是把规则固化为 AGENTS.md／SKILL.md 规模边界，再以零依赖 Python AST 扫描器与 Stdio MCP 服务器自动计算缩放指数 α，强制在提交前拦截退化。"
+  ],
+  "sections": [
+    {
+      "id": "sec1-why-ai-ignores-algorithms",
+      "heading": "01. 为什么 AI 编程常写出看似无害、上线却拖垮系统的 O(n²) 代码？",
+      "paragraphs": [
+        "当越来越多开发者用 AI 助手秒速生成功能模块时，一个尖锐的问题经常被拿出来争论：「既然 AI 都能直接写完整个微服务，工程师还有必要学时间复杂度与数据结构算法吗？」实战给出的答案非常直接——当你不要求算法品质时，AI 确实能产出表面能跑的代码；但只要上线后数据量从测试用的 20 条放大到真实用户的 50,000 条，这份 AI 代码往往会在某次流量高峰把单核 CPU 跑满、引发请求雪崩超时，甚至悄悄吞掉十倍以上的无服务器运算费用。",
+        "根因不在于模型「完全不懂算法」，而在于模型默认的训练目标与开发者当下的提示词之间存在结构落差。当你下达「帮我写一个根据黑名单过滤重复项并保留顺序的函数」或「实现广度优先搜索计算最短步数」时，除非明确指定数据规模、延迟预算与数据结构选型，否则模型会优先输出语法最短、减少 import、且在 n=5 示例测试绝对通过的写法——于是 `seen = []` 配合 `if item not in seen:`、`queue.pop(0)`、以及没有 `@lru_cache` 的树状或图递归，便成了 AI 生成结果中的常客。",
+        "更隐蔽的是「单层循环伪装术」。许多工程师人工评审代码时，只会警惕两层缩进以上的嵌套 `for` 循环，却忽略了 Python 内建方法本身自带的线性扫描成本。在一个遍历 N 条数据的循环里面调用 `target in list_var`、`list_var.pop(0)`、`list_var.remove(x)`、`list_var.index(x)`、`list_var.count(x)` 或反复执行 `s += chunk` 字符串拼接，在编辑器画面上看起来只有一层缩进，底层运行期却实打实是 `O(n²)`。这种「隐藏型平方复杂度」正是 AI 生成代码里最常见、也最容易躲过人工评审的地雷。"
+      ],
+      "bullets": [
+        "单元测试的规模盲区：`n=10` 时 `n²` 是 100 次操作；放大 1,000 倍到 `n=10,000` 时，工作量不是多 1,000 倍，而是暴增为 1 亿次操作（1,000,000 倍差异）。",
+        "提示词规模缺失定律：只要求「功能正确」时，AI 优化的是通过眼前样本；唯有明确给出 N 的上界（例如 `N <= 10^5`）并启用复杂度检查，AI 才会主动切换为 `set`、`dict`、`deque`、`heapq` 与记忆化策略。"
+      ],
+      "callout_title": "AI 编程的第一条算法铁律：正确只是底线，规模会放大结构缺陷",
+      "callout_body": "算法在 AI 时代的价值，不再是死背冷门题解，而是看穿代码隐藏的「增长斜率」，并能读懂工具给出的时间与内存成本证据，让系统在数据放大 100 倍后依然稳健。"
+    },
+    {
+      "id": "sec2-seven-traps-with-benchmarks",
+      "heading": "02. 实机基准解密：AI 最常踩的 7 大复杂度陷阱（ALG-001 至 ALG-007）实测倍率全记录",
+      "paragraphs": [
+        "为了不让算法优化沦为空谈「理论差异」，我们在设计开源检测工具 `algo-complexity-guard` 的同时，针对 7 种最具代表性的 Python 反模式编写了可重现基准测试套件（在 Windows 环境使用 Python 3.10.6 连续量测 3 种倍增输入规模，每点重复执行 5 次取最佳值并计算实测幂次拟合指数 `α`，即时间对规模双对数斜率）。所有数据皆来自本机实际测量，并与我们免费开放的基础教程章节 `Ch.01` 至 `Ch.07` 一一对应。",
+        "第一群陷阱集中在**序列线性扫描误用（`ALG-001` 与 `ALG-004`）**。`ALG-001` 指在循环里对 `list` 或 `tuple` 执行 `x in seq` 或 `x not in seq` 成员判断；在 `n=4,000` 时线性扫描耗时 `2.2076 ms`（实测斜率 `α=1.907` 逼近理论 `O(n²)`），改用哈希集合 `set` 后降至 `0.1265 ms`（`α=1.033`，稳定 `O(n)`），立即加速 **17.45 倍**。`ALG-004` 则在循环中反复调用 `list.index()`、`list.remove()` 或 `list.count()`，除了 `O(n)` 查找还伴随数组元素搬移；在 `n=2,000` 规模下执行 `list.index()` 计次耗时高达 `13.3116 ms`（`α=2.022`），改为先构造 `dict`／`Counter` 索引映射后仅需 `0.0893 ms`（`α=1.09`），差距扩大到惊人的 **149.07 倍**。",
+        "第二群陷阱是**内存搬移与动态字符串重新分配（`ALG-002` 与 `ALG-003`）**。写广度优先搜索或排队任务时，AI 常习惯用 Python 原生 `list` 配合 `pop(0)` 或 `insert(0, x)`；每弹出一个头部元素，底层必须把剩余 `n-1` 个指针左移一格。在 `n=8,000` 时 `list.pop(0)` 耗时 `3.7119 ms`（`α=1.838`），替换为双向链表分块结构的 `collections.deque.popleft()` 后降至 `0.3007 ms`（`α=0.981`），实测加速 **12.34 倍**。而 `ALG-003` 在 `n=600` 轮循环中累加长度为 10 字符的片段执行 `s += chunk` 字符串拼接（受限于不可变字符串反复分配复制），耗时 `2.2074 ms`（`α=1.894`），改用 `list.append` 收集后单次 `\"\".join()` 仅需 `0.0348 ms`（`α=1.079`），快了 **63.43 倍**。",
+        "第三群则是瞬间打垮服务的**无记忆化指数级重复递归（`ALG-005` 与 `ALG-006`）**与大数据流式筛选常见的**全排序取前 K 项（`ALG-007`）**。当递归函数在有向无环图（DAG）或爬楼梯等重叠子问题结构进行双分支调用（如 `dfs(u+1) + dfs(u+2)`）却忘了挂上 `@functools.lru_cache` 或改写成自底向上动态规划时：在 `n=22` 个节点的 DAG 上，`ALG-005` 暴力递归耗时 `5.4332 ms`，加入记忆化后直接降为 `0.0041 ms`（加速 **1,325.2 倍**）；在 `n=24` 的经典双重自递归 `ALG-006` 上，则从 `9.8601 ms` 锐减至 `0.0081 ms`（加速 **1,217.3 倍**）。至于 `ALG-007`，许多工程师会用 `sorted(items)[-k:]` 取前 `k` 名排行榜；对完全随机未排序数据（以确定性 LCG 生成 `n=80,000` 个整数、取 `k=10`）实测全排序耗时 `4.6557 ms`（`α=1.109`），改用维护大小为 K 的最小堆 `heapq.nsmallest` 仅需 `1.3443 ms`（`α=0.949`），快 **3.46 倍**，且内存可从全量 `O(n)` 降至仅保留前 K 项的 `O(k)`。"
+      ],
+      "bullets": [
+        "Timsort 基准测试冷知识：若错误使用已经递减排好序的 `list(range(n, 0, -1))` 当测试样本，CPython 的 Timsort 会触发 `O(n)` 逆序快路径，在极小尺寸反而跑赢通用堆排序——做复杂度基准测试时务必使用未预先排序的乱序分布数据。",
+        "实测斜率 `α` 意义：当规模成倍增长（`N, 2N, 4N`）时，将耗时取对数回归：`α ≈ 1.0` 代表真实 `O(n)`、`α ≈ 1.85–2.05` 代表 `O(n²)` 正在恶化、`α > 4.0` 则代表指数爆炸已在发生。"
+      ],
+      "callout_title": "用实测数据说话：为什么 `n=24` 就能看到 1,217 倍差距？",
+      "callout_body": "因为指数级增长 `2^24` 已经突破 1,677 万次调用，而记忆化动态规划只需计算 24 个状态。许多 AI 产出的递归函数在测试阶段只跑 `n=5`（32 次调用），一旦遇到用户输入 `n=40` 就会直接卡死进程。"
+    },
+    {
+      "id": "sec3-ast-and-alpha-verification",
+      "heading": "03. 双重检查架构：Python AST 静态推断 ＋ 实测尺度拟合如何做到「低误报」？",
+      "paragraphs": [
+        "传统正则表达式 linter 检查时间复杂度极容易翻车：只要写进注释的字符串长得像循环、或者循环只是遍历 5 个固定配置字符串（`for loc in (\"zh-TW\", \"zh-CN\", \"en\"):`），粗糙的关键字匹配就会狂喷误报，导致团队在三天内就把规则全部关掉。这也是为什么真正的算法检查器必须站上**抽象语法树（Abstract Syntax Tree, AST）**并配合局部类型环境推断。",
+        "在我们开源的零依赖工具 `algo-complexity-guard` 设计中，AST 扫描器会为每个模块与函数建立词法作用域，追踪常见内建构造式（`[...]`、`list(...)`、`set(...)`、`deque(...)`）、函数参数与返回值类型标注（如 `items: list[str]` 或 `-> set[str]`），甚至涵盖类属性 `self._seen = set()` 的跨方法类型继承以及 `.add()`/`.discard()` 等行为特征。当扫描器遇到 `if key in container:` 时，只有当它有依据确认 `container` 属于序列（`list`／`tuple`）时才触发 `ALG-001`；若它已推断出是 `set` 或 `dict`、或者是一个大小固定小于 8 项的常量 tuple，就会精准略过不打扰开发者。",
+        "同时，静态分析也有其物理极限：面对动态属性、`getattr`、跨文件多态或第三方库封装，AST 未必能推敲出实际运行期规模斜率。因此我们引入第二层防线——**经验大 O 实测拟合器（Empirical Benchmarker）**。你只要传入任一待测 Python 函数与输入生成器，工具会自动在三组几何倍增规模（例如 `N, 2N, 4N`）执行多轮预热与计时，直接拟合幂律模型 `T(n) = c · n^α` 与指数模型倍率，输出人类与 AI 智能体都能秒读的结构化 JSON 诊断，证明优化前与优化后确实从 `O(n²)` 降到 `O(n)`。"
+      ],
+      "bullets": [
+        "精准抑制逃生口：支持单行行尾 `# algo-guard: ignore ALG-001` 注释。当某个循环确实只处理保证不超过几十条的配置名单时，工程师可留下可审计的忽略理由而无需全局停用规则。",
+        "零外部依赖哲学：只依赖 Python 3.10+ 标准库（`ast`、`time.perf_counter`、`math`、`json`），可直接装进 CI／CD 隔离沙箱或任何开发环境执行，不引入任何供应链依赖膨胀风险。"
+      ],
+      "callout_title": "静态检查拦结构，动态拟合证实效能，两者缺一不可",
+      "callout_body": "静态 AST 能瞬间标出潜在病灶行号，但只有跑过三点规模测试算出实际指数 α 与加速比，才能区分「真正在生产环境卡死的瓶颈」与「理论过早优化」。"
+    },
+    {
+      "id": "sec4-teach-ai-via-skill-and-mcp",
+      "heading": "04. 让 AI 主动写出最优算法：用 `SKILL.md` 规模约束＋ Stdio MCP 闭环改造开发流程",
+      "paragraphs": [
+        "回到最核心的问题：既然 AI 默认容易忘记算法复杂度，除了等写完再修之外，能不能在 AI 生成代码的当下就让它自我把关？答案是可以，而且已经有成熟的标准协议可以串联——**前端靠 `AGENTS.md`／`SKILL.md` 注入「规模先行思考（Scale-First Thinking）」，后端靠 MCP（Model Context Protocol）把复杂度检测器挂成 AI 的即时工具**。",
+        "实施策略非常清晰。在项目的指令文件或 Agent Skill（随附于开源项目 `skills/algo-complexity-guard/SKILL.md`）中，先强制规定一条行为规范：任何涉及循环、递归、集合过滤或排名筛选的开发任务，AI 在写出实现前必须先用一句话估算预期上限规模 `N`（小于 `10²`、约 `10⁴` 或超过 `10⁶`），若 `N > 1,000` 就禁止使用 `list` 线性查表与 `pop(0)`，必须优先选用 `set`、`dict`、`deque`、`heapq` 或 DP 记忆化。这个简单的尺度意识就能在设计阶段挡下超过七成的初级失误。",
+        "第二步则是将 `algo-complexity-guard-mcp`（遵循 JSON-RPC 2.0 换行分隔 Stdio 规格）注册到 IDE 或终端代理工具配置中。当 AI 产出一份多文件 PR 或核心算法模块后，代理可主动调用 `scan_python_code` 与 `scan_directory` 扫描全部文件，再用 `list_trap_rules` 取得结构化修法配方与对应的经典数据结构教程章节，最后视需要针对特定重算函数调用 `suggest_complexity_fix` 验证拟合指数。从「写完就跑小测试」升级为「编写 → AST 复杂度审计 → 实测斜率确认 → 提交」，正是专业工程师把 AI 产线变成确定性高品质产线的分水岭。"
+      ],
+      "bullets": [
+        "五大 MCP 工具一次配齐：`scan_python_code`（即时片段扫描）、`scan_directory`（全项目巡检）、`get_rule_guide`（规则说明与教程外链）、`list_trap_rules`（规则与理论对照）、`run_benchmark_suite`（本机实测数据重现）。",
+        "不做工具盲信者：CI 与 MCP 工具负责守住确定性边界，真正需要架构创新或跨步权衡（如时间换空间、分块流式处理）时，仍仰赖工程师对基础数据结构的深刻理解。"
+      ],
+      "callout_title": "给 SEO 与开发者影响力的启示：开源可验证工具 ＋ 深度教程双向飞轮",
+      "callout_body": "只在博客写理论容易流于空谈，只在 GitHub 放脚本又缺乏脉络解析。将 GitHub 开源 CLI／MCP 检测器聚焦于可运行代码与 3–5 行精华速查卡，同时指向具备完整数学图解、实测数据与互动自测的结构化技术主页，才能让开发者与技术搜索引擎同时信任你的专业深度。"
+    },
+    {
+      "id": "sec5-connect-ch01-to-ch07",
+      "heading": "05. 把这 7 条规则打通回基本功：逐章对照《数据结构与算法入门 Ch.01–Ch.07》",
+      "paragraphs": [
+        "这 7 个真实世界常见的代码漏洞，其实没有用到任何冷门高深的竞赛算法，背后对应的恰恰就是计算机专业必修的七个基础数据结构主题。本站已针对每个主题编写免费开放的互动图解讲义与可直接运行的 Python 3.12 实战代码，建议读完本专题后直接点开对应薄弱章节做一次实战验收：",
+        "例如遇到 `ALG-001` 与 `ALG-004`（反复用 `list` 做成员检查或索引搜索），核心观念对应 **Ch.04 哈希表（Hash Table 与 Two Sum 模式）** 以及 **Ch.01 数组与单向链表（理解连续内存扫描为何是 `O(n)`）**；遇到 `ALG-002` 在图遍历或调度中用 `list.pop(0)` 模拟队列，对应的正是 **Ch.05 图论遍历（BFS 队列与 `collections.deque`）** 与 **Ch.02 栈与队列（理解头尾操作成本差异）**；至于 `ALG-003` 反复重建字符串与切片拷贝问题，除了可在 **Ch.03 分治法与排序（Merge Sort 切片分配代价）** 体会内存分配成本，也说明为何批量组装结构至关重要。",
+        "面对最致命的 `ALG-005` 与 `ALG-006`（无记忆化的树状重叠递归），解药完全落在 **Ch.06 动态规划与记忆化（从状态转移到自底向上 DP）**——理解只要把子问题缓存下来，就能让千万级调用瞬间坍缩为线性遍历。而处理海量数据前 K 名筛选（`ALG-007`），则是 **Ch.07 堆、优先队列与 Top-K 算法（`MinHeap` 原型与多路归并）** 的教科书级应用场景。工具可以帮你抓出漏洞，但只有看懂这七章背后的成本结构，你才能一眼看出什么时候该换结构、什么时候可以放心保留简洁写法。"
+      ],
+      "bullets": [
+        "实战学习闭环：先下载并对你手边正在写的 AI 辅助项目执行一次 `algo-complexity-guard scan .`，扫出第一批 `ALG-001` 至 `ALG-007` 警告后，再依照规则编号回头精读对应章节与代码示例，效果比盲刷百题高出许多。",
+        "进阶延伸：如果你正在准备大型科技厂技术面试或代码评审关卡，也可继续阅读本站系列 EP.02（系统设计）与 EP.03（AI 生成代码审查与多文件排错实战）。"
+      ],
+      "callout_title": "立即用自己的项目测试这 7 大陷阱",
+      "callout_body": "理论永远没有自己项目里抓出一条真正的 149 倍瓶颈来得震撼——往下滚动到配套开源工具卡片或本页底部的 5 题实战自测，马上开始验证！"
+    }
+  ],
+  "diagram_caption": "图 1：AI 生成代码算法复杂度双重防护流程（SKILL.md 规模约束 → AST 静态推断引擎 ALG-001..ALG-007 → 三规模 Big-O 实测拟合 α → 教程 Ch.01–Ch.07 结构重构建议）。",
+  "diagram_svg": "<svg viewBox=\"0 0 760 288\" role=\"img\" aria-label=\"AI 编程算法复杂度防护管线架构图：最左侧为 SKILL.md 规模先行约束与 MCP 工具介入，中间经过 AST 局部类型静态扫描规则 ALG-001 至 ALG-007，右侧进入几何倍增 Big-O 实测计算拟合指数 alpha，底部对应 Ch.01 至 Ch.07 数据结构替换策略\" xmlns=\"http://www.w3.org/2000/svg\"><rect x=\"4\" y=\"4\" width=\"752\" height=\"280\" rx=\"8\" fill=\"#fdfcf9\" stroke=\"#dcd5c7\" stroke-width=\"1.5\"/><text x=\"380\" y=\"30\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"15\" font-weight=\"700\" fill=\"#1c1917\">AI 辅助开发算法防护管线：静态 AST 扫描 × 实测缩放拟合（α）× 教程映射</text><rect x=\"18\" y=\"52\" width=\"164\" height=\"148\" rx=\"6\" fill=\"#eef8f1\" stroke=\"#15803d\" stroke-width=\"1.8\"/><text x=\"100\" y=\"74\" text-anchor=\"middle\" font-family=\"monospace\" font-size=\"10.5\" font-weight=\"700\" fill=\"#166534\">1. SCALE GATE</text><text x=\"100\" y=\"96\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"12.5\" font-weight=\"700\" fill=\"#1c1917\">Agent 规模约束</text><text x=\"100\" y=\"118\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"10.5\" fill=\"#44403c\">先确认上限规模 N</text><text x=\"100\" y=\"138\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"10.5\" fill=\"#44403c\">导入 SKILL / AGENTS</text><text x=\"100\" y=\"158\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"10.5\" fill=\"#44403c\">阻断直觉式暴力草稿</text><text x=\"100\" y=\"182\" text-anchor=\"middle\" font-family=\"monospace\" font-size=\"9.5\" fill=\"#166534\">N &gt; 1000 禁线性查表</text><line x1=\"182\" y1=\"126\" x2=\"204\" y2=\"126\" stroke=\"#15803d\" stroke-width=\"2\"/><polygon points=\"204,121 212,126 204,131\" fill=\"#15803d\"/><rect x=\"212\" y=\"52\" width=\"246\" height=\"148\" rx=\"6\" fill=\"#eff6ff\" stroke=\"#1d4ed8\" stroke-width=\"1.8\"/><text x=\"335\" y=\"74\" text-anchor=\"middle\" font-family=\"monospace\" font-size=\"10.5\" font-weight=\"700\" fill=\"#1e40af\">2. AST COMPLEXITY LINTER</text><text x=\"335\" y=\"96\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"12.5\" font-weight=\"700\" fill=\"#1c1917\">ALG-001..ALG-007 静态检查</text><text x=\"335\" y=\"118\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"10.5\" fill=\"#44403c\">词法类型推断：list / set / dict</text><text x=\"335\" y=\"138\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"10.5\" fill=\"#44403c\">过滤小常量集合（降误报率）</text><text x=\"335\" y=\"158\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"10.5\" fill=\"#44403c\">捕捉 pop(0) / += / 无缓存递归</text><text x=\"335\" y=\"182\" text-anchor=\"middle\" font-family=\"monospace\" font-size=\"9.5\" fill=\"#1e40af\">Zero-Deps Stdio MCP + CLI</text><line x1=\"458\" y1=\"126\" x2=\"480\" y2=\"126\" stroke=\"#1d4ed8\" stroke-width=\"2\"/><polygon points=\"480,121 488,126 480,131\" fill=\"#1d4ed8\"/><rect x=\"488\" y=\"52\" width=\"254\" height=\"148\" rx=\"6\" fill=\"#fef2f2\" stroke=\"#991b1b\" stroke-width=\"1.8\"/><text x=\"615\" y=\"74\" text-anchor=\"middle\" font-family=\"monospace\" font-size=\"10.5\" font-weight=\"700\" fill=\"#991b1b\">3. EMPIRICAL BENCH</text><text x=\"615\" y=\"96\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"12.5\" font-weight=\"700\" fill=\"#1c1917\">Big-O 实测拟合验证</text><text x=\"615\" y=\"118\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"10.5\" fill=\"#44403c\">三倍增规模 (N, 2N, 4N) 量测</text><text x=\"615\" y=\"138\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"10.5\" fill=\"#44403c\">计算斜率指数 α（1.0 vs 2.0）</text><text x=\"615\" y=\"158\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"10.5\" fill=\"#44403c\">实测加速比：3.5x — 1,325x</text><text x=\"615\" y=\"182\" text-anchor=\"middle\" font-family=\"monospace\" font-size=\"9.5\" fill=\"#991b1b\">证据化放行 PR / CI 门禁</text><rect x=\"18\" y=\"214\" width=\"724\" height=\"56\" rx=\"5\" fill=\"#f2efe7\" stroke=\"#dcd5c7\" stroke-width=\"1.2\"/><text x=\"380\" y=\"236\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"11\" font-weight=\"700\" fill=\"#1c1917\">4. 双向知识与结构重构映射：依规则编号直达最优数据结构，告别盲猜优化</text><text x=\"380\" y=\"256\" text-anchor=\"middle\" font-family=\"monospace\" font-size=\"10\" fill=\"#57534e\">ALG-001/004 -&gt; Ch.04 Hash | ALG-002 -&gt; Ch.02/05 Deque | ALG-003 -&gt; Ch.01/03 Seq | ALG-005/006 -&gt; Ch.06 DP | ALG-007 -&gt; Ch.07 MinHeap</text></svg>",
+  "comparison_table": {
+    "caption": "表 1：AI 编程 7 大复杂度陷阱（ALG-001..ALG-007）、Python 3.10.6 本机实测基准数据与本站教程对照表",
+    "headers": [
+      "规则代码",
+      "常见退化写法与复杂度",
+      "正解写法与目标复杂度",
+      "本机实测规模与耗时对比（repeats=5）",
+      "对应教学章节"
+    ],
+    "rows": [
+      [
+        "ALG-001",
+        "循环内对 list/tuple 执行 x in seq：O(n²)",
+        "预先转为 set 哈希集合查找：O(n)",
+        "n=4,000：2.2076 ms (α=1.907) → 0.1265 ms (α=1.033)｜17.45x",
+        "Ch.04 哈希表 ／ Ch.01 链表"
+      ],
+      [
+        "ALG-002",
+        "循环内对 list 执行 pop(0) / insert(0, x)：O(n²)",
+        "改用 collections.deque.popleft()：O(n)",
+        "n=8,000：3.7119 ms (α=1.838) → 0.3007 ms (α=0.981)｜12.34x",
+        "Ch.05 BFS 队列 ／ Ch.02 栈"
+      ],
+      [
+        "ALG-003",
+        "循环内反复以 += 累积字符串：O(n²)",
+        "收集后改以 \"\".join(parts) 组装：O(n)",
+        "n=600：2.2074 ms (α=1.894) → 0.0348 ms (α=1.079)｜63.43x",
+        "Ch.01 序列内存 ／ Ch.03 分治切片"
+      ],
+      [
+        "ALG-004",
+        "循环内重复调用 list.index / remove / count：O(n²)",
+        "改用 dict / collections.Counter 索引映射：O(n)",
+        "n=2,000：13.3116 ms (α=2.022) → 0.0893 ms (α=1.090)｜149.07x",
+        "Ch.04 哈希统计 ／ Ch.01 线性遍历"
+      ],
+      [
+        "ALG-005",
+        "DAG／格状路径双分支无记忆化递归：O(2^n)",
+        "加上 @functools.lru_cache 或迭代 DP：O(n)",
+        "n=22 DAG：5.4332 ms (α=8.523) → 0.0041 ms｜1,325.2x",
+        "Ch.06 动态规划与记忆化"
+      ],
+      [
+        "ALG-006",
+        "f(n-1) + f(n-2) 双重自递归无缓存：O(2^n)",
+        "双变量自底向上累加或挂载记忆化：O(n)",
+        "n=24：9.8601 ms (α=9.942) → 0.0081 ms｜1,217.3x",
+        "Ch.06 动态规划实战（爬楼梯）"
+      ],
+      [
+        "ALG-007",
+        "全量 sorted(items)[:k] 只为了取前 K 名：O(n log n)",
+        "对未排序数据改用 heapq.nsmallest：O(n log k)",
+        "n=80,000（k=10）：4.6557 ms (α=1.109) → 1.3443 ms (α=0.949)｜3.46x",
+        "Ch.07 最小堆与 Top-K"
+      ]
+    ]
+  },
+  "roadmap_table": {
+    "caption": "表 2：四层算法复杂度工程防线建设排期（从提示词制约到 CI 自动拦截）",
+    "headers": [
+      "防线层级",
+      "执行时机",
+      "落地工具与操作重点",
+      "验收通过标准"
+    ],
+    "rows": [
+      [
+        "Layer 1：提示词尺度规范",
+        "编写新模块或发给 AI 需求前",
+        "在 AGENTS.md 或 SKILL.md 明定每题必先评估上限规模 N 与数据结构选型",
+        "AI 设计说明主动交代 N 上界、数据结构理由与时间空间复杂度"
+      ],
+      [
+        "Layer 2：AST 静态复杂度扫描",
+        "每次修改 Python 文件或提交前",
+        "执行 algo-complexity-guard scan . --exit-zero-warn 侦测 ALG-001 至 ALG-007",
+        "零新增未加解释的平方或指数复杂度警告，且误报可用行尾注释明确记录"
+      ],
+      [
+        "Layer 3：Big-O 三点缩放拟合",
+        "疑有瓶颈或重算关键路径时",
+        "以 algo-complexity-guard bench 执行 N, 2N, 4N 三点测量取得指数 α",
+        "关键函数实测指数 α <= 1.25（流式处理），且优化后实测加速比明显高于 1.0x"
+      ],
+      [
+        "Layer 4：MCP 代理闭环＋教程回训",
+        "大型多文件重构或新进开发者导入",
+        "在 IDE 挂载 algo-complexity-guard-mcp，并对照 Ch.01–Ch.07 厘清选型取舍",
+        "团队 PR 评审不再只测小样本正确性，将大规模斜率纳入常态品质门禁"
+      ]
+    ]
+  },
+  "pitfalls": [
+    {
+      "title": "避坑 1：只看缩进有几层 for 循环，漏掉底层自带线性成本的隐藏 O(n²)",
+      "symptom": "代码看起来只有一层干净的 `for user in users:`，但在 5 万名会员上线当天直接把请求时间拉长到 30 秒以上。",
+      "root_cause_and_fix": "循环内调用的 `user in blacklist_list`、`active_ids.remove(user)` 或 `items.pop(0)` 都各自需要 `O(n)` 线性扫描与内存搬移。必须用 AST 追踪容器实际类型，将 `list` 查表升级为 `set`／`dict`，将头部弹出换成 `collections.deque`。"
+    },
+    {
+      "title": "避坑 2：只拿 n=10 的单元测试或递减有序假数据去验证算法优劣",
+      "symptom": "在 `n=10` 上跑完觉得两份写法耗时一样，甚至用有序倒排数组 `list(range(n, 0, -1))` 实测时发现全排序竟比堆更快，因此错误放弃堆排序或线上效能排查。",
+      "root_cause_and_fix": "在小样本阶段线性与平方级无法拉开差距；且 CPython 的 Timsort 会侦测单调序列跑出 `O(n)` 特例。做基准测试务必选用「跨两个数量级倍增＋真实未排序分布」的输入，同时观察缩放指数 α 与内存占用 `O(k)` vs `O(n)`。"
+    },
+    {
+      "title": "避坑 3：为了追求极端低误报率而随意禁止所有嵌套循环，引发工程师反感而关掉工具",
+      "symptom": "严格要求「禁止两层以上循环」的检查脚本把遍历 3 个固定语种的配置函数也全部标红，最终团队在 CI 中加 `--no-verify` 直接绕过全部检测。",
+      "root_cause_and_fix": "小尺寸固定常量元组／列表（如 `<= 8` 条语种配置或 2×2 矩阵）运行成本为实质常量 `O(1)`。工具设计必须跳过明确常量小集合并提供精准的行尾 `# algo-guard: ignore <RULE>` 忽略机制，只对数据规模随输入增长的结构报警。"
+    },
+    {
+      "title": "避坑 4：盲目在无重叠子问题或超大规模输入递归上硬挂无上限 `@cache` 导致内存溢出",
+      "symptom": "为了解决递归太慢把所有函数都加上无参数 `@cache`，结果面对数百万种不重复查询参数时服务器内存不断膨胀直至 OOM 崩溃。",
+      "root_cause_and_fix": "`@lru_cache` 只适用于子问题状态高度重叠且总状态数受控的 DP 问题；遇到大规模树状或长序列运算时，应依 `Ch.06` 心法改写成只保留最后几个状态变量的自底向上迭代动态规划，把空间压缩到 `O(1)` 或 `O(k)`。"
+    },
+    {
+      "title": "避坑 5：只做口号式的 AI 提示「请写高效能代码」，却没有任何机器可执行的量化验收门禁",
+      "symptom": "即便在系统提示词里写满「Please write optimal Big-O code」，AI 在跨多文件补丁修改后依然悄悄塞回 `x in list` 或重建字符串。",
+      "root_cause_and_fix": "大语言模型需要确定性反馈回路才能稳定纠偏。将提示规则升级为结构化 `SKILL.md`，并通过 CI 命令或 Stdio MCP 服务器执行可重现 AST 扫描与拟合基准测试，才是真正可累积工程复利的做法。"
+    }
+  ],
+  "quiz": [
+    {
+      "question": "【单层循环隐藏陷阱（ALG-001）】以下哪一段 AI 常产出的 Python 过滤代码看似只有一层 for 循环，实际上会造成 O(n²) 时间退化，且在 n=4,000 时本机实测比正确写法慢上 17 倍以上？",
+      "options": [
+        "先把封禁名单转成 `blocked = set(blocked_ids)`，再在循环执行 `if uid not in blocked:`。",
+        "直接保留参数传入的 `blocked_ids: list[str]`，在 N 条请求循环内反复执行 `if uid not in blocked_ids:`。",
+        "在循环外先计算 `total = len(requests)` 并在循环内通过哈希映射 `counts[uid] += 1` 统计出现次数。",
+        "利用 `collections.deque(requests)` 并在循环以 `popleft()` 逐一依序处理请求。"
+      ],
+      "answer_index": 1,
+      "explanation": "对 `list` 执行成员运算符 `in`／`not in` 需要从头线性比对，每次耗时 `O(n)`；包在 `N` 轮循环里就形成真实 `O(n²)`。实测 `n=4,000` 时 `list` 版耗时 2.2076 ms，改成 `set` 仅需 0.1265 ms（加速 17.45x）。"
+    },
+    {
+      "question": "【数据结构与内存分配（ALG-002 / ALG-003）】在编写图论广度优先搜索（BFS）队列与组装大量文字输出时，哪一组替换策略能同时避免数组重复搬移与不可变字符串重复分配成本？",
+      "options": [
+        "队列改用 `list.insert(0, node)` 配合 `s = s + line` 逐行拼接。",
+        "将状态流式写进双端队列 `collections.deque` 并以 `popleft()` 取出，同时以列表收集片段后单次执行 `\"\".join(parts)` 组装字符串。",
+        "为了减少引入标准库，全部继续使用原生 `list.pop(0)`，只把变量名改短。",
+        "先对队列每次全部执行一次 `sorted(queue)` 再从尾端 `pop()`。"
+      ],
+      "answer_index": 1,
+      "explanation": "`list.pop(0)` 会把后续全部元素左移一格造成 `O(n²)`（`n=8,000` 实测慢 12.34x），改用 `deque.popleft()` 只需 `O(1)`；字符串片段则靠 `parts.append()` 搭 `\"\".join()` 在 `n=600` 拿下 63.43x 实测加速。"
+    },
+    {
+      "question": "【基准测试盲区（ALG-007）】工程师想实测验证 `heapq.nsmallest(10, data)` 是否比 `sorted(data)[:10]` 更快，却用 `data = list(range(8000, 0, -1))` 测出 `sorted` 反而快上 4 倍，最可能的原因与修正方向是什么？",
+      "options": [
+        "Python 的 `heapq` 模块其实是 `O(n²)` 实现，应该永远都改用 `sorted()`。",
+        "CPython 内建的 Timsort 会自动侦测纯递减序列并直接反转为 `O(n)` 特例速度，导致基准样本失真；改用确定性未排序乱数分布（如 `n=80,000` LCG 整数）实测才能重现真实 `O(n log k)` 对 `O(n log n)` 约 3.46x 优势。",
+        "因为 `range()` 返回的是内存生成器，没有实际分配数据。",
+        "只要把 `repeats` 从 5 次改成 1 次，就可以让堆永远看起来比排序快。"
+      ],
+      "answer_index": 1,
+      "explanation": "Timsort 的一大工程优势就是对已排序或逆序区块（runs）能达到接近线性速度，因此在人造有序数据上做实验容易误判；在 `n=80,000` 乱序数据下实测，`heapq`（1.3443 ms）稳定快于 `sorted()`（4.6557 ms）达 3.46 倍且不需全量排序缓冲。"
+    },
+    {
+      "question": "【指数爆炸根治（ALG-005 / ALG-006）】当 `n=22` 个节点的 DAG 路径计数函数因缺乏记忆化而实测耗时 5.43 ms（加入缓存仅 0.0041 ms，差距 1,325x），面对这类重叠子问题，哪项工程治理做法最完整？",
+      "options": [
+        "只把单元测试的样本缩小到 `n=5` 确保每次测试都在 1 毫秒内结束即可。",
+        "通过 AST 扫描器侦测无缓存的双分支自递归或动态规划结构，并依需求选择挂载有上限的 `@lru_cache(maxsize=...)` 或直接重构为自底向上的迭代动态规划以兼顾时间与可控内存。",
+        "直接给所有函数无条件加上无上限的缓存装饰器，哪怕输入参数是数百万条独立请求 ID 也不例外。",
+        "改写成三分支递归把单次运算拆得更细。"
+      ],
+      "answer_index": 1,
+      "explanation": "重叠子问题必须靠状态缓存（`@lru_cache` 需留意 `maxsize` 防内存膨胀）或自底向上 DP 才能从 `O(2^n)` 降回线性／多项式级别，缩小测试数据只是把地雷延后到线上引爆。"
+    },
+    {
+      "question": "【AI 时代工程防护架构】为了让团队使用 AI 助手开发时不再重复产出这 7 种算法效能地雷，哪一套机制最能长期发挥效果且利于团队技术积累？",
+      "options": [
+        "要求开发者每写完一个函数都手算数学推导，严禁使用任何自动化扫描工具或 MCP 协议。",
+        "在团队规范（如 `AGENTS.md`／`SKILL.md`）要求 AI 写码前先评估规模 N 与数据结构选型，同时在 CI 与代理环境挂载零依赖 AST 扫描器与 Big-O 实测工具验证斜率 α，对照经典教程章节精准重构。",
+        "规定项目禁止写任何超过 10 行的函数或任何形式的循环。",
+        "只要 AI 回答「我已经优化过算法了」，就直接跳过效能与复杂度测试合并进主分支。"
+      ],
+      "answer_index": 1,
+      "explanation": "唯有「规格层先交代输入规模（`SKILL.md`）＋ 执行层静态 AST 检查 ＋ 三点实测斜率 α 证据 ＋ 扎实数据结构基本功」的双向闭环，才能把 AI 的高产速真正转化为高扩展性生产系统。"
+    }
+  ],
+  "faqs": [
+    {
+      "question": "这套工具测出来的时间（例如 2.21 ms vs 0.13 ms）是真实跑出来的还是估算的？我能自己重现吗？",
+      "answer": "本页所有毫秒数字、斜率指数 α 与加速倍率都是在本机 Windows Python 3.10.6 使用 `algo-complexity-guard bench --suite all --repeats 5` 实测产出的第一手数据。因为它完全零外部依赖，你可以直接拉取开源仓库到自己电脑执行同一行命令（建议加上 `--json` 看三点几何规模数据），重现属于你当前硬件与 Python 版本的实测基准。"
+    },
+    {
+      "question": "AI 真的编程这么强了，工程师还需要深入理解复杂度与算法吗？",
+      "answer": "比以前更需要，只是考验的重点变了。AI 很擅长写出「小样本看起来能跑」的草稿，却常在没被告知 N 规模时塞进线性扫描、头部搬移或指数级重复调用。你不需要再死背奇技淫巧，但必须具备一眼看穿 `O(n²)` 与 `O(2^n)` 斜率、懂得看实测工具报告，以及在正确位置切换 `set`、`deque`、`heapq` 与动态规划的判断力。"
+    },
+    {
+      "question": "为什么有些嵌套循环反而不应该盲目重构？如何避免静态规则造成大量误报？",
+      "answer": "算法复杂度必须结合「输入规模上限」。如果内层循环固定只跑常量 3 个语种、8 列配置值或 4 个方向向量，那整体就是确定的 `O(n)` 甚至 `O(1)`，强行拆成哈希表反而降低可读性。这正是 `algo-complexity-guard` 过滤小常量元组／列表且支持行尾 `# algo-guard: ignore <RULE>` 的核心理由。"
+    },
+    {
+      "question": "如果要用这套标准来提升个人站点或技术社区的 SEO／GEO 专业形象，GitHub 与独立教程站该怎么配合分工？",
+      "answer": "最健康且符合搜索引擎与人类读者的策略是「70% 深度图解实战在结构化教程站 ＋ 30% 可运行 CLI／MCP 工具与精华速查卡在公开 GitHub」。切忌将两边原文一字不漏重复拷贝造成自我竞争；而是让 GitHub 专注于开源代码、CI 验证与标准 MCP Schema，并用明确外链与 `SoftwareSourceCode` 结构化标记引导需要完整算法图解、自测与章节推演的开发者回到主教程站精读。"
+    },
+    {
+      "question": "本攻略对应《数据结构与算法入门》的哪几章？新手该按什么顺序实战？",
+      "answer": "七大规则完美映射免费开放的前七章：可先从最有感的 `Ch.04 哈希表`（消灭 `ALG-001` 与 `ALG-004` 17x–149x 慢查表）与 `Ch.05 广度优先遍历／deque`（消灭 `ALG-002`）上手，接着补齐 `Ch.06 动态规划记忆化`（彻底堵住 1,200x 指数爆炸）与 `Ch.07 最小堆 Top-K`（强化海量数据前 K 项筛选内存效率），再回到 `Ch.01–Ch.03` 深化底层内存布局与分治观念。"
+    }
+  ],
+  "software_tool": {
+    "name": "algo-complexity-guard",
+    "description": "零外部依赖 Python 3.10+ 开源算法防护工具箱：内建 AST 静态复杂度检查（ALG-001..ALG-007）、三点倍增 Big-O 缩放拟合实测套件、Agent SKILL.md 规模约束模板与 5 工具 Stdio MCP 服务器（MIT 许可）。",
+    "code_repository": "https://github.com/tbpfs/algo-complexity-guard",
+    "programming_language": "Python",
+    "license_url": "https://opensource.org/licenses/MIT",
+    "version": "0.1.0",
+    "install_command": "pip install git+https://github.com/tbpfs/algo-complexity-guard.git && algo-complexity-guard scan .",
+    "heading": "配套 MIT 开源工具：algo-complexity-guard（AST 扫描 × 实测拟合 × MCP Server）",
+    "cta_label": "前往 GitHub 查看源码与 MCP 配置 ↗"
+  },
+  "further_reading": [
+    {
+      "title": "GitHub 开源项目｜tbpfs/algo-complexity-guard（MIT 零依赖 CLI ＋ Bench ＋ MCP）",
+      "url": "https://github.com/tbpfs/algo-complexity-guard",
+      "note": "含 ALG-001 至 ALG-007 规则库、本机实测套件、SKILL.md 与可直接挂载至代理工具的 5 工具 Stdio MCP 服务器。"
+    },
+    {
+      "title": "Ch.04 哈希表：O(1) 查找与 Two Sum（消灭 ALG-001 / ALG-004）",
+      "url": "https://ai-purplemaple.com/learn/zh-cn/ch04.html",
+      "note": "彻底理解为何把 list 查表换成 set / dict 能带来 17x 至 149x 实测飞跃与底层哈希冲突原理。"
+    },
+    {
+      "title": "Ch.05 图论、BFS 遍历与双端队列 deque（消灭 ALG-002）",
+      "url": "https://ai-purplemaple.com/learn/zh-cn/ch05.html",
+      "note": "图解广度优先搜索为何必须搭配 collections.deque.popleft() 而非 list.pop(0)。"
+    },
+    {
+      "title": "Ch.06 动态规划与记忆化：终结无上限重复递归（消灭 ALG-005 / ALG-006）",
+      "url": "https://ai-purplemaple.com/learn/zh-cn/ch06.html",
+      "note": "从记忆化缓存到自底向上表格设计，将 1,325x 指数级爆炸收敛为稳定线性时间。"
+    },
+    {
+      "title": "Ch.07 堆、优先队列与 Top-K 算法（消灭 ALG-007）",
+      "url": "https://ai-purplemaple.com/learn/zh-cn/ch07.html",
+      "note": "手写泛型最小堆与海量数据前 K 项流式筛选策略。"
+    },
+    {
+      "title": "大厂面试系列 EP.03｜AI 生成代码 Code Review 与多文件排错面试实战",
+      "url": "https://ai-purplemaple.com/learn/zh-cn/guides/code-review-ai-debugging-interview.html",
+      "note": "结合算法复杂度与安全并发审查，打通技术面试最高权重的代码评审关卡。"
+    }
+  ]
+}

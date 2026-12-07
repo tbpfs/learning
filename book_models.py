@@ -306,17 +306,6 @@ def audit_chapter_quality(ch: BookChapterData) -> list[str]:
         issues.append(f"interview_faqs count {len(ch.interview_faqs)} < 3")
 
     # Serialize all text fields (excluding code_replacements keys which intentionally contain zh-TW)
-    if guide.software_tool is not None:
-        st = guide.software_tool
-        if not st.name.strip() or not st.description.strip():
-            issues.append("software_tool name and description must not be empty")
-        if not st.heading.strip() or not st.cta_label.strip():
-            issues.append("software_tool heading and cta_label must not be empty")
-        if not st.code_repository.lower().startswith("https://") or not validate_safe_url(st.code_repository):
-            issues.append(f"software_tool.code_repository must be valid https:// URL: {st.code_repository!r}")
-        if not st.license_url.lower().startswith("https://") or not validate_safe_url(st.license_url):
-            issues.append(f"software_tool.license_url must be valid https:// URL: {st.license_url!r}")
-
     all_visible = json.dumps(
         {
             "title": ch.title,

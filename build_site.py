@@ -65,7 +65,7 @@ ADSENSE_CLIENT_ID = f"ca-{ADSENSE_PUBLISHER_ID}"
 ADSENSE_IN_ARTICLE_SLOT_ID = "1673180799"
 ENABLE_MANUAL_AD_SLOTS = False  # Pre-approval SEO/UX hygiene: keep <head> verification script + ads.txt, hide empty dashed <ins> boxes until approved
 INDEXNOW_KEY = "7f4e9c2a8b1d6035e4a92c7f1b8d3e60"
-SITE_LASTMOD = "2026-12-04"
+SITE_LASTMOD = "2026-12-07"
 DSA_DATE_PUBLISHED = "2026-03-01"
 _TZ_TAIPEI = timezone(timedelta(hours=8))
 
@@ -3655,6 +3655,25 @@ def build_guide_json_ld(
                 "publisher": creator_ref,
             }
         )
+    if guide.software_tool is not None:
+        st = guide.software_tool
+        sw_id_ref = f"{guide_url}#software"
+        article_node["mentions"] = [{"@id": sw_id_ref}]
+        creator_id_ref = {"@id": "https://ai-purplemaple.com/#creator"}
+        graph.append(
+            {
+                "@type": "SoftwareSourceCode",
+                "@id": sw_id_ref,
+                "name": st.name,
+                "description": st.description,
+                "codeRepository": st.code_repository,
+                "programmingLanguage": st.programming_language,
+                "license": st.license_url,
+                "version": st.version,
+                "author": creator_id_ref,
+                "creator": creator_id_ref,
+            }
+        )
     graph.extend(
         [
             {
@@ -3727,6 +3746,16 @@ def render_guide_page(
         if not validate_safe_url(fr.url):
             raise ValueError(
                 f"Unsafe further_reading[{idx}] URL in guide/{guide.slug}/{locale_code}: {fr.url!r}"
+            )
+    if guide.software_tool is not None:
+        st_chk = guide.software_tool
+        if not st_chk.code_repository.lower().startswith("https://") or not validate_safe_url(st_chk.code_repository):
+            raise ValueError(
+                f"Unsafe software_tool.code_repository URL in guide/{guide.slug}/{locale_code}: {st_chk.code_repository!r}"
+            )
+        if not st_chk.license_url.lower().startswith("https://") or not validate_safe_url(st_chk.license_url):
+            raise ValueError(
+                f"Unsafe software_tool.license_url URL in guide/{guide.slug}/{locale_code}: {st_chk.license_url!r}"
             )
 
     loc = LOCALE_BY_CODE[locale_code]
@@ -3840,6 +3869,27 @@ def render_guide_page(
     else:
         pager_links.append(f'        <a class="pager-link" href="{ai_book_href}">{html.escape(ui["cta_ai_book"])}</a>')
     pager_links_html = "\n".join(pager_links)
+
+    companion_tool_block = ""
+    if guide.software_tool is not None:
+        st = guide.software_tool
+        st_install = ""
+        if st.install_command.strip():
+            st_install = f"""
+        <div class="code-container">
+          <pre><code>{html.escape(st.install_command)}</code></pre>
+        </div>"""
+        companion_tool_block = f"""
+      <section class="chapter-card" id="companion-tool">
+        <h2>{html.escape(st.heading)}</h2>
+        <aside class="editorial-callout">
+          <strong>{html.escape(st.name)} v{html.escape(st.version)} · {html.escape(st.programming_language)} · MIT</strong>
+          <p>{html.escape(st.description)}</p>
+        </aside>{st_install}
+        <div class="cta-group">
+          <a class="btn btn-primary" href="{html.escape(st.code_repository)}" target="_blank" rel="noopener noreferrer">{html.escape(st.cta_label)}</a>
+        </div>
+      </section>"""
 
     json_ld_block = render_json_ld_script(build_guide_json_ld(locale_code, ui, guide))
     reading_lbl = html.escape(ui["book_reading_time_tpl"].format(mins=guide.reading_minutes))
@@ -4005,7 +4055,7 @@ def render_guide_page(
         <div class="faq-list">
 {faq_items}
         </div>
-      </section>{further_block}
+      </section>{companion_tool_block}{further_block}
 
 {render_feedback_section(f"guide-{guide.slug}", f"{guide.badge} {guide.title}", guide_url, locale_code, ui, fb_mode="local", is_guide=True)}
 
@@ -5638,11 +5688,17 @@ def build_site(out_dir: Path, *, guides_dir: Path | None = None) -> Path:
         g_faq_md = "\n".join(
             f"- **Q: {fq.question}**\n  - A: {fq.answer}" for fq in gd.faqs
         )
+        g_sw_line = (
+            f"- **開源配套工具**：{gd.software_tool.name} ({gd.software_tool.code_repository})\n"
+            if gd.software_tool is not None
+            else ""
+        )
         llms_full_sections.append(
             f"## {gd.badge} {gd.title}\n"
             f"- **專題網址**：{g_url}\n"
             f"- **發布／更新日期**：{gd.date_published} / {gd.date_modified}\n"
-            f"- **摘要**：{gd.summary}\n\n"
+            f"- **摘要**：{gd.summary}\n"
+            f"{g_sw_line}\n"
             f"### 核心重點\n{g_takeaways_md}\n\n"
             f"{g_sec_md}\n\n"
             f"### 核心規格對照表\n{format_markdown_table(gd.comparison_table)}\n\n"
