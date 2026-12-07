@@ -10,7 +10,7 @@
   "summary": "解析 AI Agent 如何脫離單次聊天，透過工具註冊表、JSON 參數校驗與可追蹤的有限狀態機（FSM）執行多步推理，並以 max_steps 硬上限徹底終結無限迴圈與帳單失控。",
   "aeo_capsule": "<strong>生產級 AI Agent</strong> 並非失控的黑盒自由對話，而是以確定性<strong>有限狀態機（FSM）</strong>包覆機率性的 LLM 規劃器：透過 <code>PLAN → ACT → OBSERVE → FINAL</code> 明確轉移、白名單 <code>Tool Registry</code>、對話記憶視窗壓縮（<code>_trim_memory</code>）與 <code>max_steps</code> 硬熔斷上限，在獲得多步工具操作自主權的同時，維持可追蹤、可重現且成本可控的工程可靠性。本章以零依賴 Python 3.12（<code>examples/ai_ch05_agent_fsm.py</code>）完整實作並驗證整套核心迴圈。",
   "reading_minutes": 18,
-  "lastmod": "2026-11-25",
+  "lastmod": "2026-12-07",
   "example_file": "examples/ai_ch05_agent_fsm.py",
   "keywords": [
     "AI Agent 架構",

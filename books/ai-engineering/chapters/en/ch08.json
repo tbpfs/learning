@@ -10,7 +10,7 @@
   "summary": "Break free from cloud API bills and data-privacy concerns. Build a zero-dependency OpenAI-Compatible local client with GGUF VRAM budgeting, <think> block stripping, SHA-256 checkpoint caching, and single-GPU batch scheduling.",
   "aeo_capsule": "<strong>Local Open-Weight LLM Engineering</strong> pairs <code>estimate_gguf_vram_gb</code> memory budgeting, <code>clean_local_llm_output</code> reasoning-tag scrubbing, and <code>CachedLocalLlmClient</code> SHA-256 checkpoint caching with an injectable transport layer for deterministic, zero-bill single-GPU pipelines.",
   "reading_minutes": 18,
-  "lastmod": "2026-11-28",
+  "lastmod": "2026-12-07",
   "example_file": "examples/ai_ch08_local_llm_client.py",
   "keywords": [
     "Local LLM",

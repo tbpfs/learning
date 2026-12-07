@@ -497,7 +497,7 @@ UI_ZH_TW: dict[str, Any] = {
     "book_published_badge": "已上線",
     "book_reading_time_tpl": "預估精讀時間：約 {mins} 分鐘",
     "book_audience_label": "適合讀者：",
-    "book_objectives_heading": "讀完本章你將徹底掌握",
+    "book_objectives_heading": "本章核心實作與驗收重點",
     "book_diagram_heading": "核心系統架構與資料流圖解",
     "book_walkthrough_heading": "關鍵程式碼設計拆解",
     "book_pitfalls_heading": "生產環境實戰踩坑與防禦對策",
@@ -524,7 +524,7 @@ UI_ZH_TW: dict[str, Any] = {
     "dsa_section_intro": "保留並持續維護的 7 大 Python 3.12 實機驗證章節：每章含複雜度對照表、CPython 底層陷阱、艾莉 VTuber 圖解長片與 LeetCode 面試詳解。",
     "guide_breadcrumb_group": "實戰攻略與面試專題",
     "guide_back_to_hub": "← 返回紫楓 AI 實戰教學網首頁",
-    "guide_takeaways_heading": "讀完本攻略你將立刻掌握",
+    "guide_takeaways_heading": "本攻略核心結論與檢查範圍",
     "guide_diagram_heading": "核心路線與架構總覽圖",
     "guide_comparison_heading": "核心方案與規格完整對照表",
     "guide_roadmap_heading": "階段實戰排程與檢核門檻",
@@ -548,6 +548,21 @@ UI_ZH_TW: dict[str, Any] = {
     "guide_fb_question": "這篇實戰攻略對你有幫助嗎？",
     "guide_qa_heading": "對本攻略重點或實戰細節有疑問？到紫楓 FB 學習社團交流",
     "guide_qa_body": "為維持閱讀版面純淨、杜絕廣告留言，本攻略的所有技術交流與勘誤回報統一集中於官方 Facebook 學習社團。點下方按鈕可先一鍵複製發問模板，讓大家更快協助定位問題！",
+    "learn_eeat_author_prefix": "作者與主編：",
+    "learn_eeat_env_label": "驗證環境：",
+    "learn_eeat_env_dsa": "Python 3.12 · unittest 實機輸出驗證",
+    "learn_eeat_env_book": "Python 3.12 零依賴範例 · test_ai_examples 驗證",
+    "learn_eeat_env_algo_traps": "Python 3.12 · AST 掃描與 Big-O 實測",
+    "learn_eeat_env_claude_certs": "官方考綱與公開說明彙整校對（無考試題庫外洩）",
+    "learn_eeat_env_interview": "公開工程案例彙整與系統設計拆解",
+    "learn_eeat_scope_note": "實作程式碼與輸出皆依本章指定版本實測或參考一手文件校對；適用邊界與限制請併閱各節說明。",
+    "learn_eeat_footer_heading": "關於作者與勘誤回報",
+    "learn_eeat_footer_bio_html": (
+        '由 <a href="https://ai-purplemaple.com/about.html">王紫楓（紫楓 / Purple Maple）</a> 編著與維護。'
+        '全站範例原始碼公開於 <a href="https://github.com/tbpfs/learning" target="_blank" rel="noopener noreferrer">GitHub</a>；'
+        '若發現程式碼錯漏或推導瑕疵，歡迎透過 <a href="https://ai-purplemaple.com/contact.html">聯絡窗口</a> 回報。'
+    ),
+    "learn_related_articles_heading": "延伸實戰：主站工程長文剖析",
 }
 
 
@@ -1099,6 +1114,114 @@ def render_affiliate_resources_section(
           </table>
         </div>
       </section>"""
+
+
+_ART_PKZIP = {
+    "url": "https://ai-purplemaple.com/articles/client-side-pkzip-ico-binary-encoder.html",
+    "zh-TW": "零外部依賴純前端實作：PKZIP STORE 與多解析度 ICO 二進位封裝器剖析",
+    "zh-CN": "零外部依赖纯前端实现：PKZIP STORE 与多分辨率 ICO 二进制封装剖析",
+    "en": "Zero-Dependency Binary Encoding in JS: PKZIP STORE & Multi-Size ICO Builder",
+}
+_ART_CLOUDRUN = {
+    "url": "https://ai-purplemaple.com/articles/cloud-run-dockerignore-cloudflare-caching.html",
+    "zh-TW": "Cloud Run 建置包 761MB 瘦身至 1MB 與 Cloudflare 快取排雷實錄",
+    "zh-CN": "Cloud Run 构建包 761MB 瘦身至 1MB 与 Cloudflare 缓存排坑实录",
+    "en": "Shrinking Cloud Run Build Context from 761 MB to 1 MB & Edge Cache Headers",
+}
+_ART_GCS_CAS = {
+    "url": "https://ai-purplemaple.com/articles/gcs-cas-lockless-state-concurrency.html",
+    "zh-TW": "不開資料庫也能防覆寫：GCS ifGenerationMatch 樂觀鎖與 CRDT 墓碑實作",
+    "zh-CN": "不开数据库也能防覆盖：GCS ifGenerationMatch 乐观锁与 CRDT 墓碑实现",
+    "en": "Lockless Optimistic Concurrency on Object Storage with ifGenerationMatch & CRDTs",
+}
+_ART_BUILD_PUBLIC = {
+    "url": "https://ai-purplemaple.com/build-in-public.html",
+    "zh-TW": "單人全端 CI/CD 與自動化測試工程筆記：零漂移部署護欄與 4 個實戰踩雷復盤",
+    "zh-CN": "单人全端 CI/CD 与自动化测试工程笔记：零漂移部署护栏与 4 个实战踩坑复盘",
+    "en": "Solo Full-Stack CI/CD & Automated Verification Gates: Zero-Drift Release Notes",
+}
+
+LEARN_TO_PORTFOLIO_ARTICLE_LINKS: dict[str, list[dict[str, str]]] = {
+    "ch01": [_ART_PKZIP],
+    "ch02": [_ART_PKZIP],
+    "ch03": [_ART_PKZIP],
+    "ch04": [_ART_PKZIP],
+    "ch05": [_ART_PKZIP],
+    "ch06": [_ART_PKZIP],
+    "ch07": [_ART_PKZIP],
+    "ai-coding-algorithm-traps": [_ART_PKZIP],
+    "ai-engineering/ch07": [_ART_CLOUDRUN, _ART_GCS_CAS],
+    "ai-engineering/ch08": [_ART_CLOUDRUN, _ART_GCS_CAS],
+    "ai-engineering/ch09": [_ART_CLOUDRUN, _ART_GCS_CAS],
+    "ai-engineering/ch10": [_ART_CLOUDRUN, _ART_GCS_CAS],
+    "llm-rag-agent-system-design-interview": [_ART_CLOUDRUN, _ART_GCS_CAS],
+    "code-review-ai-debugging-interview": [_ART_BUILD_PUBLIC],
+    "big-tech-swe-interview-roadmap": [_ART_BUILD_PUBLIC],
+}
+
+
+def render_article_eeat_header(
+    locale_code: str,
+    ui: dict[str, Any],
+    env_note: str,
+    *,
+    date_published: str | None = None,
+    date_modified: str | None = None,
+) -> str:
+    """Render visible author byline, runtime verification badge, and scope boundary inside <article>."""
+    dates_html = ""
+    if date_published and date_modified:
+        dates_html = f"\n          {render_dates_meta_html(locale_code, date_published, date_modified)}"
+    return f"""
+      <div class="learn-eeat-bar">
+        <span><strong>{html.escape(ui["learn_eeat_author_prefix"])}</strong><a href="https://ai-purplemaple.com/about.html">{html.escape(ui["brand_anchor_footer"])}</a></span>
+        <span><strong>{html.escape(ui["learn_eeat_env_label"])}</strong>{html.escape(env_note)}</span>{dates_html}
+        <p class="learn-eeat-scope">{html.escape(ui["learn_eeat_scope_note"])}</p>
+      </div>"""
+
+
+def render_related_engineering_articles(
+    page_key: str,
+    locale_code: str,
+    ui: dict[str, Any],
+) -> str:
+    """Render contextual cross-links from /learn/ chapters/guides back to main-site deep engineering articles."""
+    entries = LEARN_TO_PORTFOLIO_ARTICLE_LINKS.get(page_key, [])
+    if not entries:
+        return ""
+    items_html = "\n".join(
+        f'          <li><a href="{html.escape(item["url"])}">{html.escape(item[locale_code])}</a></li>'
+        for item in entries
+    )
+    return f"""
+      <section class="chapter-card learn-related-articles" id="related-engineering">
+        <h2>{html.escape(ui["learn_related_articles_heading"])}</h2>
+        <ul>
+{items_html}
+        </ul>
+      </section>"""
+
+
+def render_article_eeat_footer(
+    ui: dict[str, Any],
+    *,
+    source_file: str | None = None,
+) -> str:
+    """Render visible author bio, repo traceability, and errata contact box inside </article>."""
+    src_line = ""
+    if source_file:
+        esc_src = html.escape(source_file)
+        src_line = (
+            f'<p><code>{esc_src}</code> · '
+            f'<a href="https://github.com/tbpfs/learning/blob/main/{esc_src}" target="_blank" rel="noopener noreferrer">'
+            f'{html.escape(ui["cta_chapter_github"])}</a></p>'
+        )
+    return f"""
+      <aside class="chapter-card learn-author-box" aria-label="{html.escape(ui["learn_eeat_footer_heading"])}">
+        <strong>{html.escape(ui["learn_eeat_footer_heading"])}</strong>
+        <p>{ui["learn_eeat_footer_bio_html"]}</p>
+        {src_line}
+      </aside>"""
 
 
 def render_chapter_book_callout(
@@ -3071,6 +3194,46 @@ def render_shared_styles() -> str:
         scroll-behavior: auto !important;
       }
     }
+    .learn-eeat-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.45rem 1rem;
+      font-size: 0.85rem;
+      line-height: 1.55;
+      color: var(--muted);
+      padding: 0.65rem 0.95rem;
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      border-radius: 4px;
+      background: var(--surface);
+      margin-bottom: 1.15rem;
+    }
+    .learn-eeat-bar strong {
+      color: var(--text);
+    }
+    .learn-eeat-scope {
+      flex-basis: 100%;
+      margin: 0.1rem 0 0;
+      font-size: 0.81rem;
+      color: var(--muted);
+    }
+    .learn-related-articles ul {
+      margin: 0.5rem 0 0;
+      padding-left: 1.2rem;
+    }
+    .learn-related-articles li + li {
+      margin-top: 0.4rem;
+    }
+    .learn-author-box {
+      border-left: 3px solid var(--accent);
+    }
+    .learn-author-box p {
+      margin: 0.45rem 0 0;
+      font-size: 0.91rem;
+      line-height: 1.72;
+      color: var(--muted);
+    }
   </style>"""
 
 
@@ -3557,7 +3720,7 @@ def render_ai_guides_section(
             f"            <li>{html.escape(tk)}</li>" for tk in ed.takeaways[:3]
         )
         items.append(
-            f"""          <article class="guide-feature-item">
+            f"""          <section class="guide-feature-item">
             <div class="guide-feature-meta">
               <span class="book-pill">{html.escape(ed.badge)}</span>
               <span>{html.escape(ed.category_label)}</span>
@@ -3572,7 +3735,7 @@ def render_ai_guides_section(
             <div class="book-card-actions">
               <a class="btn btn-primary" href="{href}">{html.escape(ui["ai_guide_cta_read"])}</a>
             </div>
-          </article>"""
+          </section>"""
         )
     items_joined = "\n".join(items)
     return f"""
@@ -3934,6 +4097,20 @@ def render_guide_page(
         </div>
       </section>"""
 
+    guide_env_key = {
+        "ai-coding-algorithm-traps": "learn_eeat_env_algo_traps",
+        "claude-certifications-30-day-guide": "learn_eeat_env_claude_certs",
+    }.get(guide.slug, "learn_eeat_env_interview")
+    guide_eeat_head = render_article_eeat_header(
+        locale_code,
+        ui,
+        ui[guide_env_key],
+        date_published=guide.date_published,
+        date_modified=guide.date_modified,
+    )
+    guide_related = render_related_engineering_articles(guide.slug, locale_code, ui)
+    guide_eeat_foot = render_article_eeat_footer(ui)
+
     return f"""<!DOCTYPE html>
 <html lang="{loc.html_lang}">
 <head>
@@ -4007,7 +4184,9 @@ def render_guide_page(
     </nav>
 
     <main id="main-content">
-      <article class="chapter-card" id="takeaways">
+      <article class="content-article">
+{guide_eeat_head}
+      <section class="chapter-card" id="takeaways">
         <h2>{html.escape(_sec_h("takeaways", "guide_takeaways_heading"))}</h2>
         <p class="aeo-capsule">{guide.aeo_capsule}</p>
         <div class="concepts-box">
@@ -4015,7 +4194,7 @@ def render_guide_page(
 {takeaways_html}
           </ul>
         </div>
-      </article>
+      </section>
 
 {prose_sections_joined}
 {video_section_html}
@@ -4055,7 +4234,8 @@ def render_guide_page(
         <div class="faq-list">
 {faq_items}
         </div>
-      </section>{companion_tool_block}{further_block}
+      </section>{companion_tool_block}{further_block}{guide_related}{guide_eeat_foot}
+      </article>
 
 {render_feedback_section(f"guide-{guide.slug}", f"{guide.badge} {guide.title}", guide_url, locale_code, ui, fb_mode="local", is_guide=True)}
 
@@ -4095,7 +4275,7 @@ def render_bookshelf_section(
             first_href = page_root_href(locale_code, f"books/{meta.id}/{first_id}.html")
             ch01_cta = f'<a class="btn btn-secondary" href="{first_href}">{html.escape(ui["book_cta_start_ch01"])}</a>'
         cards.append(
-            f"""          <article class="book-card">
+            f"""          <section class="book-card">
             <a href="{book_href}">
               <img class="book-cover-img" src="{html.escape(asset_root_href(meta.cover_image))}" width="{meta.cover_width}" height="{meta.cover_height}" loading="lazy" decoding="async" alt="{html.escape(meta.cover_alt[locale_code])}">
             </a>
@@ -4108,12 +4288,12 @@ def render_bookshelf_section(
                 {ch01_cta}
               </div>
             </div>
-          </article>"""
+          </section>"""
         )
 
     # Book 2 (Classic Python 3.12 DSA Handbook — hosted directly on this index page)
     cards.append(
-        f"""          <article class="book-card">
+        f"""          <section class="book-card">
             <a href="#ch01">
               <img class="book-cover-img" src="{html.escape(asset_root_href('/assets/cover-python-dsa.webp'))}" width="640" height="857" loading="lazy" decoding="async" alt="{html.escape(ui["dsa_cover_alt"])}">
             </a>
@@ -4125,7 +4305,7 @@ def render_bookshelf_section(
                 <a class="btn btn-primary" href="#ch01">{html.escape(ui["book_cta_read_dsa"])}</a>
               </div>
             </div>
-          </article>"""
+          </section>"""
     )
 
     cards_joined = "\n".join(cards)
@@ -5025,7 +5205,9 @@ def render_book_chapter_page(
       </aside>
 
       <main id="main-content">
-        <article class="chapter-card" id="objectives">
+        <article class="content-article">
+{render_article_eeat_header(locale_code, ui, ui["learn_eeat_env_book"], date_published=meta.date_published, date_modified=ch.lastmod)}
+        <section class="chapter-card" id="objectives">
           <h2>{html.escape(ui["book_objectives_heading"])}</h2>
           <p class="aeo-capsule">{ch.aeo_capsule}</p>
           <div class="concepts-box">
@@ -5033,7 +5215,7 @@ def render_book_chapter_page(
 {objectives_html}
             </ul>
           </div>
-        </article>
+        </section>
 
 {prose_sections_joined}
 
@@ -5099,7 +5281,8 @@ def render_book_chapter_page(
           <div class="faq-list">
 {faq_items}
           </div>
-        </section>{further_block}
+        </section>{further_block}{render_related_engineering_articles(f"{meta.id}/{ch.chapter_id}", locale_code, ui)}{render_article_eeat_footer(ui, source_file=ch.example_file)}
+        </article>
 
 {render_feedback_section(f"{meta.id}-{ch.chapter_id}", f"{meta.title[locale_code]} — {ch.badge} {ch.title}", ch_url, locale_code, ui, fb_mode="local")}
 
@@ -5161,7 +5344,7 @@ def render_index_page(
 
         cards_html.append(
             f"""
-      <article class="chapter-card" id="{ch.id}">
+      <section class="chapter-card" id="{ch.id}">
         <div class="chapter-header">
           <span class="badge">{ch.badge}</span>
           <h2><a href="{ch.id}.html" style="color: inherit;">{escaped_title}</a></h2>
@@ -5194,7 +5377,7 @@ def render_index_page(
           </div>
         </details>
 {render_deep_dive_callout(ch, ui)}
-      </article>"""
+      </section>"""
         )
         cards_html.append(render_ad_slot(f"Ch.0{idx} Ad Slot"))
 
@@ -5502,7 +5685,9 @@ def render_chapter_page(
     </nav>
 
     <main id="main-content">
-      <article class="chapter-card" id="intro">
+      <article class="content-article">
+{render_article_eeat_header(locale_code, ui, ui["learn_eeat_env_dsa"])}
+      <section class="chapter-card" id="intro">
         <h2>{html.escape(ui["chapter_intro_heading"])}</h2>
         <p class="aeo-capsule">{ch_aeo}</p>
         <p class="deep-intro-text">{html.escape(ch.deep_intro)}</p>
@@ -5517,7 +5702,7 @@ def render_chapter_page(
           <span><strong>{html.escape(ui["label_source_path"])}</strong><code>{escaped_file}</code></span>
           {render_dates_meta_html(locale_code, DSA_DATE_PUBLISHED, ch.lastmod)}
         </div>
-      </article>
+      </section>
 
 {render_algo_lab_section(locale_code, ch)}
 
@@ -5551,7 +5736,12 @@ def render_chapter_page(
 
 {render_interview_section(ch, ui)}
 
+{render_related_engineering_articles(ch.id, locale_code, ui)}
+
 {render_chapter_book_callout(locale_code, ch, ui, chapter_resources=chapter_resources)}
+
+{render_article_eeat_footer(ui, source_file=ch.file)}
+      </article>
 
 {render_feedback_section(ch.id, f"{ch.badge} {ch.title}", ch_url, locale_code, ui, fb_mode="api")}
 

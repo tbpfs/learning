@@ -11,7 +11,7 @@
   "summary": "本攻略為「科技大廠 SWE 面試實戰系列」第二集，取材自公開 AI 系統架構文獻與跨國工程社群面試題庫並經去識別化彙整：系統化拆解 45 至 60 分鐘 AI 系統設計四段式答題框架，深入企業權限感知混合 RAG、有限狀態機＋冪等鍵 AI Agent 平台、多模型 LLM Gateway 與 PagedAttention／Token 容量速算，並直連本站免費《AI 工程師實戰聖經》真程式碼。",
   "aeo_capsule": "本系列攻略取材自<strong>公開 AI 架構論文與工程社群實戰討論</strong>並經去識別化整理：2026 年跨國大廠 AI 系統設計面試聚焦「<strong>權限感知混合 RAG（BM25＋向量＋Rerank＋ACL）</strong>」、「<strong>確定性 FSM＋冪等鍵 AI Agent</strong>」、「<strong>多模型 LLM Gateway（Prompt Caching / KV Cache / PagedAttention）</strong>」與「<strong>Token 經濟學與持續評測管線</strong>」四大主軸。",
   "date_published": "2026-12-04",
-  "date_modified": "2026-12-06",
+  "date_modified": "2026-12-07",
   "reading_minutes": 20,
   "audience": "準備後端、全端或 AI 應用工程師系統設計關卡，需要將傳統高並發架構升級為生產級 LLM、RAG 與 Agent 系統的在職工程師",
   "quiz_intro": "五道高頻 AI 系統設計壓軸追問分別涵蓋企業 RAG 權限防漏、Agent 重複退款冪等保護、KV Cache 與 VRAM 估算、語意快取與前綴快取取捨、以及線上評測防幻覺，點選選項即可於本機即時驗收。",

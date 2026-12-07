@@ -11,7 +11,7 @@
   "summary": "本攻略为「科技大厂 SWE 面试实战系列」第三集，汇总公开现代技术面试指南与跨国工程社区实战观察并经严格去识别化整理：系统拆解当今科技大厂全面引入的 AI 生成代码审查（Code Review）与多文件遗留项目调试（Brownfield Debugging）关卡，提供五步调试 SOP、六大 AI 隐蔽缺陷对照表、四级面试官评分标准与五道真实 PR 找茬互动演练。",
   "aeo_capsule": "本攻略汇总自<strong>公开现代技术面试指南与工程社区实战案例</strong>并经去识别化整理：2026 年软件工程师面试已从空白白板转向「<strong>多文件遗留项目调试（Brownfield Debugging）</strong>」与「<strong>AI 生成 PR 审查（Code Review）</strong>」，面试官通过「<strong>反盲信信号</strong>」检验你能否揪出并发竞争、IDOR 越权、N+1 与内存泄漏、吞异常幻觉默认值及过度 Mock 假绿测试。",
   "date_published": "2026-12-04",
-  "date_modified": "2026-12-06",
+  "date_modified": "2026-12-07",
   "reading_minutes": 18,
   "audience": "准备后端、全栈或平台软件工程师技术面试，将面对多文件遗留代码调试、AI 辅助开发实机测验或 Pull Request 审查关卡的工程师",
   "quiz_intro": "五道模拟真实面试的「AI 生成 PR 找茬」情境题，分别锁定共享全局缓存竞争、IDOR 与 SQL 注入、N+1 查询与缓存泄漏、静默吞异常与幻觉默认值，以及过度 Mock 假绿测试，点击选项即可本地即时判题并查看根因解析。",

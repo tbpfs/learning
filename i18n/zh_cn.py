@@ -200,7 +200,7 @@ UI_ZH_CN: dict[str, Any] = {
     "book_published_badge": "已上线",
     "book_reading_time_tpl": "预计精读时间：约 {mins} 分钟",
     "book_audience_label": "适用读者：",
-    "book_objectives_heading": "读完本章你将彻底掌握",
+    "book_objectives_heading": "本章核心实现与验收重点",
     "book_diagram_heading": "核心系统架构与数据流图解",
     "book_walkthrough_heading": "关键源码设计拆解",
     "book_pitfalls_heading": "生产环境实战避坑与防御对策",
@@ -227,7 +227,7 @@ UI_ZH_CN: dict[str, Any] = {
     "dsa_section_intro": "保留并持续维护的 7 大 Python 3.12 实测验证章节：每章附复杂度对比表、CPython 底层陷阱与力扣面试详解。",
     "guide_breadcrumb_group": "实战攻略与面试专题",
     "guide_back_to_hub": "← 返回紫枫 AI 实战教学网首页",
-    "guide_takeaways_heading": "读完本攻略你将立刻掌握",
+    "guide_takeaways_heading": "本攻略核心结论与核查范围",
     "guide_diagram_heading": "核心路线与架构总览图",
     "guide_comparison_heading": "核心方案与规格完整对比表",
     "guide_roadmap_heading": "阶段实战排期与核查门禁",
@@ -251,6 +251,21 @@ UI_ZH_CN: dict[str, Any] = {
     "guide_fb_question": "这篇实战攻略对你有帮助吗？",
     "guide_qa_heading": "对本攻略重点或实战细节有疑问？前往紫枫 Facebook 学习群交流",
     "guide_qa_body": "为保持阅读版面纯净、杜绝垃圾广告，本攻略的技术提问与勘误反馈统一集中于官方 Facebook 学习问答群。点击下方按钮可先一键复制标准提问模板，方便大家更快协助定位问题！",
+    "learn_eeat_author_prefix": "作者与主编：",
+    "learn_eeat_env_label": "验证环境：",
+    "learn_eeat_env_dsa": "Python 3.12 · unittest 实测输出验证",
+    "learn_eeat_env_book": "Python 3.12 零依赖示例 · test_ai_examples 验证",
+    "learn_eeat_env_algo_traps": "Python 3.12 · AST 扫描与复杂度实测",
+    "learn_eeat_env_claude_certs": "官方考纲与公开说明汇总校对（不含考题泄露）",
+    "learn_eeat_env_interview": "公开工程案例汇总与系统设计拆解",
+    "learn_eeat_scope_note": "实现源码与输出均按本章指定版本实测或对照一手文档核校；适用边界与限制请见各节说明。",
+    "learn_eeat_footer_heading": "关于作者与勘误反馈",
+    "learn_eeat_footer_bio_html": (
+        '由 <a href="https://ai-purplemaple.com/about.html">王紫枫（紫枫 / Purple Maple）</a> 编写并维护。'
+        '全站教程源码公开于 <a href="https://github.com/tbpfs/learning" target="_blank" rel="noopener noreferrer">GitHub</a>；'
+        '如发现代码错漏或推导问题，欢迎通过 <a href="https://ai-purplemaple.com/contact.html">联系窗口</a> 反馈。'
+    ),
+    "learn_related_articles_heading": "延伸实战：主站工程长文剖析",
 }
 
 YOUTUBE_ZH_CN: dict[str, dict[str, Any]] = {
@@ -854,7 +869,7 @@ CHAPTERS_ZH_CN: tuple[ChapterSpec, ...] = (
         short_title="哈希表与二叉搜索树",
         title="哈希表与二叉搜索树（Hash Table & Binary Search Tree）",
         complexity="哈希表平均读写 O(1) ・ 平衡二叉搜索树查找/插入 O(log n) ・ 中序遍历 O(n)",
-        summary="掌握面试出场率最高的哈希冲突解决（拉链法 Separate Chaining）与两数之和 O(n) 秒杀技巧，并手写二叉搜索树（BST）与中序递增遍历。",
+        summary="掌握面试出场率最高的哈希冲突解决（拉链法 Separate Chaining）与两数之和 O(n) 高频线性时间解法，并手写二叉搜索树（BST）与中序递增遍历。",
         concepts=(
             "哈希表（Hash Table / Python dict）：借助哈希函数将键映射到桶下标，实现平均 O(1) 极速检索；当不同键落入同一桶位发生冲突（Collision）时，常用拉链法（Separate Chaining）或开放寻址法（Open Addressing）化解。经典面试题两数之和（Two Sum）正是利用哈希表以空间换时间，将 O(n²) 降为单次扫描 O(n)。",
             "二叉搜索树（Binary Search Tree, BST）：满足「左子树全部节点 < 根节点 < 右子树全部节点」结构不变量的树形结构。在树高平衡时查找与插入均为 O(log n)，且执行「左 -> 根 -> 右」中序遍历（In-order Traversal）即可在 O(n) 内直接输出升序序列。",

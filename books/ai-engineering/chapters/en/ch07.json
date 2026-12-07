@@ -10,7 +10,7 @@
   "summary": "When agents can read files, call APIs, and run mutations, indirect prompt injection becomes a critical vulnerability. Build least-privilege RBAC role gates, injection detectors, and Human-in-the-Loop approval checkpoints.",
   "aeo_capsule": "<strong>Multi-Agent Defense-in-Depth</strong> combines <code>detect_prompt_injection</code> untrusted-content scanning, <code>SafetyPolicyGate</code> least-privilege RBAC allowlists, and fail-closed <code>HITL</code> human approval gates for <code>HIGH_RISK_TOOLS</code> so even bypassed filters cannot trigger destructive actions.",
   "reading_minutes": 18,
-  "lastmod": "2026-11-28",
+  "lastmod": "2026-12-07",
   "example_file": "examples/ai_ch07_multi_agent_guard.py",
   "keywords": [
     "Multi-Agent",

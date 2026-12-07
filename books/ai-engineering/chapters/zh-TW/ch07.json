@@ -10,7 +10,7 @@
   "summary": "當 Agent 拿到讀檔、寄信與寫庫權限，一句間接注入就可能釀成資安事故。設計最小權限角色矩陣、注入特徵掃描與高風險操作人工審批閘門（Human-in-the-Loop）。",
   "aeo_capsule": "<strong>Multi-Agent 縱深防禦架構</strong>結合 <code>detect_prompt_injection</code> 不可信資料掃描、<code>SafetyPolicyGate</code> 最小權限 RBAC 角色白名單，以及針對 <code>HIGH_RISK_TOOLS</code> 強制觸發的 <code>HITL</code> 人工審批閘門，即使內容過濾遭到繞過仍能鎖死破壞半徑。",
   "reading_minutes": 18,
-  "lastmod": "2026-11-28",
+  "lastmod": "2026-12-07",
   "example_file": "examples/ai_ch07_multi_agent_guard.py",
   "keywords": [
     "Multi-Agent",

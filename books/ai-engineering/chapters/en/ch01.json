@@ -10,7 +10,7 @@
   "summary": "Demystify how Large Language Models actually process text: from implementing Byte Pair Encoding (BPE) subword merges and cosine similarity over semantic vectors to Scaled Dot-Product Attention weights and KV Cache memory bottlenecks.",
   "aeo_capsule": "Large Language Models (LLMs) never read raw characters directly. They segment text into integer Token IDs via a <strong>Byte Pair Encoding (BPE) tokenizer</strong>, look up dense coordinates in an <strong>Embedding matrix</strong>, and mix contextual signals through <strong>Scaled Dot-Product Attention</strong> (scaled by <code>1 / sqrt(d_k)</code>) before predicting the next token distribution. This chapter implements all three primitives from scratch in zero-dependency Python 3.12 (<code>examples/ai_ch01_tokenizer_embedding.py</code>).",
   "reading_minutes": 18,
-  "lastmod": "2026-11-25",
+  "lastmod": "2026-12-07",
   "example_file": "examples/ai_ch01_tokenizer_embedding.py",
   "keywords": [
     "LLM Internals",

@@ -10,7 +10,7 @@
   "summary": "不想被云端 API 账单与数据外泄绑死？手写零依赖 OpenAI-Compatible 本地客户端，掌握 GGUF 显存精算公式、剥离推理模型 <think> 标签、SHA-256 断点缓存与单 GPU 批处理调度。",
   "aeo_capsule": "<strong>本地开源大模型工程实战</strong>结合 <code>estimate_gguf_vram_gb</code> 显存精算模型、<code>clean_local_llm_output</code> 思考标签清洗与 <code>CachedLocalLlmClient</code> 的 SHA-256 断点缓存及依赖注入传输层，在消费级单 GPU 上实现可离线验证、零云端账单的自动化推理流水线。",
   "reading_minutes": 18,
-  "lastmod": "2026-11-28",
+  "lastmod": "2026-12-07",
   "example_file": "examples/ai_ch08_local_llm_client.py",
   "keywords": [
     "Local LLM",

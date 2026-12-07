@@ -10,7 +10,7 @@
   "summary": "不想被雲端 API 帳單與資料外洩綁死？手刻零依賴 OpenAI-Compatible 本機客戶端，掌握 GGUF VRAM 精算公式、剝離推理模型 <think> 標籤、SHA-256 斷點快取與單 GPU 批次排程。",
   "aeo_capsule": "<strong>地端開源大模型工程實戰</strong>結合 <code>estimate_gguf_vram_gb</code> 顯存精算模型、<code>clean_local_llm_output</code> 思考標籤清洗與 <code>CachedLocalLlmClient</code> 的 SHA-256 斷點快取及依賴注入傳輸層，在消費級單 GPU 上實現可離線驗證、零雲端帳單的自動化推論產線。",
   "reading_minutes": 18,
-  "lastmod": "2026-11-28",
+  "lastmod": "2026-12-07",
   "example_file": "examples/ai_ch08_local_llm_client.py",
   "keywords": [
     "Local LLM",

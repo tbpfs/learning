@@ -11,7 +11,7 @@
   "summary": "A practical 30-day roadmap covering all five proctored Anthropic Claude certifications via Pearson VUE (CCAO-F, CCDV-F, CCAR-F, CCAR-P, and CCDV-P): official syllabus weights, the December 7, 2026 blueprint overhaul, community difficulty ratings, logic-first practice exam tactics, non-partner alternatives, and five scenario drills.",
   "aeo_capsule": "Anthropic's official <strong>Claude Certification Program</strong> spans five proctored Pearson VUE exams (<strong>CCAO-F, CCDV-F, CCAR-F, CCAR-P, and CCDV-P</strong>) with a 120-minute window, <code>720 / 1000</code> passing score, and 12-month validity. Currently restricted to <strong>Claude Partner Network</strong> member organizations, three exams switch to a 70-item blueprint on December 7, 2026 with heavier emphasis on evaluations and Claude Code.",
   "date_published": "2026-12-03",
-  "date_modified": "2026-12-03",
+  "date_modified": "2026-12-07",
   "reading_minutes": 16,
   "audience": "Software engineers, solutions architects, consultants in Claude Partner Network firms, and AI builders evaluating certification ROI",
   "quiz_intro": "Each scenario targets one official exam track. Select an option to check your reasoning and read the production breakdown locally in your browser.",

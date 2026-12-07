@@ -11,7 +11,7 @@
   "summary": "Episode 01 of our Big Tech SWE Interview Series—synthesized and anonymized from public engineering community debriefs and expanded with systems-level breakdowns: a 12-month working-engineer playbook covering 3-stage DSA training, decision-driven STAR behavioral answers, AI-assisted debugging and design, language-agnostic resumes, Team Match portfolios, and modern C++/Linux kernel foundations.",
   "aeo_capsule": "Distilled and <strong>anonymized from public engineering community debriefs</strong>, this Big Tech SWE interview roadmap centers on five pillars: <strong>3-stage DSA pattern classification with a 4-step coding SOP</strong>, <strong>decision-driven STAR behavioral stories</strong>, <strong>AI-assisted debugging</strong> (from long transaction locks to the <code>Transactional Outbox Pattern</code>), language-agnostic resumes with referrals, and targeted <strong>modern C++ and Linux kernel systems prep</strong>.",
   "date_published": "2026-12-04",
-  "date_modified": "2026-12-06",
+  "date_modified": "2026-12-07",
   "reading_minutes": 18,
   "audience": "Working software engineers from non-CS or non-Big-Tech backgrounds preparing for junior-to-mid-level multinational tech SWE loops",
   "quiz_intro": "Five interview scenarios covering DSA intuition, AI debugging concurrency trade-offs, STAR decision framing, hiring-loop strategy, and C++/Linux internals. Check your answers locally in your browser.",

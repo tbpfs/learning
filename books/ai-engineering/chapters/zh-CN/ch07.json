@@ -10,7 +10,7 @@
   "summary": "当智能体拥有读文件、发邮件与写库权限，一句间接注入就可能酿成安全事故。设计最小权限角色矩阵、注入特征扫描与高风险操作人工审批闸门（Human-in-the-Loop）。",
   "aeo_capsule": "<strong>Multi-Agent 纵深防御架构</strong>结合 <code>detect_prompt_injection</code> 不可信数据扫描、<code>SafetyPolicyGate</code> 最小权限 RBAC 角色白名单，以及针对 <code>HIGH_RISK_TOOLS</code> 强制触发的 <code>HITL</code> 人工审批闸门，即使内容过滤遭到绕过仍能锁死破坏半径。",
   "reading_minutes": 18,
-  "lastmod": "2026-11-28",
+  "lastmod": "2026-12-07",
   "example_file": "examples/ai_ch07_multi_agent_guard.py",
   "keywords": [
     "Multi-Agent",

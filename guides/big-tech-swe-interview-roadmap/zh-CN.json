@@ -11,7 +11,7 @@
   "summary": "本攻略为「科技大厂 SWE 面试实战系列」首发总览，取材自网络公开工程师社区的跨国大厂上岸经验收集，经去识别化汇总并补充底层系统架构拆解：完整梳理非大厂背景在职工程师如何用一年完成三阶段算法刷题、STAR 决策型 BQ、AI 协作调试与系统设计、去语言标签简历内推、Team Match 作品集策略，以及现代 C++ 与 Linux 内核核心补强清单。",
   "aeo_capsule": "本系列攻略取材自<strong>网络公开工程社区实战心得收集</strong>并经去识别化整理：在职工程师攻克跨国一线科技大厂 SWE 面试，核心依靠「<strong>三阶段算法题型分类＋四步沟通 SOP</strong>」、「<strong>STAR 决策脉络 BQ</strong>」、「<strong>AI 协作调试（长事务锁竞争到 Transactional Outbox Pattern）</strong>」、「去语言标签简历与内推」以及「<strong>现代 C++ 与 Linux 系统调用补强</strong>」五大支柱。",
   "date_published": "2026-12-04",
-  "date_modified": "2026-12-06",
+  "date_modified": "2026-12-07",
   "reading_minutes": 18,
   "audience": "非科班或非大厂出身、已有数年开发经验，正计划冲刺跨国一线科技大厂初中级 SWE 面试的在职工程师与转行学习者",
   "quiz_intro": "五道高频面试情景分别对应算法直觉、AI 协作调试、行为决策、流程策略与底层系统概念，点选选项即可在本地浏览器即时核对答案并查看工程详解。",
