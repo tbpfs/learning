@@ -5581,7 +5581,10 @@ def render_chapter_page(
     home_href = page_root_href(locale_code, None)
 
     short_t = chapter_short_title(ch)
-    raw_ch_title = ui["chapter_title_tpl"].format(badge=ch.badge, title=ch.title, short_title=short_t)
+    if locale_code == "zh-Hant" and ch.id == "ch01":
+        raw_ch_title = "Python 陣列教學：list、array 與 NumPy 差別、用法與複雜度圖解"
+    else:
+        raw_ch_title = ui["chapter_title_tpl"].format(badge=ch.badge, title=ch.title, short_title=short_t)
     raw_ch_desc = ui["chapter_desc_tpl"].format(badge=ch.badge, title=ch.title, short_title=short_t, summary=ch.summary)
     if locale_code == "en" and len(raw_ch_desc) > 155:
         cut = raw_ch_desc[:154].rsplit(" ", 1)[0].rstrip(",;:- ")

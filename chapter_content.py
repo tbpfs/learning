@@ -82,7 +82,7 @@ CHAPTERS: tuple[ChapterSpec, ...] = (
         badge="Ch.01",
         title="Python 陣列（list）與單向鏈結串列（Array & Singly Linked List）",
         complexity="頭部插入 O(1) ・ 尾部附加 / 搜尋 / 刪除 / 原地反轉 O(n)",
-        summary="完整解析 Python 陣列（list 動態陣列）與單向鏈結串列（Linked List）的連續記憶體配置、索引 O(1) 存取與指標串接差異，附 Python 3.12 Generic 實作與 O(1) 空間原地反轉。",
+        summary="一句話搞懂 Python 陣列：日常用 list（動態陣列，索引 O(1)）、省記憶體純數值用 array.array、矩陣運算用 NumPy！完整比較陣列與單向鏈結串列時間複雜度、Python 3.12 範例與 O(1) 原地反轉。",
         concepts=(
             "連續記憶體 vs. 指標串接：陣列（Array / Python list）透過連續記憶體區塊支援 O(1) 隨機索引存取，但在頭部或中間插入元素需搬移後續元素（O(n)）；單向鏈結串列（Singly Linked List）則以 Node 節點與 next 指標動態串接，在已知頭節點時可於 O(1) 時間完成頭部插入（prepend）。",
             "白板題必考「原地反轉（In-place Reverse）」：透過 prev、curr、nxt 三個指標迭代翻轉 next 指向，不需額外建立新串列，空間複雜度嚴格控制在 O(1)，是軟體工程師面試最常出現的基礎題型。",
@@ -103,7 +103,10 @@ CHAPTERS: tuple[ChapterSpec, ...] = (
             "雙指標演算法",
         ),
         deep_intro=(
-            "在學習所有進階演算法之前，軟體工程師必須先建立清晰的「記憶體物理模型」。"
+            "【一句話速解 Python 陣列】Python 沒有像 C/Java 那樣的固定長度原生陣列語法："
+            "日常開發與面試刷題直接用內建動態陣列 list（隨機索引 O(1)、尾端 append 均攤 O(1)）；"
+            "需要極致省記憶體存放單一數值型態時用標準庫 array.array；大量矩陣與向量運算則改用 NumPy ndarray。"
+            "理解語法選型後，在學習所有進階演算法之前，軟體工程師必須先建立清晰的「記憶體物理模型」。"
             "電腦記憶體可視為一排編號連續的儲物櫃：陣列（Array）要求一次租下連續 N 個櫃位，"
             "因此只要知道起始位址（Base Address）與元素大小，CPU 就能用簡單的乘法與加法在 O(1) 常數時間內直接跳到第 i 個元素；"
             "然而一旦要在陣列最前面插入新資料，就必須把後面所有元素往後挪動一格，造成 O(n) 的搬移成本。"
