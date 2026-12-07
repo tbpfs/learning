@@ -196,8 +196,8 @@ class TestLearningExamples(unittest.TestCase):
             expected_idx_ads = len(CHAPTERS) if ENABLE_MANUAL_AD_SLOTS else 0
             self.assertEqual(html_text.count('class="ad-slot-card"'), expected_idx_ads)
             self.assertEqual(html_text.count('data-ad-slot="1673180799"'), expected_idx_ads)
-            self.assertEqual(html_text.count('<details class="code-accordion"'), len(CHAPTERS))
-            self.assertEqual(html_text.count('<details class="code-accordion" open>'), 1)
+            self.assertEqual(html_text.count('<details class="output-preview"'), len(CHAPTERS))
+            self.assertEqual(html_text.count('<details class="output-preview" open>'), 1)
             self.assertEqual(html_text.count('<details class="deep-dive-callout">'), len(CHAPTERS))
             self.assertIn('<details class="study-guide-accordion">', html_text)
             self.assertIn("Privacy Policy", html_text)

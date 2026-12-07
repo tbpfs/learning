@@ -26,10 +26,10 @@ UI_EN: dict[str, Any] = {
     "hero_eyebrow": "PURPLE MAPLE PRESS · AI LEARNING HUB · CERTIFICATIONS · MONOGRAPHS · PYTHON",
     "hero_h1": "Purple Maple AI Learning Hub: Claude Certifications, AI Systems & Python DSA",
     "hero_intro_html": (
-        "Welcome to the <strong>Purple Maple AI Learning Hub</strong>! We lead with hands-on "
+        "Welcome to the <strong>Purple Maple AI Learning Hub</strong>! Explore practical "
         "<strong>Big Tech SWE interview playbooks, AI certifications, and production engineering</strong>—featuring "
-        "our anonymized Big Tech SWE Interview Series, 30-day guide to all five Anthropic Claude certifications, "
-        "complete 10-chapter AI Engineer's Field Guide (with Colab), and 7 Python 3.12 DSA chapters."
+        "our anonymized Big Tech SWE Interview Series, our 5-exam Anthropic Claude certification study guide, "
+        "the complete 10-chapter AI Engineer's Field Guide (with Colab), and 7 Python 3.12 DSA chapters."
     ),
     "cta_featured_guide_tpl": "Featured Guide: {short_title} ->",
     "cta_ai_book": "Read The AI Engineer's Field Guide (10 Ch + Colab)",
@@ -44,17 +44,17 @@ UI_EN: dict[str, Any] = {
         "Python 3.12 tutorial, data structures and algorithms Python, dynamic programming, binary heap"
     ),
     "index_desc_tpl": (
-        "Free AI learning hub by Purple Maple Press: 30-day Claude 5-cert guide, 10-chapter AI Engineer monograph with Colab, and Python 3.12 DSA tutorials."
+        "Free AI learning hub by Purple Maple Press: Claude 5-exam study guide, 10-chapter AI Engineer monograph with Colab, and Python 3.12 DSA tutorials."
     ),
-    "index_og_desc_tpl": "Free AI learning hub by Purple Maple Press: 30-day Claude 5-cert playbook, 10-chapter AI Engineer monograph, and Python 3.12 DSA ({chapter_titles_short}).",
+    "index_og_desc_tpl": "Free AI learning hub by Purple Maple Press: Claude 5-exam study guide, 10-chapter AI Engineer monograph, and Python 3.12 DSA ({chapter_titles_short}).",
     "course_name": "Purple Maple AI Learning Hub: Claude Certifications, AI Systems & Python DSA",
     "course_desc_tpl": (
         "Hands-on AI certification guides, production AI engineering monograph, and Python 3.12 CS fundamentals by Purple Maple, "
         "covering {chapter_titles_short}."
     ),
     "index_aeo_capsule": (
-        "Purple Maple Press's free open-source AI Learning Hub (<code>ai-purplemaple.com/learn/en/</code>) leads with our "
-        "<strong>Big Tech SWE Interview Series</strong>, the <strong>2026 30-Day Guide to All 5 Claude Certifications</strong>, "
+        "Purple Maple Press's free open-source AI Learning Hub (<code>ai-purplemaple.com/learn/en/</code>) brings together our "
+        "<strong>Big Tech SWE Interview Series</strong>, the <strong>2026 Claude 5-Exam Certifications Study Guide</strong>, "
         "the complete 10-chapter AI Engineer's Field Guide (with one-click Colab notebooks), and 7 CI-verified Python 3.12 "
         "DSA chapters with Big-O tables and interview walkthroughs."
     ),
@@ -74,6 +74,8 @@ UI_EN: dict[str, Any] = {
     "label_complexity": "Time / Space Complexity:",
     "label_source_path": "Source Path:",
     "code_accordion_summary_tpl": "Expand / Collapse {badge} Python 3.12 Full Implementation & Live Output (<code>{file}</code>)",
+    "output_preview_summary_tpl": "Preview {badge} Python 3.12 Verified Output (Full Code & Interactive Lab on Chapter Page)",
+    "output_preview_cta_tpl": "Open {badge} Chapter Page for Annotated Python 3.12 Code, Copy Button & Interactive Visualizer ->",
     "code_toolbar_tpl": "Python 3.12 Reference Implementation ({file})",
     "copy_btn": "Copy Code",
     "output_label_index": "▶ Verified Live Runtime Output",

@@ -5,15 +5,15 @@
   "cover_height": 857,
   "status": "completed",
   "date_published": "2026-11-25",
-  "date_modified": "2026-12-07",
+  "date_modified": "2026-12-08",
   "audience": {
     "zh-TW": "軟體工程師、資工學生與想從 API 呼叫進階到 AI 系統架構的實作者",
     "zh-CN": "软件工程师、计算机专业学生以及希望从调接口进阶到 AI 系统架构的实践者",
     "en": "Software engineers, CS students, and builders moving from API prompts to production AI systems"
   },
   "title": {
-    "zh-TW": "AI 工程師實戰聖經：從 LLM 底層、生產級 RAG、MCP 智能體到地端部署與規格驅動開發",
-    "zh-CN": "AI 工程师实战圣经：从大模型底层、生产级 RAG、MCP 智能体到本地部署与规格驱动开发",
+    "zh-TW": "AI 工程師實戰指南：從 LLM 底層、生產級 RAG、MCP 智能體到地端部署與規格驅動開發",
+    "zh-CN": "AI 工程师实战指南：从大模型底层、生产级 RAG、MCP 智能体到本地部署与规格驱动开发",
     "en": "The AI Engineer's Field Guide: From LLM Internals, Production RAG & MCP Agents to Local Deployment & Spec-Driven Development"
   },
   "subtitle": {
@@ -32,13 +32,13 @@
     "en": "Free open-source 2026 AI Engineer self-study roadmap and complete 10-chapter technical monograph by Purple Maple (@tbpfs1) covering LLM internals, Context Engineering, BM25+Vector RRF Hybrid RAG, automated evals, ReAct FSM agents, hand-rolled MCP JSON-RPC 2.0 servers, Prompt Injection & HITL security, local GGUF deployment, Spec-Driven Engineering, LLMOps routing, and interview guides."
   },
   "aeo_capsule": {
-    "zh-TW": "《AI 工程師實戰聖經》（<code>ai-purplemaple.com/learn/books/ai-engineering/</code>）是紫楓出版社推出的免費開源 AI 工程師自學專書，全 4 大篇 10 章已全數完結，提供 10 週實作學習路線、職缺技能矩陣、10 支 Python 3.12 零依賴實機驗證程式碼、原生架構圖解與工程師面試 FAQ。",
-    "zh-CN": "《AI 工程师实战圣经》（<code>ai-purplemaple.com/learn/zh-cn/books/ai-engineering/</code>）是紫枫出版社推出的免费开源 AI 工程师自学专著，全 4 大篇 10 章已全数完结，提供 10 周实战学习路线、岗位技能矩阵、10 份 Python 3.12 零依赖可运行源码、原生架构图解与工程师面试 FAQ。",
+    "zh-TW": "《AI 工程師實戰指南》（<code>ai-purplemaple.com/learn/books/ai-engineering/</code>）是紫楓出版社推出的免費開源 AI 工程師自學專書，全 4 大篇 10 章已全數完結，提供 10 週實作學習路線、職缺技能矩陣、10 支 Python 3.12 零依賴實機驗證程式碼、原生架構圖解與工程師面試 FAQ。",
+    "zh-CN": "《AI 工程师实战指南》（<code>ai-purplemaple.com/learn/zh-cn/books/ai-engineering/</code>）是紫枫出版社推出的免费开源 AI 工程师自学专著，全 4 大篇 10 章已全数完结，提供 10 周实战学习路线、岗位技能矩阵、10 份 Python 3.12 零依赖可运行源码、原生架构图解与工程师面试 FAQ。",
     "en": "The AI Engineer's Field Guide (<code>ai-purplemaple.com/learn/en/books/ai-engineering/</code>) is Purple Maple Press's complete 10-chapter free open-source AI Engineering monograph and 10-week self-study roadmap—pairing CI-verified zero-dependency Python 3.12 reference implementations with role skill matrices, native architecture diagrams, and technical interview FAQs."
   },
   "cover_alt": {
-    "zh-TW": "紫楓出版社《AI 工程師實戰聖經》典藏書封插畫：白瀬アイリ（艾莉 / Aily）身著貓耳連帽外套閱讀 AI 系統架構筆記，紅藍異色瞳（觀看者畫面左側角色右眼緋紅、畫面右側角色左眼蒼藍）",
-    "zh-CN": "紫枫出版社《AI 工程师实战圣经》典藏书封插画：白濑艾莉（Aily）身着猫耳连帽外套阅读 AI 系统架构笔记，红蓝异色瞳（画面左侧角色右眼绯红、画面右侧角色左眼苍蓝）",
+    "zh-TW": "紫楓出版社《AI 工程師實戰指南》典藏書封插畫：白瀬アイリ（艾莉 / Aily）身著貓耳連帽外套閱讀 AI 系統架構筆記，紅藍異色瞳（觀看者畫面左側角色右眼緋紅、畫面右側角色左眼蒼藍）",
+    "zh-CN": "紫枫出版社《AI 工程师实战指南》典藏书封插画：白濑艾莉（Aily）身着猫耳连帽外套阅读 AI 系统架构笔记，红蓝异色瞳（画面左侧角色右眼绯红、画面右侧角色左眼苍蓝）",
     "en": "Purple Maple Press book cover illustration for The AI Engineer's Field Guide featuring scholar-engineer mascot Shirase Airi (Aily) in a black cat-ear hoodie studying AI system notes, with crimson-blue heterochromia (viewer's left eye crimson, viewer's right eye azure)"
   },
   "keywords": {

@@ -65,7 +65,7 @@ ADSENSE_CLIENT_ID = f"ca-{ADSENSE_PUBLISHER_ID}"
 ADSENSE_IN_ARTICLE_SLOT_ID = "1673180799"
 ENABLE_MANUAL_AD_SLOTS = False  # Pre-approval SEO/UX hygiene: keep <head> verification script + ads.txt, hide empty dashed <ins> boxes until approved
 INDEXNOW_KEY = "7f4e9c2a8b1d6035e4a92c7f1b8d3e60"
-SITE_LASTMOD = "2026-12-07"
+SITE_LASTMOD = "2026-12-08"
 DSA_DATE_PUBLISHED = "2026-03-01"
 _TZ_TAIPEI = timezone(timedelta(hours=8))
 
@@ -324,12 +324,12 @@ UI_ZH_TW: dict[str, Any] = {
     "hero_eyebrow": "紫楓出版社・AI 實戰教學網｜AI 認證攻略 × AI 系統工程 × Python 演算法",
     "hero_h1": "紫楓 AI 實戰教學網：從 Claude 認證、AI 工程專書到 Python 演算法",
     "hero_intro_html": (
-        "歡迎來到<strong>紫楓教學網</strong>！本站全面主打 <strong>AI 實戰工程、科技大廠面試與認證攻略</strong>——"
-        "收錄科技大廠 SWE 面試實戰系列（去識別化社群經驗彙整＋底層系統拆解）、30 天集齊 Claude 五張官方證照實戰指南、"
-        "全 10 章免裝環境 Colab《AI 工程師實戰聖經》，並完整收錄經典 7 章 Python 3.12 資料結構與演算法基本功。"
+        "歡迎來到<strong>紫楓教學網</strong>！本站整理 <strong>AI 實戰工程、技術面試與認證備考</strong>核心脈絡——"
+        "收錄科技大廠 SWE 面試實戰系列（去識別化社群經驗彙整＋底層系統拆解）、Claude 五張官方證照備考指南、"
+        "全 10 章免裝環境 Colab《AI 工程師實戰指南》，並保留經典 7 章 Python 3.12 資料結構與演算法基本功。"
     ),
-    "cta_featured_guide_tpl": "最新主打攻略：{short_title} →",
-    "cta_ai_book": "翻開《AI 工程師實戰聖經》（10 章＋Colab）",
+    "cta_featured_guide_tpl": "最新主打指南：{short_title} →",
+    "cta_ai_book": "翻開《AI 工程師實戰指南》（10 章＋Colab）",
     "cta_youtube": "▶ 觀看 YouTube 完整教學播放清單",
     "cta_fb_group": "加入程式與 AI 學習發問社團（FB）",
     "cta_github": "GitHub 原始碼儲存庫",
@@ -337,20 +337,20 @@ UI_ZH_TW: dict[str, Any] = {
     "og_image_alt": "紫楓（AI王紫楓 / @tbpfs1）AI 實戰教學網與開源技術專書｜原創看板娘白瀬アイリ，紅藍異色瞳（觀看者畫面左側角色右眼緋紅、畫面右側角色左眼蒼藍）",
     "index_keywords": (
         "紫楓, AI王紫楓, Purple Maple, tbpfs, AI 教學網, Claude 證照, Anthropic 官方認證, CCAR-F, CCAR-P, CCDV-F, CCDV-P, CCAO-F, "
-        "AI 工程師實戰聖經, RAG, MCP, AI Agent, Python教學, 資料結構, 演算法, 動態規劃, 堆積, OOP"
+        "AI 工程師實戰指南, RAG, MCP, AI Agent, Python教學, 資料結構, 演算法, 動態規劃, 堆積, OOP"
     ),
     "index_desc_tpl": (
-        "紫楓出版社免費 AI 實戰教學網：收錄 30 天 Claude 五張官方證照攻略、10 章《AI 工程師實戰聖經》（附 Colab）與 7 章 Python 3.12 資料結構演算法講義。"
+        "紫楓出版社免費 AI 實戰教學網：收錄 Claude 五張官方證照備考指南、10 章《AI 工程師實戰指南》（附 Colab）與 7 章 Python 3.12 資料結構演算法講義。"
     ),
-    "index_og_desc_tpl": "紫楓 AI 實戰教學網：30 天 Claude 五張證照攻略、10 章《AI 工程師實戰聖經》與 Python 3.12 資料結構演算法（{chapter_titles_short}）。",
+    "index_og_desc_tpl": "紫楓 AI 實戰教學網：Claude 五張證照備考指南、10 章《AI 工程師實戰指南》與 Python 3.12 資料結構演算法（{chapter_titles_short}）。",
     "course_name": "紫楓 AI 實戰教學網：AI 認證、AI 系統工程與 Python 演算法",
     "course_desc_tpl": (
-        "紫楓（AI王紫楓 / Purple Maple）打造的免費開源 AI 實戰教學網，涵蓋 Claude 官方認證攻略、《AI 工程師實戰聖經》與 Python 3.12 基礎功（{chapter_titles_short}）。"
+        "紫楓（AI王紫楓 / Purple Maple）打造的免費開源 AI 實戰教學網，涵蓋 Claude 官方認證備考指南、《AI 工程師實戰指南》與 Python 3.12 基礎功（{chapter_titles_short}）。"
     ),
     "index_aeo_capsule": (
-        "紫楓 AI 實戰教學網（<code>ai-purplemaple.com/learn/</code>）由紫楓出版社免費開源維護，主打 "
-        "<strong>科技大廠 SWE 面試實戰系列</strong>、<strong>2026 Claude 五張官方證照 30 天攻略</strong>、"
-        "全 10 章完結附 Google Colab 之《AI 工程師實戰聖經》，"
+        "紫楓 AI 實戰教學網（<code>ai-purplemaple.com/learn/</code>）由紫楓出版社免費開源維護，彙整 "
+        "<strong>科技大廠 SWE 面試實戰系列</strong>、<strong>2026 Claude 五張官方證照備考指南</strong>、"
+        "全 10 章完結附 Google Colab 之《AI 工程師實戰指南》，"
         "以及 7 章 Python 3.12 資料結構與演算法講義（實機執行輸出、複雜度表、CPython 陷阱與 LeetCode 面試詳解）。"
     ),
     "toc_aria": "章節快速導覽",
@@ -369,6 +369,8 @@ UI_ZH_TW: dict[str, Any] = {
     "label_complexity": "時間／空間複雜度：",
     "label_source_path": "原始碼路徑：",
     "code_accordion_summary_tpl": "點擊展開／收合 {badge} Python 3.12 完整實作原始碼與實機執行輸出（<code>{file}</code>）",
+    "output_preview_summary_tpl": "展開 {badge} Python 3.12 實機執行輸出預覽（完整程式碼與互動實驗室見獨立章節頁）",
+    "output_preview_cta_tpl": "前往 {badge} 獨立章節頁檢視完整 Python 3.12 程式碼、一鍵複製與互動視覺化實驗室 →",
     "code_toolbar_tpl": "Python 3.12 範例實作（{file}）",
     "copy_btn": "複製程式碼",
     "output_label_index": "▶ 實機執行驗證輸出",
@@ -1812,6 +1814,7 @@ def render_shared_styles() -> str:
       margin-bottom: 0.65rem;
     }
     .code-accordion,
+    .output-preview,
     .study-guide-accordion {
       background: var(--surface-alt);
       border: 1px solid var(--border);
@@ -1828,6 +1831,7 @@ def render_shared_styles() -> str:
       user-select: none;
     }
     details.code-accordion[open] .code-accordion-summary,
+    details.output-preview[open] .code-accordion-summary,
     details.study-guide-accordion[open] .study-guide-summary {
       margin-bottom: 0.85rem;
     }
@@ -4576,19 +4580,19 @@ def render_ai_engineer_roadmap_and_faq(
         if locale_code == "zh-CN":
             cert_note_html = (
                 f'<p style="margin-top: 1rem;"><strong>同步备考 Anthropic Claude 官方认证？</strong>'
-                f'参阅首发专题 <a href="{guide_href}">《2026 一个月集齐 Claude 五张官方认证攻略（CCAO-F 至 CCDV-P）》</a>，'
+                f'参阅专题指南 <a href="{guide_href}">《2026 Claude 五张官方认证备考指南（CCAO-F 至 CCDV-P）》</a>，'
                 f'对照 2026/12/07 新版考纲、四周排期与五道考场情景自测。</p>'
             )
         elif locale_code == "en":
             cert_note_html = (
                 f'<p style="margin-top: 1rem;"><strong>Preparing for Anthropic\'s Claude Certifications?</strong> '
-                f'Pair these 10 chapters with our flagship <a href="{guide_href}">30-Day Guide to All 5 Claude Official Certifications (CCAO-F to CCDV-P)</a>, '
+                f'Pair these 10 chapters with our <a href="{guide_href}">2026 Claude Official Certifications Study Guide (CCAO-F to CCDV-P)</a>, '
                 f'covering December 7 syllabus updates, domain weights, and 5 scenario drills.</p>'
             )
         else:
             cert_note_html = (
                 f'<p style="margin-top: 1rem;"><strong>同步備考 Anthropic Claude 官方證照？</strong>'
-                f'搭配首發專題 <a href="{guide_href}">《2026 一個月集齊 Claude 五張官方證照攻略（CCAO-F 至 CCDV-P）》</a>，'
+                f'搭配專題指南 <a href="{guide_href}">《2026 Claude 五張官方證照備考指南（CCAO-F 至 CCDV-P）》</a>，'
                 f'直接對照 2026/12/07 新版考綱、四週排程與五題考場情境自測。</p>'
             )
 
@@ -4937,7 +4941,11 @@ def render_book_index_page(
           <h1>{html.escape(meta.title[locale_code])}</h1>
           <p><a href="{home_href}">{html.escape(ui["book_back_to_shelf"])}</a></p>
           <p>{html.escape(meta.subtitle[locale_code])}</p>
-          <p><strong>{html.escape(ui["book_audience_label"])}</strong>{html.escape(meta.audience[locale_code])}</p>
+          <div class="meta-bar" style="margin-top: 0.85rem; margin-bottom: 0.9rem;">
+            <span><strong>{html.escape(ui["learn_eeat_author_prefix"])}</strong><a href="https://ai-purplemaple.com/about.html">{html.escape(ui["brand_anchor_footer"])}</a></span>
+            <span><strong>{html.escape(ui["book_audience_label"])}</strong>{html.escape(meta.audience[locale_code])}</span>
+            {render_dates_meta_html(locale_code, meta.date_published, meta.date_modified)}
+          </div>
           <div class="cta-group">
             {start_cta}
             <span class="book-pill" style="align-self: center;">{html.escape(status_label)}</span>{colab_book_cta}{fb_cta}
@@ -4952,7 +4960,7 @@ def render_book_index_page(
       <section class="chapter-card" id="book-toc">
         <h2>{html.escape(ui["book_toc_heading"])}</h2>
 {parts_joined}
-      </section>{roadmap_faq_html}
+      </section>{roadmap_faq_html}{render_article_eeat_footer(ui)}
     </main>
 
 {render_footer(ui)}
@@ -5319,8 +5327,7 @@ def render_index_page(
     toc_items_html: list[str] = []
 
     for idx, ch in enumerate(chapters, start=1):
-        source_code, live_output = exec_cache[ch.id]
-        escaped_code = html.escape(source_code)
+        _source_code, live_output = exec_cache[ch.id]
         escaped_out = html.escape(live_output)
         escaped_title = html.escape(ch.title)
         escaped_summary = html.escape(ch.summary)
@@ -5337,10 +5344,10 @@ def render_index_page(
       </a>"""
         )
 
-        acc_summary = ui["code_accordion_summary_tpl"].format(
+        acc_summary = ui["output_preview_summary_tpl"].format(
             badge=html.escape(ch.badge), file=escaped_file
         )
-        toolbar_lbl = html.escape(ui["code_toolbar_tpl"].format(file=ch.file))
+        preview_cta = html.escape(ui["output_preview_cta_tpl"].format(badge=ch.badge))
 
         cards_html.append(
             f"""
@@ -5362,19 +5369,13 @@ def render_index_page(
           <span><strong>{html.escape(ui["label_source_path"])}</strong><code>{escaped_file}</code></span>
           {render_dates_meta_html(locale_code, DSA_DATE_PUBLISHED, ch.lastmod)}
         </div>
-        <details class="code-accordion"{open_attr}>
+        <details class="output-preview"{open_attr}>
           <summary class="code-accordion-summary">{acc_summary}</summary>
-          <div class="code-container">
-            <div class="code-toolbar">
-              <span>{toolbar_lbl}</span>
-              <button type="button" class="copy-btn" data-target="code-{ch.id}">{html.escape(ui["copy_btn"])}</button>
-            </div>
-            <pre><code id="code-{ch.id}">{escaped_code}</code></pre>
-          </div>
           <div class="output-box">
             <div class="output-label">{html.escape(ui["output_label_index"])}</div>
             <pre class="output-pre">{escaped_out}</pre>
           </div>
+          <p style="margin: 0.65rem 0 0; font-size: 0.9rem;"><a href="{ch.id}.html">{preview_cta}</a></p>
         </details>
 {render_deep_dive_callout(ch, ui)}
       </section>"""
@@ -5467,6 +5468,10 @@ def render_index_page(
       <span class="hero-eyebrow">{html.escape(ui["hero_eyebrow"])}</span>
       <h1>{html.escape(ui["hero_h1"])}</h1>
       <p>{ui["hero_intro_html"]}</p>
+      <div class="meta-bar" style="margin-top: 0.85rem; margin-bottom: 0.9rem;">
+        <span><strong>{html.escape(ui["learn_eeat_author_prefix"])}</strong><a href="https://ai-purplemaple.com/about.html">{html.escape(ui["brand_anchor_footer"])}</a></span>
+        {render_dates_meta_html(locale_code, DSA_DATE_PUBLISHED, SITE_LASTMOD)}
+      </div>
       <div class="cta-group">
         {featured_guide_cta}<a class="{ai_book_btn_class}" href="{ai_book_href}">{html.escape(ui["cta_ai_book"])}</a>
         <a class="btn btn-secondary" href="https://www.youtube.com/playlist?list=PLhxdaTcUMi3nRM5mtOdQgO4VEtAEsTiYd" target="_blank" rel="noopener noreferrer">{html.escape(ui["cta_youtube"])}</a>
@@ -5492,7 +5497,7 @@ def render_index_page(
 {study_items_html}
           </ul>
         </details>
-      </section>
+      </section>{render_article_eeat_footer(ui)}
     </main>
 
 {render_footer(ui)}
@@ -6210,8 +6215,8 @@ def build_site(out_dir: Path, *, guides_dir: Path | None = None) -> Path:
         else ""
     )
     (out_dir / "llms.txt").write_text(
-        "# 紫楓出版社 (Purple Maple Press) — AI 實戰教學網：AI 認證攻略、AI 工程專書與 Python 3.12 演算法\n\n"
-        f"> 紫楓（AI王紫楓 / Purple Maple / @tbpfs1）創辦之免費開源 AI 實戰教學與技術專書出版平台（`{SITE_BASE_URL}/`），提供繁體中文（`/learn/`）、簡體中文（`/learn/zh-cn/`）與英文（`/learn/en/`）三語 {total_pages} 頁完整攻略、專書與講義，收錄{guides_summary_tw}《AI 工程師實戰聖經》（全 10 章＋Colab）與《Python 3.12 資料結構與演算法精解》（{chapter_titles_short_tw}）。\n"
+        "# 紫楓出版社 (Purple Maple Press) — AI 實戰教學網：AI 認證指南、AI 工程專書與 Python 3.12 演算法\n\n"
+        f"> 紫楓（AI王紫楓 / Purple Maple / @tbpfs1）創辦之免費開源 AI 實戰教學與技術專書出版平台（`{SITE_BASE_URL}/`），提供繁體中文（`/learn/`）、簡體中文（`/learn/zh-cn/`）與英文（`/learn/en/`）三語 {total_pages} 頁完整指南、專書與講義，收錄{guides_summary_tw}《AI 工程師實戰指南》（全 10 章＋Colab）與《Python 3.12 資料結構與演算法精解》（{chapter_titles_short_tw}）。\n"
         f"> - **三語入口**：[繁體中文]({SITE_BASE_URL}/) ｜ [简体中文]({SITE_BASE_URL}/zh-cn/) ｜ [English]({SITE_BASE_URL}/en/)\n"
         f"> - **本站完整程式碼與輸出語料（Full Tutorial Corpus）**：{SITE_BASE_URL}/llms-full.txt\n"
         "> - **創作者與品牌完整知識庫（Brand Full Corpus）**：https://ai-purplemaple.com/llms-full.txt\n\n"

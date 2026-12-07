@@ -4,21 +4,21 @@
   "status": "published",
   "badge": "BIG TECH INTERVIEW 02",
   "category_label": "Big Tech SWE Interview Series",
-  "seo_title": "LLM, RAG & AI Agent System Design Interview Guide (2026)",
-  "title": "LLM, RAG & AI Agent System Design Interview (EP.02): ACL Retrieval, Idempotent Agents & Token Math",
+  "seo_title": "LLM, RAG & AI Agent System Design Interview (EP.02)",
+  "title": "LLM, RAG & AI Agent System Design Interview Guide (EP.02): ACL Retrieval, Idempotent Agents & Token Math",
   "short_title": "LLM & Agent System Design (EP.02)",
-  "description": "De-identified 2026 LLM, RAG and AI Agent system design interview guide: ACL hybrid RAG, idempotent FSM agents, LLM gateway, KV cache and 5 drills.",
-  "summary": "Episode 02 of our Big Tech SWE Interview Series—synthesized and anonymized from public AI serving papers, protocol specs, and engineering interview discussions: master the 45-minute AI system design framework across permission-aware hybrid RAG, deterministic FSM + idempotent AI agents, multi-model LLM gateways with PagedAttention/token capacity math, and continuous eval pipelines.",
-  "aeo_capsule": "Compiled and <strong>anonymized from public AI architecture papers and engineering discussions</strong>, 2026 Big Tech AI system design interviews center on four production pillars: <strong>permission-aware hybrid RAG (Pre-Filtering ACL + BM25/Vector RRF + Rerank)</strong>, <strong>deterministic FSM agents with idempotency keys</strong>, <strong>multi-model LLM gateways (Prompt Caching, KV Cache, PagedAttention)</strong>, and <strong>Token capacity math with continuous CI evals</strong>.",
+  "description": "Public, de-identified 2026 guide to LLM, RAG & Agent system design interviews: Pre-Filter ACLs, idempotent FSMs, dual-limit gateways & GPU sizing.",
+  "summary": "AI-era system design rounds have moved far past generic load-balancer sketches. Panels now probe permission-isolated hybrid RAG, bounded agent state machines that will not double-charge users, and candid capacity math linking GPU VRAM with gateway routing. Synthesized from public architecture specs and de-identified interview debriefs, this EP.02 guide turns those demands into a concrete design blueprint backed by runnable scripts.",
+  "aeo_capsule": "Compiled from public specifications and de-identified engineering debriefs, production AI system design hinges on four pillars: (1) Pre-Filtered ACLs combined with BM25 + vector RRF hybrid search; (2) explicit Finite State Machine agent orchestration with bounded step limits and deterministic idempotency keys; (3) dual RPM/TPM token-bucket gateways pairing static-prefix Prompt Caching with tiered model routing (verified in ai_ch10_llmops_router.py to save 40.0% in synthetic routing cost); and (4) golden eval CI gates plus distributed trace observability.",
   "date_published": "2026-12-04",
-  "date_modified": "2026-12-07",
-  "reading_minutes": 20,
-  "audience": "Backend, full-stack, and AI application engineers preparing for senior-grade LLM, RAG, and agentic system design interviews",
-  "quiz_intro": "Five high-stakes AI system design follow-up drills covering enterprise ACL RAG, idempotent agent refunds, KV cache fragmentation, semantic vs. prefix caching, and CI regression evals.",
+  "date_modified": "2026-12-08",
+  "reading_minutes": 10,
+  "audience": "Backend, platform infrastructure, and applied AI engineers preparing for senior AI system design rounds or evaluating cloud vs local inference trade-offs",
+  "quiz_intro": "Five follow-up drills covering enterprise ACL leaks, agent idempotency after 504 timeouts, dual token throttling, single-GPU VRAM limits, and regression evals. Click any option for the architectural breakdown.",
   "section_headings": {
     "diagram": "End-to-End Production LLM, RAG & AI Agent Architecture",
-    "comparison": "Four High-Frequency AI System Design Archetypes & Companion Book Chapters",
-    "roadmap": "4-Week AI System Design Interview Sprint Plan & Gates",
+    "comparison": "Four High-Frequency AI System Design Archetypes & Code Maps",
+    "roadmap": "Four-Week AI System Design Interview Sprint Plan & Gates",
     "pitfalls": "High-Frequency AI System Design Interview Pitfalls",
     "quiz": "Five AI System Design Follow-Up Drills",
     "faq": "Sourcing, Capacity Math & Prep Strategy FAQ"
@@ -32,148 +32,155 @@
     "video": "Video Walkthrough"
   },
   "keywords": [
-    "LLM system design interview",
-    "RAG system design interview",
-    "AI agent system design interview",
-    "permission aware RAG ACL",
-    "idempotent AI agent tools",
-    "LLM gateway architecture",
-    "KV cache PagedAttention",
-    "token capacity estimation",
-    "LLM-as-a-Judge evals",
-    "Purple Maple Press"
+    "AI system design interview",
+    "ACL hybrid RAG",
+    "idempotent AI agent FSM",
+    "LLM gateway rate limit",
+    "PagedAttention KV cache",
+    "tiered model routing",
+    "RAG hallucination evals"
   ],
+  "youtube_video": {
+    "video_id": "Sw0Qz5KUwjY",
+    "title": "2026 Big Tech SWE AI Interview Trilogy Walkthrough: LLM/RAG System Design & AI Code Review",
+    "description": "A 2.5-minute guided walkthrough of our Big Tech SWE Interview Trilogy (EP.01 roadmap, EP.02 LLM/RAG/Agent system design, EP.03 AI code review and brownfield debugging), including a live buggy-vs-fixed AI PR code comparison (Mandarin voiceover with Traditional Chinese captions).",
+    "upload_date": "2026-12-06T22:24:00+08:00",
+    "duration": "PT2M25S",
+    "in_language": "zh-Hant",
+    "playlist_id": "PLX1pSRfTeb3Q",
+    "heading": "Video Walkthrough (2m 25s | Trilogy Overview & Live AI PR Bug Fix)",
+    "intro": "Want a fast visual walkthrough of all three episodes—including the live buggy-vs-fixed invoice API pull request and interactive quiz preview? Watch our 16:9 guide below (Mandarin narration with captions).",
+    "watch_label": "Watch on YouTube: ",
+    "playlist_label": "Open full series playlist ->"
+  },
   "takeaways": [
-    "Transparent sourcing: this playbook synthesizes public inference research, protocol specifications, and anonymized engineering interview patterns—not any single firm's private question bank—enriched with token math and five scenario drills.",
-    "Modern SWE system design moves past URL shorteners: panels test whether you can wrap probabilistic, high-latency LLMs inside deterministic engineering guardrails (ACL enforcement, FSM orchestration, idempotency keys, circuit breakers, and CI evals).",
-    "Enterprise RAG hinges on three non-negotiables: semantic or parent-child chunking, BM25 + dense vector RRF hybrid retrieval with cross-encoder reranking, and index-level Pre-Filtering ACLs so unauthorized documents never reach the prompt.",
-    "Transactional AI agents cannot rely on open-ended ReAct loops: control business state transitions with a deterministic FSM or DAG, bound step count and token spend, and attach deterministic Idempotency Keys to every mutating payment or write tool.",
-    "Capacity planning shifts from raw HTTP QPS to Token throughput and GPU VRAM: separate TTFT from total completion time, understand KV Cache fragmentation and PagedAttention, align static prefixes for Prompt Caching, and enforce RPM + TPM dual rate limits."
+    "Panels probe cross-tenant access before embedding math: Pre-Filtering ACLs before vector/BM25 lookup prevents zero-result leakage and ranking exhaustion.",
+    "Replace unbounded multi-agent feedback loops with explicit Finite State Machines (FSMs), step/cost circuit breakers, and mandatory idempotency keys on writes.",
+    "Tiered model routing (verified at a 40.0% synthetic cost reduction in ai_ch10_llmops_router.py) combined with immutable static prefixes slashes LLM gateway burn safely.",
+    "Candid hardware sizing accounts for dynamic KV Cache alongside weights: ai_ch08_local_llm_client.py calculates 26B Q4 static weights alone at ~16.86 GB, spilling past 12 GB single GPUs into CPU offloading slowdowns.",
+    "Close every architecture round with offline CI golden eval gates (Recall and ungrounded claim audits) plus production distributed traces."
   ],
   "sections": [
     {
       "id": "sec1-ai-sd-framework",
-      "heading": "01. Sourcing Note & The 45-Minute AI System Design Answer Framework",
+      "heading": "1. Framing Any 45-Minute AI System Design Prompt in Four Clear Layers",
       "paragraphs": [
-        "Let us establish our sourcing boundary upfront. This Episode 02 playbook is compiled and de-identified from public distributed-serving papers, open protocol documentation, and recurring technical themes shared across public engineering communities—not any single company's proprietary rubric. Every pattern here transfers cleanly across multinational backend, platform, and AI engineering loops.",
-        "Classic backend system design interviews revolved around HTTP QPS, database sharding, caching coherence, and CAP trade-offs. In 2026, mainstream software engineering loops increasingly ask candidates to design production LLM, RAG, and agentic platforms. Unlike research-scientist interviews, SWE rounds rarely ask for backpropagation derivations; instead, interviewers probe four brutal production realities: hallucination control, streaming latency feel, runaway GPU and token spend, and safety under non-deterministic tool execution.",
-        "To earn a Strong Hire signal inside a 45-to-60 minute window, resist drawing vector databases or framework logos immediately. Follow a crisp four-phase clock: spend minutes 1–6 clarifying requirements—explicitly splitting Time-to-First-Token (TTFT) from full output throughput (tokens/sec), privacy boundaries (zero-data-retention APIs vs. private VPC hosting), and per-query cost ceilings; spend minutes 7–20 sketching the end-to-end data plane (client SSE stream -> API gateway & guardrails -> retrieval/orchestrator -> multi-model router & serving cluster -> async telemetry & evals); spend minutes 21–40 deep-diving the two highest-risk bottlenecks with your interviewer; and reserve the final 5–10 minutes for graceful provider fallback, caching economics, and continuous post-launch evaluation."
+        "Reading across public, de-identified debriefs reveals why strong backend engineers stumble on AI system design prompts: candidates jump straight into naming trendy vector stores or prompting hacks before settling four baseline numbers—daily QPS/context shape, TTFT latency ceiling, blast radius of a hallucination or leak, and regression measurement.",
+        "Walking cleanly left to right along our architecture diagram solves that drift: open with the entry guardrail gateway, move through permissioned retrieval or stateful orchestration, size inference routing and KV Cache hardware, and end with CI evals plus live traces.",
+        "Every mechanism in this guide links to runnable zero-dependency Python 3.12 code in our open field guide—letting you validate concrete measurements locally instead of memorizing buzzwords."
       ],
       "bullets": [
-        "Three opening questions that signal seniority: separate TTFT SLA (e.g., under 800 ms) from total stream duration; confirm sync interactive vs. async batch traffic; clarify multi-tenant ACL and PII compliance rules.",
-        "One-line governing principle: traditional system design scales deterministic code; AI system design wraps probabilistic model inference inside deterministic engineering contracts."
+        "Spend the first five minutes aligning on traffic profile, TTFT/latency SLA, and read-only vs financial write risks.",
+        "Divide your whiteboard cleanly: Entry Guardrails -> Retrieval/Agent Core -> Model Router & Serving -> Evals & Traces."
       ],
-      "callout_title": "Frameworks Are Not an Architecture",
-      "callout_body": "Drawing one box labeled 'LangChain' or 'Vector DB' stalls the interview. Panels want to see chunking invariants, where ACL filtering happens, how retries stay idempotent, and where traffic fails over when the primary LLM returns HTTP 429 or 503."
+      "callout_title": "Distributed Systems Fundamentals Still Carry 80% of the Score",
+      "callout_body": "Senior AI design rounds still judge classic distributed discipline—rate limiting, consistency, access boundaries, and graceful degradation around an expensive probabilistic dependency."
     },
     {
       "id": "sec2-enterprise-rag-design",
-      "heading": "02. Permission-Aware Enterprise RAG: Chunking, Hybrid Retrieval, ACLs & Evals",
+      "heading": "2. Permission-Aware Hybrid RAG: Pre-Filter ACLs Before RRF Fusion",
       "paragraphs": [
-        "'Design an internal enterprise knowledge assistant indexing tens of millions of PDFs, wikis, and chat logs with low hallucination, source citations, and strict employee permissions.' This is arguably the single most frequent AI system design prompt today. Start by cleanly decoupling the asynchronous **Ingestion Pipeline** from the low-latency **Online Serving Pipeline**—otherwise the instant your interviewer asks what happens when 2,000 employees upload 200-page PDFs at once, a monolithic design collapses.",
-        "Inside ingestion, never stop at 'fixed 500-character chunks.' Fixed windows slice tables in half and sever clauses from their headers, directly inducing hallucinations. Propose format-specific parsers paired with **Semantic Chunking** or **Parent-Child Indexing**—embedding compact child chunks (200–300 tokens) for razor-sharp matching, then fetching the enclosing parent span (800–1,200 tokens) for the LLM context. Drive ingestion through a durable event queue with content-hash deduplication and tombstone delete events so deleted confidential slides disappear promptly from the index.",
-        "Inside online serving, dense vectors alone struggle on exact SKU codes, stack traces (like `ERR_CONN_RESET`), or rare acronyms. Pair sparse keyword search (**BM25**) with dense approximate nearest-neighbor (**ANN**) vector search in parallel, fuse the top 50–100 candidates via **Reciprocal Rank Fusion (RRF)**, and pass them through a fast **Cross-Encoder Reranker** to select the final 5–8 grounded snippets—placing top evidence near the beginning and end of the prompt to mitigate 'Lost in the Middle' attention decay.",
-        "The sharpest junior-versus-senior divider in enterprise RAG is **Document-Level ACL Security Trimming**. Never retrieve unrestricted documents and instruct the prompt 'do not reveal confidential data to unauthorized users'—prompt instructions are trivial to bypass and post-filtering starves Top-K slots when restricted hits dominate the top results. Store principal/group ACL metadata inside both the vector and BM25 indices, expand the caller's effective permission groups via a cached identity service at query time, and enforce **Pre-Filtering ACLs** inside retrieval so unauthorized chunks never enter model context."
+        "Saying 'chunk PDFs into embeddings and search top-K' fails enterprise design interviews immediately. The first production risk is multi-tenant leakage: searching globally and filtering restricted hits afterward risks exhausting all top-K slots on forbidden rows and leaking document existence signals. Enforce ACL conditions upfront via Pre-Filtering inside the index query itself.",
+        "Next, combine semantic embeddings with lexical BM25 inside Reciprocal Rank Fusion (RRF) plus lightweight reranking so exact error codes and part numbers (like CCDV-P) are never smoothed away, using parent-child chunking so small search spans retrieve rich surrounding context.",
+        "Run ai_ch03_hybrid_rag.py locally to verify how RRF widens scores when both lexical and vector branches agree, and always offload document chunking/indexing to idempotent hash-deduplicated async queues."
       ],
       "bullets": [
-        "Spike-proof ingestion: upload raw files to object storage, emit async queue events, and run stateless OCR/chunking/embedding workers with idempotent upserts so ingestion load never touches serving latency.",
-        "Master the RAG evaluation triad: Context Precision / Recall@K (retrieval quality), Faithfulness (every claim grounded in retrieved passages with zero fabrication), and Answer Relevance (directly solving user intent)."
+        "Run document ingestion through async workers with content hashes to avoid redundant re-embedding load.",
+        "Layer a tight semantic FAQ cache in front of RAG for repeated static policy questions."
       ],
-      "callout_title": "Turn Architecture Into Runnable Code Intuition",
-      "callout_body": "Our free AI Engineer's Field Guide Ch.03 and Ch.04 ship zero-dependency Python 3.12 code (with one-click Colab notebooks) implementing semantic chunking, BM25 + vector RRF fusion, and Recall@K / MRR / Faithfulness evaluation."
+      "callout_title": "Separating Retrieval Misses From Model Hallucinations",
+      "callout_body": "When probed on answer quality, reference ai_ch04_rag_eval.py: measure Context Recall@K separately from grounded-claim checks catching unsupported numbers before deciding whether to tune chunking or prompts."
     },
     {
       "id": "sec3-agent-platform-design",
-      "heading": "03. Production AI Agent Platforms: FSM Orchestration, Idempotency Keys & Guardrails",
+      "heading": "3. Deterministic Agent Orchestration: FSM Bounds, MCP Contracts & Idempotency",
       "paragraphs": [
-        "The second breakout interview prompt asks you to design a production transactional AI agent—such as an e-commerce support agent that verifies return eligibility, inspects order history, and triggers live refunds. Candidates who pitch an unbounded ReAct loop (`Thought -> Action -> Observation`) quickly get dismantled under follow-ups about infinite retry storms, skipped policy checks, or double refunds.",
-        "Senior architecture draws a hard boundary between **Determinism and Autonomy**. Business-critical state transitions involving compliance checks, spending thresholds, and irreversible writes belong in a deterministic **Finite State Machine (FSM)** or **Directed Acyclic Graph (DAG)** orchestrator (`Intake -> Policy Check -> Risk Gate -> Human Approval if above threshold else Execute Refund -> Audit Log`). Reserve LLM calls for bounded nodes—intent extraction, unstructured evidence synthesis, and strict JSON Schema / **Model Context Protocol (MCP)** tool argument generation.",
-        "For any mutating external tool (refunds, ticket state mutations, account changes), expect the classic follow-up: 'What if the refund API times out after five seconds and the agent retries the tool?' A complete defense requires three layers: first, the deterministic orchestrator derives a stable **Idempotency Key** (such as order ID plus refund step hash) and passes it on every attempt; second, the downstream payment service enforces a database unique constraint or distributed lock on that key so retries return the original outcome without double-charging or double-refunding; third, hard-code deterministic loop caps, consecutive-error circuit breakers, per-session token ceilings, and mandatory **Human-in-the-Loop** approval pauses for high-risk actions.",
-        "On security boundaries, treat system instructions as trusted and every retrieved snippet or external tool response as untrusted data. Place input/output **Guardrails** around the loop to catch indirect prompt injection and redact sensitive PII, and isolate tool credentials under strict least privilege so read-only lookup tools cannot access write endpoints."
+        "Drawing unrestricted peer-to-peer multi-agent loops raises red flags in production interviews because infinite retries inflate latency, token bills, and accidental duplicate side effects when downstream APIs return 504 timeouts.",
+        "Anchor orchestration inside an explicit Finite State Machine (FSM) or DAG: as tracked cleanly in ai_ch05_agent_fsm.py (step1:TOOL -> step2:FINAL), restrict step counts, fail closed when retries saturate, require unique idempotency keys on mutating tools, and gate high-risk actions behind human sign-off.",
+        "At integration seams, standardized tool contracts such as MCP clarify schemas cleanly, provided multi-user deployments wrap them with per-user OAuth forwarding and execution sandboxes (ai_ch06_mini_mcp_server.py and ai_ch07_multi_agent_guard.py) rather than sharing ambient admin tokens."
       ],
       "bullets": [
-        "Tiered agent memory: store short-term sliding-window turn state in Redis with TTL, while persisting deterministic FSM checkpoints and immutable tool audit logs in a relational store for seamless human handoff.",
-        "Three hard circuit breakers: maximum turn count (e.g., 8 steps), repeated identical tool error cutoff (halt after 2 consecutive failures), and hard per-session dollar/token budget."
+        "Permit bounded backoff retries only on idempotent reads; never blindly retry unkeyed state mutations.",
+        "Treat fetched emails, tickets, and web pages as untrusted input—sanitize before passing into privileged tool parameters."
       ],
-      "callout_title": "Never Delegate Loop Termination to a Prompt",
-      "callout_body": "Writing 'retry at most three times' in a system prompt is probabilistic wishful thinking. Production safety comes from deterministic counters, allowlisted state transitions, and downstream idempotency keys in orchestrator code."
+      "callout_title": "Local stdio MCP vs Enterprise Remote Servers",
+      "callout_body": "While ai_ch06_mini_mcp_server.py uses simple stdio JSON-RPC locally, shared team MCP hosts demand per-caller tenant scoping, credential isolation, and strict timeout budgets."
     },
     {
       "id": "sec4-llm-gateway-capacity",
-      "heading": "04. Multi-Model LLM Gateway, KV Cache Mechanics & Token Capacity Math",
+      "heading": "4. LLM Gateways, Tiered Routing & Honest Cloud vs Single-GPU Sizing",
       "paragraphs": [
-        "The third flagship prompt targets platform infrastructure and unit economics: 'Design a unified internal LLM Gateway serving 1M Daily Active Users across both self-hosted open-weight GPU clusters and external commercial model providers.' Passing this round proves you understand modern inference bottlenecks and **Token Economics**.",
-        "On inference internals, highlight three pillars. First, **KV Cache and the Memory Wall**: during autoregressive decoding, every newly generated token attends to all prior keys and values. While initial prompt ingestion (Prefill) is compute-bound, token-by-token generation (Decode) rapidly becomes GPU memory-bandwidth and VRAM-capacity bound as concurrency grows. Second, **PagedAttention (the core innovation behind vLLM) and Continuous Batching**: borrowing virtual memory paging from operating systems, KV caches are allocated in non-contiguous fixed-size blocks rather than contiguous max-length buffers—eliminating massive internal fragmentation—while iteration-level batching injects new requests immediately when any sequence finishes. Third, **Speculative Decoding**: a lightweight draft model proposes several candidate tokens verified in one parallel forward pass by the target model, cutting decode latency without distorting output quality.",
-        "At the gateway layer, showcase four cost and reliability levers. First, **Static-Prefix Prompt Caching**: place invariant system instructions, tool schemas, and shared reference docs at token index 0 and dynamic user queries at the tail so prefix caches hit consistently, slashing input token cost and TTFT. Second, **Tiered Model Routing**: run a fast lightweight classifier or heuristic router to dispatch roughly 70% of routine summarization and classification traffic to fast small models, reserving flagship reasoning models for complex tasks. Third, **Semantic Caching**: serve repeated static FAQs via vector-similarity cache lookup while bypassing it for personalized or real-time queries. Fourth, **SSE Streaming, Dual Rate Limiting (RPM + TPM), and Multi-Provider Failover**: stream tokens over Server-Sent Events to mask end-to-end latency, enforce token-bucket quotas on both Requests-Per-Minute and Tokens-Per-Minute (reserving estimated tokens upfront and reconciling actual usage post-response), and trip circuit breakers to failover regions or open-weight clusters during provider 429/5xx storms.",
-        "When asked for **Back-of-the-Envelope Capacity Math**, translate users directly into token throughput: suppose 1M DAU average 5 interactions/day with 1,500 input tokens and 500 output tokens each. That equals 5M requests/day (~58 average QPS; at 3x peak ~174 QPS), generating roughly `174 x 500 = 87,000 output tokens/sec` at peak. If an 8x 80GB GPU serving node sustains roughly 3,000–4,000 output tokens/sec under tensor parallelism and continuous batching for your target model size and quantization, peak demand requires roughly 25–30 serving nodes plus a 20% failover buffer. Stating assumptions cleanly and noting sensitivity to context length immediately signals principal-level clarity."
+        "Gateway scaling questions always expose why RPM-only rate limits break: a single burst of massive context documents saturates token-per-minute (TPM) provider quotas instantly. Enforce paired RPM + TPM token buckets (ai_ch10_llmops_router.py) with automatic multi-region circuit-breaker failover.",
+        "For sustainable economics, pair immutable static prompt prefixes (maximizing Prompt Caching hits) with difficulty-based model routing. Running ai_ch10_llmops_router.py directly on its synthetic mix lowers cost from $0.05575 (all-flagship) to $0.03343 (40.0% savings) without breaking hard-task fallback.",
+        "When asked whether buying a single 12 GB desktop GPU beats cloud APIs, concrete math builds instant credibility: ai_ch08_local_llm_client.py estimates a 26B Q4 quantized model's static weights alone at ~16.86 GB—already spilling past 12 GB VRAM before adding multi-user KV Cache allocations and forcing slow CPU memory offloading. High-concurrency open-weight serving demands cluster VRAM headroom with PagedAttention and Continuous Batching, reserving 12 GB nodes for compact models or offline jobs."
       ],
       "bullets": [
-        "Disaggregated Prefill vs. Decode: at massive scale, separating compute-heavy long-prompt Prefill pools from bandwidth-heavy Decode pools prevents huge document uploads from stalling streaming cadence for active users.",
-        "Always rate-limit by TPM as well as RPM: one 100K-token prompt consumes orders of magnitude more GPU compute and KV memory than a 200-token chat turn."
+        "Break token math explicitly into input/output budgets, prompt cache reuse assumptions, and KV Cache growth per concurrent stream.",
+        "Route graceful fallback endpoints whenever primary model queues return 429 overload or spike past TTFT thresholds."
       ],
-      "callout_title": "Do Not Confuse Semantic Caching With Prompt Caching",
-      "callout_body": "Semantic caching bypasses LLM inference entirely by reusing a prior answer for near-duplicate static FAQs; Prompt Caching reuses computed KV state for an identical prompt prefix while still generating a fresh tailored answer for unique trailing queries."
+      "callout_title": "Protect Perceived Speed With Streaming & Prefix Ordering",
+      "callout_body": "Always enable SSE streaming to trim user-perceived latency, and keep dynamic timestamps or session IDs at the end of messages so KV prefixes stay reusable."
     },
     {
       "id": "sec5-evals-and-book-bridge",
-      "heading": "05. Continuous Evals, Observability & Hands-On Monograph Cross-Map",
+      "heading": "5. Closing the Loop: CI Golden Evals & Live Distributed Tracing",
       "paragraphs": [
-        "Strong candidates separate themselves in the final eight minutes by proactively closing the loop on quality governance: 'How do we know a prompt tweak, chunk-size change, or model upgrade did not silently double hallucinations?' Deterministic unit tests alone cannot catch semantic regressions, which is why modern AI engineering relies on **Evals-Driven Development**.",
-        "Split your evaluation architecture into offline CI gates and online production observability. Offline, run every prompt or retrieval change in CI against a curated **Golden Dataset** containing normal queries, unanswerable abstention cases (where the system must honestly say 'I do not know'), cross-tenant ACL probes, and adversarial prompt-injection cases. Combine fast deterministic checks (valid JSON schema, citation presence, latency budget) with a calibrated **LLM-as-a-Judge** rubric benchmarked against human labels; block deployment whenever key metrics regress. Online, ship full distributed traces asynchronously—capturing raw prompt versions, retrieval scores, tool step counts, prompt-cache hit ratios, TTFT, guardrail triggers, and user thumbs-up/down feedback—and sample production failures back into the golden dataset every week.",
-        "The fastest way to own these patterns under interview pressure is running real code instead of memorizing slides. Purple Maple Press's free 10-chapter AI Engineer's Field Guide (zero-dependency Python 3.12 with Colab notebooks) maps directly onto every section above: Ch.02 covers structured outputs and context budgets, Ch.03–04 build hybrid RAG and anti-hallucination evals, Ch.05–06 implement an agent FSM and hand-rolled MCP server, Ch.07 builds prompt-injection guardrails, Ch.08 calculates KV cache VRAM, and Ch.10 implements a tiered LLMOps cost router and circuit breaker. Pair this guide with EP.03 (AI Code Review & Brownfield Debugging) to cover both architecture and hands-on code-audit rounds."
+        "Architectures stay fragile until you explain how teams catch silent regressions after tweaking a prompt sentence or swapping model checkpoints. Strong candidates always end by closing the quality loop.",
+        "Combine pre-merge CI golden evaluation gates—measuring Recall, faithfulness checks, and schema validity automatically—with post-deploy distributed traces isolating TTFT stalls, tool wait time, cache misses, and retry loops, feeding sanitized live misses straight back into regression tests.",
+        "With EP.01 pacing and EP.02 architecture blueprints complete, wrap up the trilogy with EP.03's brownfield code review & debugging playbook while running ai_ch03 through ai_ch10 locally to turn design trade-offs into verifiable muscle memory."
       ],
       "bullets": [
-        "High-signal interview detail: explicitly include negative abstention samples in your Golden Dataset to prove you test whether the system refuses unsupported claims.",
-        "Core production dashboard metrics: P95 TTFT, cost per resolved conversation, Prompt Cache hit rate, tool retry/circuit-breaker rate, and sampled faithfulness/abstention accuracy."
+        "Promote real production failures (anonymized) directly into CI golden regression suites.",
+        "Split trace dashboards between model generation, tool blocking, and cache misses so fixes hit the real bottleneck."
       ],
-      "callout_title": "Test Your Intuition Right Below",
-      "callout_body": "Work through the five high-stakes follow-up drills below right now; for any topic that feels shaky, jump into the matching chapter of our free AI Engineer's Field Guide and run the Python notebook."
+      "callout_title": "Verify Every Concept Locally Without Paid API Keys",
+      "callout_body": "Every mechanism in this guide—RRF scoring, faithfulness audits, bounded agent FSMs, and tiered token buckets—runs locally in Python 3.12 via our companion field guide."
     }
   ],
-  "diagram_caption": "Figure 1: End-to-end production AI system design combining SSE gateway/guardrails, permission-aware hybrid RAG, deterministic FSM + idempotent agents, multi-model serving with PagedAttention, and CI/online evals.",
+  "diagram_caption": "Figure 1: Production LLM, RAG & AI Agent end-to-end architecture covering entry guardrails, ACL hybrid retrieval / bounded FSMs, tiered routing, and CI eval traces.",
   "diagram_svg": "<svg viewBox=\"0 0 760 295\" role=\"img\" aria-label=\"End-to-end production AI system design diagram: Entry API gateway with SSE streaming, TPM rate limits, and guardrails feeding permission-aware hybrid RAG and deterministic FSM idempotent agent orchestration into a tiered multi-model router with Prompt Caching and PagedAttention, closed by distributed tracing and CI LLM-as-a-Judge evals\" xmlns=\"http://www.w3.org/2000/svg\"><rect x=\"4\" y=\"4\" width=\"752\" height=\"287\" rx=\"8\" fill=\"#fdfcf9\" stroke=\"#dcd5c7\" stroke-width=\"1.5\"/><text x=\"380\" y=\"30\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"15\" font-weight=\"700\" fill=\"#1c1917\">Production AI System Design: RAG + Agents + LLM Gateway End-to-End</text><rect x=\"18\" y=\"52\" width=\"150\" height=\"156\" rx=\"6\" fill=\"#eef8f1\" stroke=\"#15803d\" stroke-width=\"1.8\"/><text x=\"93\" y=\"74\" text-anchor=\"middle\" font-family=\"monospace\" font-size=\"10.5\" font-weight=\"700\" fill=\"#166534\">1. ENTRY &amp; GUARD</text><text x=\"93\" y=\"96\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"12.5\" font-weight=\"700\" fill=\"#1c1917\">API Gateway</text><text x=\"93\" y=\"118\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"10.5\" fill=\"#44403c\">SSE Stream &amp; TTFT</text><text x=\"93\" y=\"138\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"10.5\" fill=\"#44403c\">RPM + TPM Quotas</text><text x=\"93\" y=\"158\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"10.5\" fill=\"#44403c\">PII &amp; Injection Filter</text><text x=\"93\" y=\"182\" text-anchor=\"middle\" font-family=\"monospace\" font-size=\"9.5\" fill=\"#166534\">Semantic Cache (FAQ)</text><line x1=\"168\" y1=\"96\" x2=\"190\" y2=\"96\" stroke=\"#15803d\" stroke-width=\"2\"/><polygon points=\"190,91 198,96 190,101\" fill=\"#15803d\"/><line x1=\"168\" y1=\"166\" x2=\"190\" y2=\"166\" stroke=\"#1d4ed8\" stroke-width=\"2\"/><polygon points=\"190,161 198,166 190,171\" fill=\"#1d4ed8\"/><rect x=\"198\" y=\"52\" width=\"246\" height=\"72\" rx=\"6\" fill=\"#eff6ff\" stroke=\"#1d4ed8\" stroke-width=\"1.8\"/><text x=\"321\" y=\"72\" text-anchor=\"middle\" font-family=\"monospace\" font-size=\"10.5\" font-weight=\"700\" fill=\"#1e40af\">2A. PERMISSION-AWARE HYBRID RAG</text><text x=\"321\" y=\"92\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"11\" font-weight=\"700\" fill=\"#1c1917\">Pre-Filter ACL -&gt; BM25+Vector RRF -&gt; Rerank</text><text x=\"321\" y=\"111\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"10\" fill=\"#44403c\">Parent-Child Chunks · Async Queue Ingestion</text><rect x=\"198\" y=\"136\" width=\"246\" height=\"72\" rx=\"6\" fill=\"#fffbeb\" stroke=\"#b45309\" stroke-width=\"1.8\"/><text x=\"321\" y=\"156\" text-anchor=\"middle\" font-family=\"monospace\" font-size=\"10.5\" font-weight=\"700\" fill=\"#92400e\">2B. DETERMINISTIC AGENT ORCHESTRATOR</text><text x=\"321\" y=\"176\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"11\" font-weight=\"700\" fill=\"#1c1917\">FSM / DAG State + MCP Tools + Idempotency</text><text x=\"321\" y=\"195\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"10\" fill=\"#44403c\">Step/Cost Breakers · Human Approval Gate</text><line x1=\"444\" y1=\"96\" x2=\"466\" y2=\"96\" stroke=\"#1d4ed8\" stroke-width=\"2\"/><polygon points=\"466,91 474,96 466,101\" fill=\"#1d4ed8\"/><line x1=\"444\" y1=\"166\" x2=\"466\" y2=\"166\" stroke=\"#b45309\" stroke-width=\"2\"/><polygon points=\"466,161 474,166 466,171\" fill=\"#b45309\"/><rect x=\"474\" y=\"52\" width=\"268\" height=\"156\" rx=\"6\" fill=\"#fef2f2\" stroke=\"#991b1b\" stroke-width=\"1.8\"/><text x=\"608\" y=\"74\" text-anchor=\"middle\" font-family=\"monospace\" font-size=\"10.5\" font-weight=\"700\" fill=\"#991b1b\">3. MODEL ROUTER &amp; SERVING</text><text x=\"608\" y=\"96\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"12.5\" font-weight=\"700\" fill=\"#1c1917\">Tiered Router &amp; GPU Serving</text><text x=\"608\" y=\"118\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"10.5\" fill=\"#44403c\">70% Fast Small / 30% Flagship</text><text x=\"608\" y=\"138\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"10.5\" fill=\"#44403c\">Static-Prefix Prompt Caching</text><text x=\"608\" y=\"158\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"10.5\" fill=\"#44403c\">PagedAttention + Continuous Batch</text><text x=\"608\" y=\"182\" text-anchor=\"middle\" font-family=\"monospace\" font-size=\"9.5\" fill=\"#991b1b\">Circuit-Breaker Multi-Region Failover</text><rect x=\"18\" y=\"222\" width=\"724\" height=\"56\" rx=\"5\" fill=\"#f2efe7\" stroke=\"#dcd5c7\" stroke-width=\"1.2\"/><text x=\"380\" y=\"243\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"11\" font-weight=\"700\" fill=\"#1c1917\">4. Evals &amp; Observability: Distributed Traces (TTFT / Cost / Cache / Retries) -&gt; CI Golden Set + LLM-as-a-Judge Gate</text><text x=\"380\" y=\"263\" text-anchor=\"middle\" font-family=\"monospace\" font-size=\"10\" fill=\"#57534e\">Book 1 Code Map: Ch.02 Context · Ch.03-04 Hybrid RAG &amp; Evals · Ch.05-06 FSM/MCP · Ch.07 Guardrails · Ch.08 VRAM · Ch.10 LLMOps</text></svg>",
   "comparison_table": {
-    "caption": "Table 1: Four High-Frequency 2026 AI System Design Archetypes — Bottlenecks, Architectural Trade-Offs, Key Metrics & Book 1 Code Map",
+    "caption": "Table 1: Four High-Frequency 2026 AI System Design Archetypes — Bottlenecks, Trade-Offs, Metrics & Guide Cross-Map",
     "headers": [
       "AI System Design Archetype",
       "Primary Bottlenecks Probed",
       "Strong-Hire Architectural Choices",
       "Key Capacity & Quality Metrics",
-      "Companion Book 1 Chapters"
+      "Companion Guide Chapters"
     ],
     "rows": [
       [
-        "Enterprise Permission-Aware RAG",
-        "Cross-tenant leakage, broken tables, exact-code recall drops, stale deleted docs",
-        "Pre-Filtering ACLs + Parent-Child chunking + BM25/Vector RRF + Cross-Encoder Rerank + async queue sync",
-        "Recall@K, MRR, Faithfulness, P99 ingestion freshness lag",
-        "AI Engineer's Field Guide Ch.03 / Ch.04"
+        "Enterprise ACL Hybrid RAG",
+        "Cross-tenant exposure & brittle exact-term recall",
+        "Pre-Filter ACLs + BM25/Vector RRF + Parent-Child Async Ingestion",
+        "Recall@K, MRR, Faithfulness & Indexing Lag",
+        "Ch.03 Hybrid RAG + Ch.04 Anti-Hallucination Evals"
       ],
       [
-        "Transactional AI Agent Platform",
-        "Infinite tool retry loops, duplicate refunds on timeout, indirect prompt injection",
-        "Deterministic FSM/DAG spine + strict MCP schemas + Idempotency Keys + step/cost circuit breakers + human gate",
-        "Task completion rate, avg tool hops, circuit-breaker rate, zero duplicate writes",
-        "AI Engineer's Field Guide Ch.05 / Ch.06 / Ch.07"
+        "Execution & Tool-Use Agents",
+        "Infinite retry burn & duplicate mutating calls",
+        "Explicit FSM/DAG + Step Breakers + Idempotency Keys & Approval Gates",
+        "Steps per Task, Retry Rate & Human-Escalation Ratio",
+        "Ch.05 Agent FSM + Ch.06 MCP + Ch.07 Guardrails"
       ],
       [
-        "High-Throughput LLM Gateway",
-        "KV cache fragmentation, TTFT spikes, 100K-token prompt bursts, runaway API spend",
-        "PagedAttention + Continuous Batching + static-prefix Prompt Caching + tiered routing + RPM/TPM quotas & failover",
-        "P95 TTFT, Output Tokens/sec, Prompt Cache hit ratio, cost per 1K requests",
-        "AI Engineer's Field Guide Ch.02 / Ch.08 / Ch.10"
+        "High-Traffic LLM Gateway",
+        "Token-quota exhaustion & rising per-turn cost",
+        "RPM/TPM Token Buckets + Static Prefix Caching + Tiered Failover Routing",
+        "TTFT, P95 Latency, Cache Hit % & Cost/Session",
+        "Ch.02 Context Design + Ch.10 Routing & Breakers"
       ],
       [
-        "Continuous Eval & Guardrail Pipeline",
-        "Silent regressions after prompt edits, missing abstention tests, online drift",
-        "CI Golden Dataset (positive + abstention + adversarial) + deterministic checks + calibrated LLM-as-a-Judge + trace sampling",
-        "Abstention accuracy, hallucination rate, judge-to-human agreement (Cohen's Kappa)",
-        "AI Engineer's Field Guide Ch.04 / Ch.09"
+        "Self-Hosted Open-Weight Cluster",
+        "KV Cache fragmentation & single-GPU OOM stalls",
+        "PagedAttention + Continuous Batching; honest quantization & multi-GPU sizing",
+        "VRAM Headroom, Tokens/Sec & Queue Depth",
+        "Ch.08 Hardware Sizing + Ch.04 CI Telemetry"
       ]
     ]
   },
   "roadmap_table": {
-    "caption": "Table 2: 4-Week AI & LLM System Design Interview Sprint Plan (6–8 Hrs/Week Combining Theory & Runnable Code)",
+    "caption": "Table 2: Four-Week AI System Design Interview Sprint Plan (6–8 Hrs/Week Combining Design & Runnable Code)",
     "headers": [
       "Sprint Week",
       "Core Focus Area",
@@ -183,129 +190,129 @@
     "rows": [
       [
         "Week 1",
-        "4-Phase Clock + Enterprise Hybrid RAG",
-        "Run Book 1 Ch.03–04 Colab notebooks; draw a 45-min whiteboard diagram for 10M-doc ACL RAG with async ingestion",
-        "Explain parent-child chunking, RRF fusion, Pre-Filter vs. Post-Filter ACLs, and the RAG triad fluently"
+        "ACL Hybrid RAG & Evals",
+        "Sketch async ingestion + Pre-Filter ACL + parent-child flows; run ai_ch03 and ai_ch04 labs.",
+        "Separate retrieval recall fixes cleanly from hallucination generation defenses aloud."
       ],
       [
         "Week 2",
-        "Deterministic Agent FSMs & Guardrails",
-        "Study Book 1 Ch.05–07; drill the e-commerce refund agent prompt covering idempotency keys, loop caps, and injection defense",
-        "Draw exact determinism vs. autonomy boundaries and defend all three runtime circuit breakers"
+        "Agent FSMs & Safety Scopes",
+        "Design idempotent payment/write tools behind FSM bounds alongside ai_ch05, ai_ch06, and ai_ch07.",
+        "Explain indirect injection sanitization and timeout state reconciliation cleanly."
       ],
       [
         "Week 3",
-        "LLM Gateway, Serving Internals & Token Math",
-        "Review Book 1 Ch.08 & Ch.10 + vLLM PagedAttention paper; practice 1M-DAU token throughput and GPU node math 3 times",
-        "Complete DAU-to-GPU sizing in 3 minutes and contrast semantic vs. prefix caching crisply"
+        "Token Math, VRAM & Gateways",
+        "Calculate QPS->TPM budgets, 12 GB vs cluster VRAM math, and tiered cost runs in ai_ch08 and ai_ch10.",
+        "Estimate order-of-magnitude spend and justify small-vs-flagship routing splits in 10 min."
       ],
       [
         "Week 4",
-        "Timed Mock Loops + CI Evals Capstone",
-        "Run 3 full 45-min timed mocks with peer pushback on provider outages, billing spikes, and cross-tenant data leaks",
-        "Hold steady pacing while proactively covering TPM rate limits, failover, and Golden Dataset CI gates"
+        "Full 45-Min Mock Integrators",
+        "Solve two unseen AI product specs end-to-end from entry limits through CI regression gates.",
+        "Converge full diagrams smoothly inside 45 minutes with zero unguarded security seams."
       ]
     ]
   },
   "pitfalls": [
     {
-      "title": "Pitfall 1: Enforcing Enterprise RAG Permissions Post-Retrieval or Inside the Prompt",
-      "symptom": "You retrieve Top-20 chunks globally and tell the model in the System Prompt to hide restricted HR records, triggering an immediate security red flag.",
-      "root_cause_and_fix": "Prompts are not security boundaries and post-filtering wastes Top-K slots on restricted hits. Enforce Pre-Filtering ACLs directly inside both vector and BM25 indices using cached user group memberships."
+      "title": "Pitfall 1: Applying Access Filters Only After Global Top-K Retrieval",
+      "symptom": "Restricted documents crowd out top similarity ranks, returning zero hits or leaking timing/metadata hints to unauthorized users.",
+      "root_cause_and_fix": "Push ACL permissions directly into index Pre-Filters before ranking calculations run."
     },
     {
-      "title": "Pitfall 2: Wiring Mutating Agent Tools Without Idempotency Keys or Hard Step Caps",
-      "symptom": "You hook a refund API straight into an open ReAct loop and freeze when asked what happens if a 5-second timeout triggers an automatic model retry.",
-      "root_cause_and_fix": "Wrap critical state transitions inside a deterministic FSM/DAG, attach a deterministic Idempotency Key backed by a downstream unique constraint, and enforce code-level step, retry, and spend circuit breakers."
+      "title": "Pitfall 2: Auto-Retrying Side-Effect Agent Tools Without Idempotency Keys",
+      "symptom": "Network 504 timeouts trigger three blind tool retries that silently charge or refund an invoice multiple times.",
+      "root_cause_and_fix": "Restrict blind backoff retries to idempotent reads; require deterministic keys and pre-write state lookup upon timeout."
     },
     {
-      "title": "Pitfall 3: Sizing LLM Clusters From Raw HTTP QPS While Ignoring Token Length & KV Cache",
-      "symptom": "You estimate '100 QPS fits on two web servers' while overlooking long-context decode bandwidth, VRAM ceilings, and TPM bursts.",
-      "root_cause_and_fix": "Anchor every sizing calculation on average input/output tokens, peak Output Tokens/sec, PagedAttention KV block reuse, and dual RPM + TPM token-bucket rate limiting."
+      "title": "Pitfall 3: Throttling LLM Gateways by Request Count (RPM) Alone",
+      "symptom": "Moderate request traffic stalls completely when a few huge documents saturate provider TPM token limits.",
+      "root_cause_and_fix": "Enforce paired RPM + TPM token buckets and offload giant batch inputs to asynchronous queues."
     },
     {
-      "title": "Pitfall 4: Breaking Prompt Cache Prefixes With Dynamic Timestamps or Leading User Text",
-      "symptom": "You claim Prompt Caching cuts input bills by 80%, yet your prompt template prepends request IDs or user messages before static system guidelines.",
-      "root_cause_and_fix": "Prefix caches require exact token identity from index 0 onward. Always order prompts strictly as: static System Prompt -> tool schemas -> shared reference docs -> dynamic history and user query."
+      "title": "Pitfall 4: Assuming Static Quantized Weights Equal Real Concurrent VRAM Need",
+      "symptom": "Single-user demos look snappy while modest concurrency triggers OOM crashes or painful CPU offloading stalls.",
+      "root_cause_and_fix": "Size GPU headroom for weight size plus active multi-stream KV Cache buffers, enabled with PagedAttention or scaled multi-GPU pools."
     }
   ],
   "quiz": [
     {
-      "question": "[Enterprise RAG ACL Security] A 10,000-employee firm builds an internal RAG assistant where compensation policies are restricted to managers. Which permission design prevents leakage while preserving Top-K recall?",
+      "question": "[Enterprise ACL RAG] Designing a cross-department assistant where legal memos and public HR policies share a cluster: when a regular employee queries overlapping terms, which pattern risks empty answers or subtle existence leaks?",
       "options": [
-        "Retrieve all documents globally and instruct the System Prompt never to reveal compensation details to non-managers.",
-        "Index document role/group ACL metadata in both vector and BM25 stores, expand the caller's effective groups at query time, and apply index-level Pre-Filtering so restricted chunks never enter model context.",
-        "Fetch global Top-5 chunks without ACLs and drop restricted chunks afterward in application code, even if zero chunks remain.",
-        "Fine-tune hundreds of separate department-specific foundation models."
+        "Apply caller group permissions as an upfront Pre-Filter ACL before scoring vector and BM25 chunks",
+        "Fetch global top-20 results regardless of role, then prune restricted memos inside the Python app layer",
+        "Pair BM25 + embeddings via RRF with tenant/ACL metadata stamped during ingestion",
+        "Cite only verified source titles permitted inside the user's permission scope"
       ],
       "answer_index": 1,
-      "explanation": "Pre-Filtering ACLs enforces strict tenant isolation at retrieval time without starving Top-K slots—never rely on prompt instructions as a security boundary."
+      "explanation": "Post-filtering lets higher-ranked restricted chunks fill all top-K slots before being stripped—starving legitimate answers and risking side-channel inference."
     },
     {
-      "question": "[Transactional Agent Idempotency] An e-commerce support agent calls a refund API that times out after 5 seconds; seeing the error, the agent retries the call. What guarantees zero duplicate refunds?",
+      "question": "[Agent Idempotency & 504 Recovery] A finance agent triggers an external vendor payout and hits a 504 gateway timeout. Which safeguards prevent duplicate payouts while recovering cleanly?",
       "options": [
-        "Add 'Never invoke the refund tool twice per chat' to the system prompt.",
-        "Have the deterministic orchestrator derive a unique Idempotency Key per return ticket and enforce a database unique constraint on the refund service so duplicate calls return the original result, paired with hard retry caps and high-value human approval.",
-        "Raise HTTP timeout to 120 seconds and disable all error handling.",
-        "Assume any timeout succeeded and report 'refund completed' without verification."
+        "Configure the workflow engine to automatically replay failed payout calls three times",
+        "Supply a deterministic invoice idempotency key from the FSM, transition on 504 directly to read-and-reconcile status, and enforce step breakers plus human review",
+        "Add a stern warning inside the prompt asking the model not to double-pay",
+        "Raise HTTP timeouts to 10 minutes inside an unbounded polling loop"
       ],
       "answer_index": 1,
-      "explanation": "Distributed write safety requires deterministic orchestrator-generated Idempotency Keys plus unique-constraint enforcement downstream, backed by code-level retry limits and human gates."
+      "explanation": "A 504 means the remote server may have already processed the payout. Idempotency keys, reconcile-first FSM edges, and approval gates eliminate double execution."
     },
     {
-      "question": "[Serving Internals & Memory Wall] A self-hosted LLM cluster sees low GPU compute utilization yet hits VRAM out-of-memory errors and severe latency spikes under concurrent long chats. Which diagnosis and fix is most accurate?",
+      "question": "[LLM Gateway Quotas & Cost Routing] Occasional massive attachments overwhelm upstream quotas while sending trivial formatting calls to flagship weights inflates bills. Most direct fix?",
       "options": [
-        "CPU thread starvation—double host CPU cores to fix GPU VRAM exhaustion.",
-        "Autoregressive Decode is memory-bound by growing KV Caches and fragmented contiguous pre-allocation; adopting PagedAttention (non-contiguous KV blocks) plus Continuous Batching recovers wasted VRAM and multiplies throughput.",
-        "Raise decoding temperature to 1.2 to halve KV cache memory usage.",
-        "Switch to Static Batching so short prompts wait for the longest sequence in every batch."
+        "Throttle purely by fixed RPM count with all prompts targeting the flagship tier",
+        "Enforce dual RPM + TPM token buckets, pin immutable system/tool prefixes for Prompt Caching, and tier simple classification traffic to fast compact models",
+        "Truncate every incoming prompt blindly at 500 characters",
+        "Prepend millisecond timestamps at line zero of every system prompt"
       ],
       "answer_index": 1,
-      "explanation": "The vLLM PagedAttention paper showed contiguous KV pre-allocation wastes over 60% of VRAM on fragmentation; paging KV blocks with continuous batching solves the serving memory wall."
+      "explanation": "Paired RPM/TPM buckets curb context spikes, immutable prefixes protect KV caching, and tiered routing (verified cutting 40.0% spend in ai_ch10) controls unit economics."
     },
     {
-      "question": "[Gateway Caching Strategy] A platform serves both repetitive shipping FAQs and custom contract analysis against a shared 20,000-token compliance handbook. Which caching split is architecturally sound?",
+      "question": "[GPU Sizing & Concurrency] A team proposes hosting an open-weight 26B Q4 model on one 12 GB GPU for 30 concurrent chat streams. Why do senior reviewers flag this immediately?",
       "options": [
-        "Apply aggressive semantic caching across both flows so different customers share cached contract answers.",
-        "Use Semantic Caching on static high-repeat FAQs to skip inference, and lock the invariant system prompt, tool definitions, and 20,000-token handbook at the leading prefix for Prompt Caching on unique customer contract queries.",
-        "Prepend customer names and millisecond timestamps at the start of the System Prompt for tracking.",
-        "Disable all caching and send every FAQ and contract to the largest flagship model."
+        "Open-weight models cannot expose Python streaming APIs on Linux",
+        "26B Q4 weights alone estimate near ~16.86 GB (ai_ch08), exceeding 12 GB before even counting 30 concurrent KV Cache allocations—triggering severe CPU offloading or OOM",
+        "Local weights reject SSE token streaming protocols",
+        "Disabling debug logging shrinks 26B parameters to fit under 4 GB"
       ],
       "answer_index": 1,
-      "explanation": "Semantic caching works for stateless identical FAQs, whereas personalized document tasks require Prompt Caching with a strictly invariant leading prefix so each answer stays accurate while slashing input cost and TTFT."
+      "explanation": "As ai_ch08_local_llm_client.py calculates, ~16.86 GB static weights plus concurrent KV Cache far exceed a 12 GB GPU, demanding smaller compact weights or scaled GPU clusters."
     },
     {
-      "question": "[Continuous Evals & Regression Safety] Before shipping new RAG chunking rules and prompt edits to production, which evaluation pipeline best prevents silent hallucination regressions?",
+      "question": "[Post-Launch Evals & Regression Guard] After tightening prompt phrasing for friendlier tone, spot-checks looked fine yet live tickets report invented numerical stats two days later. Best long-term prevention?",
       "options": [
-        "Manually ask three sample questions and deploy if the answers look fluent.",
-        "Run a CI Golden Dataset covering positive queries, unanswerable abstention cases, and prompt-injection probes—tracking Recall@K, Faithfulness, and abstention accuracy via deterministic checks plus a human-calibrated LLM-as-a-Judge gate, followed by canary rollout and online trace sampling.",
-        "Ship as long as syntax unit tests pass and the endpoint returns HTTP 200.",
-        "Remove unanswerable negative questions from the test set to keep pass rates high."
+        "Continue quick manual five-prompt gut checks before prompt merges",
+        "Enforce CI golden eval gates auditing Context Recall and ungrounded claims (ai_ch04), backed by live traces tracking faithfulness dips for immediate rollback",
+        "Hide user thumbs-down buttons from dashboard metrics",
+        "Increase sampling temperature to 1.0 for broader phrasing"
       ],
       "answer_index": 1,
-      "explanation": "Reliable AI delivery requires negative abstention and adversarial cases inside CI Golden Datasets alongside calibrated LLM-as-a-Judge checks and continuous online trace feedback."
+      "explanation": "Manual spot-checks miss regressions across tail queries. Automated CI recall/faithfulness assertions combined with production telemetry block bad prompt releases upfront."
     }
   ],
   "faqs": [
     {
-      "question": "Where do the patterns in this AI system design guide come from? Are they tied to one company?",
-      "answer": "Episode 02 synthesizes public distributed-inference papers (such as vLLM PagedAttention), open protocol specs, and anonymized engineering community interview discussions—reorganized with token math and five interactive drills. It does not represent any single employer's private question bank."
+      "question": "Can I actually execute the RAG, FSM agent, VRAM, and router scripts mentioned here?",
+      "answer": "Yes. Zero-dependency Python 3.12 code covering hybrid retrieval (ai_ch03), evals (ai_ch04), FSMs (ai_ch05), MCP (ai_ch06), hardware estimation (ai_ch08), and routing (ai_ch10) runs standalone in our open-source guide."
     },
     {
-      "question": "I am a backend engineer who has never trained an LLM from scratch. Am I at a disadvantage?",
-      "answer": "Often the opposite. 2026 SWE AI system design loops rarely test model training math; roughly 90% of the signal comes from distributed backend fundamentals—async queues, ACL security, idempotency keys, circuit breakers, tiered caching, and observability. Adding RAG retrieval mechanics, KV cache intuition, and token math turns backend depth into a decisive edge."
+      "question": "How exact do token and VRAM calculations need to be during whiteboard interviews?",
+      "answer": "Order-of-magnitude accuracy plus crisp decomposition matters—explicitly separating static parameter weights from per-stream KV Cache growth demonstrates real systems intuition."
     },
     {
-      "question": "In an interview, when should I recommend RAG versus Fine-Tuning?",
-      "answer": "Use the clean rule of thumb: choose RAG for dynamic knowledge grounding, document-level ACL permissions, and verifiable citations; reserve fine-tuning for consistent formatting, domain tone, or specialized reasoning style when latency/cost justifies model distillation. Production teams almost always ship grounded RAG + eval baselines first."
+      "question": "Should a company's first enterprise RAG version use GraphRAG or Hybrid RAG?",
+      "answer": "Start with ACL Hybrid RAG (BM25 + embeddings + reranking): lower latency, predictable ops, and clear failure diagnosis. Add graph traversal only when queries require multi-hop relationship reasoning."
     },
     {
-      "question": "How do I fit requirements, architecture, deep dives, capacity math, and evals into 45 minutes?",
-      "answer": "Guard the clock tightly: 5–6 minutes aligning on TTFT/cost/privacy constraints, 12–14 minutes drawing the end-to-end data plane, 18–20 minutes deep-diving two bottlenecks agreed upon with your interviewer, and the final 8 minutes proactively addressing failover, token sizing, and CI Golden Dataset evals."
+      "question": "How does Prompt Caching differ from Semantic Response Caching?",
+      "answer": "Prompt Caching persists computed KV states for repeated static prompt prefixes to cut compute/cost while still generating fresh completions; Semantic Caching returns complete stored responses for near-duplicate queries without invoking the LLM."
     },
     {
-      "question": "Are there free runnable code labs on this site matching the RAG, FSM agent, and LLM gateway patterns?",
-      "answer": "Yes. Purple Maple Press's free 10-chapter AI Engineer's Field Guide includes zero-dependency Python 3.12 code and Colab notebooks covering Hybrid RAG (Ch.03), RAG Evals (Ch.04), Agent FSMs (Ch.05), a hand-rolled MCP Server (Ch.06), Guardrails (Ch.07), VRAM Sizing (Ch.08), and LLMOps Routing & Circuit Breakers (Ch.10)."
+      "question": "What pairs best right after finishing EP.02?",
+      "answer": "Move straight to EP.03 (AI Code Review & Brownfield Debugging) to translate architectural boundaries into line-by-line review discipline against concurrency, IDOR, and false-green tests."
     }
   ],
   "further_reading": [
@@ -330,27 +337,14 @@
       "note": "Free zero-dependency Python 3.12 companion monograph covering Hybrid RAG, Evals, Agent FSMs, MCP, and Guardrails."
     },
     {
-      "title": "Book 1 Ch.10 — LLMOps Cost Routing, Token-Bucket Rate Limiting & Circuit Breakers",
+      "title": "Field Guide Ch.10 — LLMOps Cost Routing, Token-Bucket Limits & Circuit Breakers",
       "url": "https://ai-purplemaple.com/learn/en/books/ai-engineering/ch10.html",
-      "note": "Runnable reference implementation matching Section 04's multi-model gateway, dual rate limits, and failover design."
+      "note": "Runnable Python reference matching Section 04's multi-model gateway, dual rate limits, and failover patterns."
     },
     {
-      "title": "Next in Series (EP.03) — AI Code Review & Brownfield Debugging Interview Playbook",
+      "title": "Next in Series (EP.03) — AI Code Review & Brownfield Debugging Interview Guide",
       "url": "https://ai-purplemaple.com/learn/en/guides/code-review-ai-debugging-interview.html",
-      "note": "Continue from AI system design straight into 2026's highest-frequency PR code-audit and multi-file debugging rounds."
+      "note": "Continue from AI system design straight into 5-step multi-file debugging, 6 hidden PR defects, and 5 PR drills."
     }
-  ],
-  "youtube_video": {
-    "video_id": "Sw0Qz5KUwjY",
-    "title": "2026 Big Tech SWE AI Interview Trilogy Walkthrough: LLM/RAG System Design & AI Code Review",
-    "description": "A 2.5-minute guided walkthrough of our Big Tech SWE Interview Trilogy (EP.01 roadmap, EP.02 LLM/RAG/Agent system design, EP.03 AI code review and brownfield debugging), including a live buggy-vs-fixed AI PR code comparison (Mandarin voiceover with Traditional Chinese captions).",
-    "upload_date": "2026-12-06T22:24:00+08:00",
-    "duration": "PT2M25S",
-    "in_language": "zh-Hant",
-    "playlist_id": "PLX1pSRfTeb3Q",
-    "heading": "Video Walkthrough (2m 25s | Trilogy Overview & Live AI PR Bug Fix)",
-    "intro": "Want a fast visual walkthrough of all three episodes—including the live buggy-vs-fixed invoice API pull request and interactive quiz preview? Watch our 16:9 guide below (Mandarin narration with captions).",
-    "watch_label": "Watch on YouTube: ",
-    "playlist_label": "Open full series playlist ->"
-  }
+  ]
 }
