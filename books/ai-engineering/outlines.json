@@ -94,6 +94,7 @@
       ],
       "key_topics": ["Chunking", "Overlap", "BM25", "Dense Vector Search", "Hybrid Search", "Reciprocal Rank Fusion"],
       "youtube_references": [
+        "紫楓出版社（白瀬アイリ） - 純向量搜尋為何漏掉錯誤碼？艾莉手刻BM25＋RRF混合RAG架構 (https://www.youtube.com/watch?v=SOm2-POhevg)",
         "freeCodeCamp - Production RAG Systems Full Course",
         "ByteByteGo - How Hybrid Search Powers Production RAG"
       ]

@@ -306,6 +306,17 @@ def audit_chapter_quality(ch: BookChapterData) -> list[str]:
         issues.append(f"interview_faqs count {len(ch.interview_faqs)} < 3")
 
     # Serialize all text fields (excluding code_replacements keys which intentionally contain zh-TW)
+    if guide.software_tool is not None:
+        st = guide.software_tool
+        if not st.name.strip() or not st.description.strip():
+            issues.append("software_tool name and description must not be empty")
+        if not st.heading.strip() or not st.cta_label.strip():
+            issues.append("software_tool heading and cta_label must not be empty")
+        if not st.code_repository.lower().startswith("https://") or not validate_safe_url(st.code_repository):
+            issues.append(f"software_tool.code_repository must be valid https:// URL: {st.code_repository!r}")
+        if not st.license_url.lower().startswith("https://") or not validate_safe_url(st.license_url):
+            issues.append(f"software_tool.license_url must be valid https:// URL: {st.license_url!r}")
+
     all_visible = json.dumps(
         {
             "title": ch.title,
@@ -589,6 +600,7 @@ GUIDE_RESERVED_IDS: frozenset[str] = frozenset(
         "pitfalls",
         "quiz",
         "faq",
+        "companion-tool",
         "further-reading",
         "fbBox",
         "communityQa",
@@ -707,6 +719,19 @@ class GuideVideoEmbed:
 
 
 @dataclass(frozen=True)
+class GuideSoftwareTool:
+    name: str
+    description: str
+    code_repository: str
+    programming_language: str = "Python"
+    license_url: str = "https://opensource.org/licenses/MIT"
+    version: str = "0.1.0"
+    install_command: str = ""
+    heading: str = ""
+    cta_label: str = ""
+
+
+@dataclass(frozen=True)
 class GuideData:
     slug: str
     locale: str
@@ -739,6 +764,7 @@ class GuideData:
     section_headings: dict[str, str] = field(default_factory=dict)
     nav_labels: dict[str, str] = field(default_factory=dict)
     youtube_video: GuideVideoEmbed | None = None
+    software_tool: GuideSoftwareTool | None = None
 
 
 @dataclass(frozen=True)
@@ -813,6 +839,22 @@ def parse_guide_json(raw: dict[str, Any]) -> GuideData:
         if isinstance(raw_vid, dict)
         else None
     )
+    raw_sw = raw.get("software_tool")
+    sw_tool = (
+        GuideSoftwareTool(
+            name=str(raw_sw["name"]),
+            description=str(raw_sw["description"]),
+            code_repository=str(raw_sw["code_repository"]),
+            programming_language=str(raw_sw.get("programming_language", "Python")),
+            license_url=str(raw_sw.get("license_url", "https://opensource.org/licenses/MIT")),
+            version=str(raw_sw.get("version", "0.1.0")),
+            install_command=str(raw_sw.get("install_command", "")),
+            heading=str(raw_sw.get("heading", "")),
+            cta_label=str(raw_sw.get("cta_label", "")),
+        )
+        if isinstance(raw_sw, dict)
+        else None
+    )
     return GuideData(
         slug=str(raw["slug"]),
         locale=str(raw["locale"]),
@@ -845,6 +887,7 @@ def parse_guide_json(raw: dict[str, Any]) -> GuideData:
         section_headings={str(k): str(v) for k, v in raw_headings.items()},
         nav_labels={str(k): str(v) for k, v in raw_navs.items()},
         youtube_video=yt_video,
+        software_tool=sw_tool,
     )
 
 
@@ -949,6 +992,17 @@ def audit_guide_quality(guide: GuideData) -> list[str]:
         if yv.playlist_id and not YOUTUBE_PLAYLIST_ID_RE.match(yv.playlist_id):
             issues.append(f"invalid youtube_video.playlist_id: {yv.playlist_id!r}")
 
+    if guide.software_tool is not None:
+        st = guide.software_tool
+        if not st.name.strip() or not st.description.strip():
+            issues.append("software_tool name and description must not be empty")
+        if not st.heading.strip() or not st.cta_label.strip():
+            issues.append("software_tool heading and cta_label must not be empty")
+        if not st.code_repository.lower().startswith("https://") or not validate_safe_url(st.code_repository):
+            issues.append(f"software_tool.code_repository must be valid https:// URL: {st.code_repository!r}")
+        if not st.license_url.lower().startswith("https://") or not validate_safe_url(st.license_url):
+            issues.append(f"software_tool.license_url must be valid https:// URL: {st.license_url!r}")
+
     all_visible = json.dumps(
         {
             "badge": guide.badge,
@@ -995,6 +1049,19 @@ def audit_guide_quality(guide: GuideData) -> list[str]:
                     guide.youtube_video.playlist_label,
                 )
                 if guide.youtube_video is not None
+                else ()
+            ),
+            "software_tool": (
+                (
+                    guide.software_tool.name,
+                    guide.software_tool.description,
+                    guide.software_tool.programming_language,
+                    guide.software_tool.version,
+                    guide.software_tool.install_command,
+                    guide.software_tool.heading,
+                    guide.software_tool.cta_label,
+                )
+                if guide.software_tool is not None
                 else ()
             ),
         },
