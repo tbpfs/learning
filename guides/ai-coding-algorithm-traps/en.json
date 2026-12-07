@@ -1,0 +1,379 @@
+{
+  "slug": "ai-coding-algorithm-traps",
+  "locale": "en",
+  "status": "published",
+  "badge": "ALGORITHMS IN PRACTICE",
+  "category_label": "AI Coding x Big-O Engineering",
+  "seo_title": "7 AI Coding Big-O Traps & Python Complexity Benchmarks",
+  "title": "Does AI Write Optimal Algorithms? 7 Hidden O(n²) and Exponential Traps, Measured Python Benchmarks & Guardrails",
+  "short_title": "7 AI Coding Algorithm Traps",
+  "description": "See 7 O(n^2) and O(2^n) traps AI models emit, real Python 3.10 benchmarks up to 1,325x faster, AST scanning, MCP integration, and Ch.01-07 study paths.",
+  "summary": "AI coding assistants routinely pass n=10 unit tests while shipping quadratic and exponential bottlenecks to production. This guide dissects the seven highest-frequency algorithmic complexity traps (ALG-001 through ALG-007), publishes reproducible local Python 3.10.6 benchmarks showing 3.46x to 1,325.2x speedups, explains how static AST inference and empirical scaling exponent fitting prevent false positives, and demonstrates how our MIT open-source toolkit algo-complexity-guard enforces scale awareness directly inside agent workflows.",
+  "aeo_capsule": "<strong>Only when prompted or guarded at scale.</strong> Large language models default to short, readable drafts optimized for tiny unit tests—frequently emitting single-loop <code>x in list</code> scans (<code>O(n²)</code>), <code>list.pop(0)</code> queue shifts, unmemoized DAG recursion (<code>O(2^n)</code>), and full sorts for top-K slices. Combining <strong>Python AST static scanning, empirical power-law exponent fitting (α), and data-structure swaps</strong> yields <strong>3.46x to 1,325.2x</strong> measured speedups.",
+  "date_published": "2026-12-07",
+  "date_modified": "2026-12-07",
+  "reading_minutes": 18,
+  "audience": "Backend, full-stack, and AI-assisted engineers whose generated code passes small local tests but spikes CPU or cloud bills under production scale",
+  "og_image": "/assets/cover-python-dsa.webp",
+  "quiz_intro": "Five engineering diagnostic drills covering single-loop hidden scans, deque memory shifts, Timsort benchmark pitfalls, nested-loop false positives, and closed-loop agent guardrails.",
+  "section_headings": {
+    "diagram": "Dual-Layer AI Algorithmic Complexity Pipeline (AST Linter x Empirical Big-O Fitting)",
+    "comparison": "7 AI Complexity Traps (ALG-001..ALG-007), Local Python Benchmarks & Course Mapping",
+    "roadmap": "4-Layer Algorithmic Engineering Defense Plan (Prompt Constraints to MCP CI)",
+    "pitfalls": "Common AI Complexity Misdiagnoses & Optimization Pitfalls",
+    "quiz": "Five AI Algorithm Diagnosis & Fix Drills",
+    "faq": "AI Coding, Algorithm Value & Benchmark Methodology FAQ"
+  },
+  "nav_labels": {
+    "diagram": "Pipeline SVG",
+    "matrix": "7 Traps & Data",
+    "roadmap": "4-Layer Plan",
+    "pitfalls": "Pitfalls",
+    "quiz": "5 Drills",
+    "faq": "FAQ"
+  },
+  "keywords": [
+    "does AI optimize algorithms",
+    "Python AST complexity linter",
+    "O(n^2) in Python loops",
+    "algo-complexity-guard",
+    "MCP algorithm analyzer",
+    "Big-O empirical benchmark",
+    "collections deque vs pop(0)",
+    "lru_cache exponential recursion",
+    "heapq nsmallest vs sorted",
+    "Purple Maple Press"
+  ],
+  "takeaways": [
+    "LLMs optimize for plausible next-token completion, not asymptotic worst-case latency: unless you specify upper-bound N and latency targets, models reach for `seen = []` with `in` or `queue.pop(0)`.",
+    "Small-sample tests hide algorithmic slopes completely: at n=10, O(n^2) and O(n) differ by microseconds; only doubling N past 4,000-80,000 exposes true quadratic blowups.",
+    "Across seven reproducible Python 3.10.6 benchmarks (5 repeats per scale), eliminating ALG-001 through ALG-007 delivers real speedups from 3.46x (heapq top-k on unsorted LCG data) up to 1,325.2x (memoized DAG DP).",
+    "Indentation depth lies: four of the seven worst AI traps appear inside a single for-loop (`in list`, `pop(0)`, `str +=`, `list.index/remove`), while a nested loop over 5 static config tuples is safely O(1).",
+    "Durable AI engineering pairs a scale-first `SKILL.md` prompt rule with zero-dependency AST scanning, empirical exponent fitting (`α`), and Stdio MCP verification before merge."
+  ],
+  "sections": [
+    {
+      "id": "sec1-why-ai-ignores-algorithms",
+      "heading": "01. Why AI Code Looks Clean on n=10 Tests Yet Burns Production CPU at Scale",
+      "paragraphs": [
+        "Every week another thread asks whether learning data structures and Big-O complexity still matters when frontier coding agents can scaffold an entire microservice in seconds. Production telemetry keeps giving the same blunt answer: AI models routinely produce functionally correct code for small toy inputs while silently embedding quadratic and exponential slopes that pass CI green and then melt down under real user traffic.",
+        "The culprit is not ignorance—models have seen every textbook algorithm in pretraining—but objective mismatch. When a prompt simply asks to filter duplicates while preserving order, deduplicate IDs against a deny-list, simulate a breadth-first traversal, or combine log fragments, the shortest zero-import idiom in training corpora often wins: `if uid not in blocked_list:`, `queue.pop(0)`, uncached branching recursion, and repeated `+=` concatenation on immutable strings.",
+        "Equally dangerous is the single-loop illusion. Reviewers habitually scan for nested `for` blocks, yet four of the highest-impact Python bottlenecks sit inside a single loop body: `x in list_seq`, `list.pop(0)` / `insert(0, x)`, `s += chunk`, and `list.index()` / `remove()` / `count()`. Each call executes a hidden linear scan or contiguous pointer shift on every iteration, multiplying into `O(n²)` work without adding a second level of indentation. Knowing the real cost model—and checking code mechanically—separates reliable systems engineers from prompt-and-pray workflows."
+      ],
+      "bullets": [
+        "Scale multiplication law: jumping from `n=10` to `n=10,000` is a 1,000x input increase, yet an unguarded `O(n²)` loop performs 1,000,000x more operations (from 100 steps to 100,000,000).",
+        "Scale-first prompt discipline: explicitly stating expected upper bounds (`N <= 10^5`, streaming `N >= 10^6`) immediately pushes AI agents toward `set`, `dict`, `collections.deque`, `heapq`, and dynamic programming."
+      ],
+      "callout_title": "First Law of AI Coding: Functional Correctness Is Only the Floor",
+      "callout_body": "Algorithms in the AI era are less about memorizing obscure competition tricks and more about diagnosing growth curves (`α = 1.0` vs. `2.0` vs. `2^n`) before small prototypes become runaway cloud bills."
+    },
+    {
+      "id": "sec2-seven-traps-with-benchmarks",
+      "heading": "02. Inside the 7 AI Complexity Traps (ALG-001 to ALG-007) with Measured Python 3.10 Benchmarks",
+      "paragraphs": [
+        "To ground every recommendation in reproducible hardware evidence rather than hand-wavy Big-O slogans, we built a zero-dependency benchmark harness inside our MIT toolkit `algo-complexity-guard` and measured all seven traps locally on Python 3.10.6 (Windows, three doubling input sizes per trap, 5 repeats per size taking minimum wall time and fitting the empirical scaling exponent `α` in `T(n) = c · n^α`).",
+        "The first pair of traps stems from **linear scans disguised as convenience methods (`ALG-001` and `ALG-004`)**. Under `ALG-001` (repeated `x in seq` inside a loop over a `list` or `tuple`), `n=4,000` takes `2.2076 ms` with empirical exponent `α=1.907`—textbook `O(n²)`; converting the lookup container once to a hash `set` cuts runtime to `0.1265 ms` (`α=1.033`, clean `O(n)`), a **17.45x speedup**. Under `ALG-004` (calling `list.index()`, `remove()`, or `count()` per iteration), `n=2,000` blows out to `13.3116 ms` (`α=2.022`); pre-building a `dict` or `collections.Counter` index drops the work to `0.0893 ms` (`α=1.09`), delivering a **149.07x speedup**.",
+        "The second pair comes from **contiguous array shifts and immutable string reallocation (`ALG-002` and `ALG-003`)**. Using `list.pop(0)` or `insert(0, x)` for FIFO queues forces CPython to shift every remaining pointer one slot left each step: at `n=8,000`, `list.pop(0)` takes `3.7119 ms` (`α=1.838`), while `collections.deque.popleft()` finishes in `0.3007 ms` (`α=0.981`)—a **12.34x speedup**. Even starker, appending 10-character chunks via `s += chunk` inside a `n=600` loop (`ALG-003`) burns `2.2074 ms` (`α=1.894`) due to repeated reallocation once reference-count resizing fails; collecting parts in a list and calling `\"\".join(parts)` finishes in `0.0348 ms` (`α=1.079`), a **63.43x speedup**.",
+        "The deadliest pair involves **unmemoized branching recursion (`ALG-005` and `ALG-006`)**, while the seventh rule handles **streaming top-K selection (`ALG-007`)**. On a 22-node DAG with overlapping paths (`ALG-005`), naive two-branch recursion takes `5.4332 ms` (`α=8.523`) versus `0.0041 ms` with memoization (**1,325.2x faster**); on classic `f(n-1) + f(n-2)` at `n=24` (`ALG-006`), exponential calls burn `9.8601 ms` (`α=9.942`) against `0.0081 ms` iterative DP (**1,217.3x faster**). Finally, `sorted(data)[:k]` for small `k` (`ALG-007`) was tested on `n=80,000` deterministic unsorted LCG integers (`k=10`): full sort needed `4.6557 ms` (`α=1.109`), whereas `heapq.nsmallest` completed in `1.3443 ms` (`α=0.949`)—a **3.46x speedup** while slashing working state from `O(n)` to bounded `O(k)`."
+      ],
+      "bullets": [
+        "Critical Timsort benchmarking caveat: if you accidentally test `sorted()` on an already reverse-sorted `list(range(n, 0, -1))`, CPython Timsort detects the monotonic descending run in `O(n)` C speed and temporarily beats Python-driven heaps on small N—always benchmark with unsorted distributions.",
+        "Interpreting empirical `α`: fitting `log(T)` against `log(N)` across `N, 2N, 4N` gives direct confirmation—`α ≈ 1.0` means linear scaling, `α ≈ 1.85-2.05` signals quadratic degradation, and `α > 4.0` flags exponential collapse."
+      ],
+      "callout_title": "Why Even n=24 Exposes a 1,217x Chasm",
+      "callout_body": "Exponential branching reaches 16.7 million invocations by n=24 while bottom-up DP visits 24 states. Any AI snippet tested only at n=5 looks instant in review yet freezes real workers at n=40."
+    },
+    {
+      "id": "sec3-ast-and-alpha-verification",
+      "heading": "03. Hybrid Verification: Scope-Aware Python AST Inference Plus Empirical Big-O Fitting",
+      "paragraphs": [
+        "String-matching linters fail immediately on algorithmic rules because syntax alone cannot distinguish real data containers from tiny configuration constants. Flagging every nested loop triggers noise on harmless three-locale loops like `for loc in (\"zh-TW\", \"zh-CN\", \"en\"):`, training engineers to ignore warnings within days.",
+        "Our open-source analyzer (`algo-complexity-guard`) walks Python's native Abstract Syntax Tree (`ast`) with lexical scope and container type inference. It propagates types from literals (`[...]`, `set(...)`), annotations (`blocked: list[str]`, `-> set[str]`), method behaviors (`.add()` vs. `.get()`), and instance attributes on `self` across class methods. When scanning `if item in bag:`, `ALG-001` fires only when inference establishes `bag` as a sequence rather than a `set`, `dict`, or bounded constant tuple of size `<= 8`.",
+        "Because static Python analysis cannot resolve every dynamic dispatch or third-party wrapper, `algo-complexity-guard` adds a second verification stage: the **Empirical Big-O Benchmarker**. Given two candidate callables (before/after) and an input factory across three doubling scales, it measures minimum runtime over multiple repeats, fits both `c · n^α` and exponential growth, and reports concrete speedup ratios—turning performance debates from opinion into falsifiable engineering metrics."
+      ],
+      "bullets": [
+        "Surgical suppression escape hatch: inline `# algo-guard: ignore ALG-001` comments let engineers silence intentional small-bound lookups with explicit justification while keeping module-wide guardrails active.",
+        "Zero external dependencies: built purely on Python 3.10+ stdlib (`ast`, `time.perf_counter`, `math`, `json`) so CI runners and locked-down sandboxes pay zero supply-chain overhead."
+      ],
+      "callout_title": "Static AST Finds Candidate Hotspots; Empirical `α` Proves Reality",
+      "callout_body": "Treat static lint as an early radar and empirical doubling benchmarks as the courtroom verdict before spending sprint time rewriting non-bottleneck paths."
+    },
+    {
+      "id": "sec4-teach-ai-via-skill-and-mcp",
+      "heading": "04. Making AI Write Fast Code by Default: Scale-First `SKILL.md` Plus Stdio MCP Tooling",
+      "paragraphs": [
+        "Checking PRs after failure is good; shifting Big-O awareness upstream into the coding agent's active loop is far cheaper. Two lightweight standards make this automatic: embedding scale-estimation rules inside `AGENTS.md` or `SKILL.md`, and exposing the analyzer to the agent through a local Stdio MCP (Model Context Protocol) server.",
+        "In the companion `skills/algo-complexity-guard/SKILL.md` shipped with our repository, the agent follows one non-negotiable habit before writing loops, lookups, or recursions: estimate expected `N` (`<= 10²`, `~10⁴`, or `>= 10⁶`), select hash sets/dicts (`Ch.04`), `deque` (`Ch.05`), memoization (`Ch.06`), or `heapq` (`Ch.07`) whenever `N > 1,000`, and justify any linear scan kept intentionally for tiny config tuples.",
+        "At verification time, `algo-complexity-guard-mcp` implements standard JSON-RPC 2.0 over newline-delimited Stdio with five focused tools (`scan_python_code`, `scan_directory`, `get_rule_guide`, `list_trap_rules`, and `run_benchmark_suite`). Coding agents scan touched modules automatically, inspect rule guides, and rerun empirical benchmarks before declaring done—pairing clean modular code with verified scalability."
+      ],
+      "bullets": [
+        "Clean 30/70 open-source + canonical education split: keep the GitHub repository focused on executable Python CLI/MCP code, crisp 3-5 line rule cards, and CI tests while linking canonical deep-dive explanations, SVG diagrams, and interactive quizzes back to structured textbook pages.",
+        "Zero search cannibalization: open tools gain developer trust through runnable proof and benchmark numbers, while tutorials capture instructional intent without duplicating identical prose across domains."
+      ],
+      "callout_title": "Executable Proof + Structured Theory Builds Lasting Developer Authority",
+      "callout_body": "Static blog claims without runnable code feel theoretical; standalone scripts without asymptotic context get misused. Linking a verified MIT CLI/MCP package with canonical open textbooks serves readers and search crawlers cleanly."
+    },
+    {
+      "id": "sec5-connect-ch01-to-ch07",
+      "heading": "05. Mapping All 7 Traps Back to Core Computer Science (`Ch.01` to `Ch.07`)",
+      "paragraphs": [
+        "Every single rule in `ALG-001` through `ALG-007` maps cleanly onto the seven foundational data-structure lessons freely available on this site (`Ch.01` through `Ch.07`), proving why CS fundamentals amplify AI productivity instead of becoming obsolete:",
+        "Traps `ALG-001` and `ALG-004` (`x in list`, `list.index`, `remove`) directly illustrate why `Ch.01` (contiguous list indexing vs. node traversal) and `Ch.04` (hash table `O(1)` lookup and Two Sum indexing) cut lookups by 17x to 149x. Trap `ALG-002` (`list.pop(0)`) is the centerpiece motivation behind `Ch.02` (stack/queue head-vs-tail mechanics) and `Ch.05` (BFS graph traversal with `collections.deque`), while `ALG-003` (`str +=`) reinforces memory reallocation awareness explored in `Ch.01` and `Ch.03` (Merge Sort slicing overhead).",
+        "Finally, `ALG-005` and `ALG-006` bring `Ch.06` (Dynamic Programming and Memoization on Climb Stairs / DAG paths) to life with 1,217x-1,325x real speedups, and `ALG-007` demonstrates `Ch.07` (MinHeap Priority Queue & Top-K streaming selection) saving both CPU time and `O(n)` memory allocations. Run the CLI on one of your own AI-assisted repositories first, inspect any warnings, and jump directly to the matching interactive chapter below."
+      ],
+      "bullets": [
+        "Practical study order: run `algo-complexity-guard scan .` on an active repo, fix any `ALG-001`/`ALG-004` issues alongside `Ch.04`, inspect queue/BFS loops via `Ch.05`, audit recursive paths via `Ch.06`, and optimize top-K queries with `Ch.07`.",
+        "Continue your prep: pair algorithmic complexity auditing with our Big Tech SWE interview guides EP.02 (LLM/RAG System Design) and EP.03 (AI Code Review & Multi-File Debugging)."
+      ],
+      "callout_title": "Audit Your Own Repo in 10 Seconds",
+      "callout_body": "Nothing teaches Big-O faster than catching a real 149x quadratic bottleneck hiding inside your own production loop—try the open-source scanner card below and test your instincts on the 5 drills."
+    }
+  ],
+  "diagram_caption": "Figure 1: Dual-layer AI complexity defense pipeline linking SKILL.md scale constraints, scope-aware Python AST linting (ALG-001..ALG-007), empirical Big-O fitting (alpha), and Ch.01-Ch.07 fixes.",
+  "diagram_svg": "<svg viewBox=\"0 0 760 288\" role=\"img\" aria-label=\"AI coding algorithmic complexity defense pipeline: Left shows SKILL.md scale gate for expected N; middle runs zero-dependency Python AST rules ALG-001 to ALG-007 with scope type inference; right computes empirical scaling exponent alpha over N, 2N, 4N benchmarks; bottom maps rules to Ch.01-Ch.07 fixes\" xmlns=\"http://www.w3.org/2000/svg\"><rect x=\"4\" y=\"4\" width=\"752\" height=\"280\" rx=\"8\" fill=\"#fdfcf9\" stroke=\"#dcd5c7\" stroke-width=\"1.5\"/><text x=\"380\" y=\"30\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"15\" font-weight=\"700\" fill=\"#1c1917\">AI Complexity Defense Pipeline: Static AST Inference x Empirical Big-O Fitting</text><rect x=\"18\" y=\"52\" width=\"164\" height=\"148\" rx=\"6\" fill=\"#eef8f1\" stroke=\"#15803d\" stroke-width=\"1.8\"/><text x=\"100\" y=\"74\" text-anchor=\"middle\" font-family=\"monospace\" font-size=\"10.5\" font-weight=\"700\" fill=\"#166534\">1. SCALE GATE</text><text x=\"100\" y=\"96\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"12.5\" font-weight=\"700\" fill=\"#1c1917\">Agent Scale Prompt</text><text x=\"100\" y=\"118\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"10.5\" fill=\"#44403c\">Declare upper bound N</text><text x=\"100\" y=\"138\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"10.5\" fill=\"#44403c\">Enforce SKILL / AGENTS</text><text x=\"100\" y=\"158\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"10.5\" fill=\"#44403c\">Pick hash/heap early</text><text x=\"100\" y=\"182\" text-anchor=\"middle\" font-family=\"monospace\" font-size=\"9.5\" fill=\"#166534\">N &gt; 1000 -&gt; no O(n^2)</text><line x1=\"182\" y1=\"126\" x2=\"204\" y2=\"126\" stroke=\"#15803d\" stroke-width=\"2\"/><polygon points=\"204,121 212,126 204,131\" fill=\"#15803d\"/><rect x=\"212\" y=\"52\" width=\"246\" height=\"148\" rx=\"6\" fill=\"#eff6ff\" stroke=\"#1d4ed8\" stroke-width=\"1.8\"/><text x=\"335\" y=\"74\" text-anchor=\"middle\" font-family=\"monospace\" font-size=\"10.5\" font-weight=\"700\" fill=\"#1e40af\">2. AST COMPLEXITY LINTER</text><text x=\"335\" y=\"96\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"12.5\" font-weight=\"700\" fill=\"#1c1917\">ALG-001..ALG-007 Checks</text><text x=\"335\" y=\"118\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"10.5\" fill=\"#44403c\">Scope types: list vs set/dict</text><text x=\"335\" y=\"138\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"10.5\" fill=\"#44403c\">Skip small literals (&lt;= 8)</text><text x=\"335\" y=\"158\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"10.5\" fill=\"#44403c\">Flag pop(0), +=, uncached rec</text><text x=\"335\" y=\"182\" text-anchor=\"middle\" font-family=\"monospace\" font-size=\"9.5\" fill=\"#1e40af\">Zero-Deps Stdio MCP + CLI</text><line x1=\"458\" y1=\"126\" x2=\"480\" y2=\"126\" stroke=\"#1d4ed8\" stroke-width=\"2\"/><polygon points=\"480,121 488,126 480,131\" fill=\"#1d4ed8\"/><rect x=\"488\" y=\"52\" width=\"254\" height=\"148\" rx=\"6\" fill=\"#fef2f2\" stroke=\"#991b1b\" stroke-width=\"1.8\"/><text x=\"615\" y=\"74\" text-anchor=\"middle\" font-family=\"monospace\" font-size=\"10.5\" font-weight=\"700\" fill=\"#991b1b\">3. EMPIRICAL BENCH</text><text x=\"615\" y=\"96\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"12.5\" font-weight=\"700\" fill=\"#1c1917\">Big-O Slope Verification</text><text x=\"615\" y=\"118\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"10.5\" fill=\"#44403c\">Measure across N, 2N, 4N</text><text x=\"615\" y=\"138\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"10.5\" fill=\"#44403c\">Fit power alpha (1.0 vs 2.0)</text><text x=\"615\" y=\"158\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"10.5\" fill=\"#44403c\">Measured speedups: 3.5x-1325x</text><text x=\"615\" y=\"182\" text-anchor=\"middle\" font-family=\"monospace\" font-size=\"9.5\" fill=\"#991b1b\">Evidence-backed PR merge gate</text><rect x=\"18\" y=\"214\" width=\"724\" height=\"56\" rx=\"5\" fill=\"#f2efe7\" stroke=\"#dcd5c7\" stroke-width=\"1.2\"/><text x=\"380\" y=\"236\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"11\" font-weight=\"700\" fill=\"#1c1917\">4. Textbook Mapping: Every static rule links directly to executable Ch.01-Ch.07 implementations</text><text x=\"380\" y=\"256\" text-anchor=\"middle\" font-family=\"monospace\" font-size=\"10\" fill=\"#57534e\">ALG-001/004 -&gt; Ch.04 Hash | ALG-002 -&gt; Ch.02/05 Deque | ALG-003 -&gt; Ch.01/03 Seq | ALG-005/006 -&gt; Ch.06 DP | ALG-007 -&gt; Ch.07 MinHeap</text></svg>",
+  "comparison_table": {
+    "caption": "Table 1: Seven AI Algorithmic Traps (ALG-001..ALG-007), Local Python 3.10.6 Measurements & Course Mapping",
+    "headers": [
+      "Rule ID",
+      "Naive AI Pattern & Complexity",
+      "Target Idiom & Complexity",
+      "Measured Local Timing & Speedup (repeats=5)",
+      "Course Chapter"
+    ],
+    "rows": [
+      [
+        "ALG-001",
+        "Loop x in list/tuple: O(n^2)",
+        "Pre-built set lookup: O(n)",
+        "n=4,000: 2.2076 ms (a=1.907) -> 0.1265 ms (a=1.033) | 17.45x",
+        "Ch.04 Hash Table / Ch.01 Lists"
+      ],
+      [
+        "ALG-002",
+        "Loop list.pop(0) / insert(0, x): O(n^2)",
+        "collections.deque.popleft(): O(n)",
+        "n=8,000: 3.7119 ms (a=1.838) -> 0.3007 ms (a=0.981) | 12.34x",
+        "Ch.05 BFS Queue / Ch.02 Stack"
+      ],
+      [
+        "ALG-003",
+        "Loop str += chunk reallocation: O(n^2)",
+        "List collect + \"\".join(parts): O(n)",
+        "n=600: 2.2074 ms (a=1.894) -> 0.0348 ms (a=1.079) | 63.43x",
+        "Ch.01 Memory / Ch.03 Merge Sort"
+      ],
+      [
+        "ALG-004",
+        "Loop list.index / remove / count: O(n^2)",
+        "Pre-indexed dict / Counter: O(n)",
+        "n=2,000: 13.3116 ms (a=2.022) -> 0.0893 ms (a=1.090) | 149.07x",
+        "Ch.04 Hash Indexing / Ch.01 Scan"
+      ],
+      [
+        "ALG-005",
+        "Uncached multi-branch DAG recursion: O(2^n)",
+        "@functools.lru_cache / DP: O(n)",
+        "n=22 DAG: 5.4332 ms (a=8.523) -> 0.0041 ms | 1,325.2x",
+        "Ch.06 Dynamic Programming"
+      ],
+      [
+        "ALG-006",
+        "Uncached f(n-1) + f(n-2) recursion: O(2^n)",
+        "Bottom-up iterative DP / cache: O(n)",
+        "n=24: 9.8601 ms (a=9.942) -> 0.0081 ms | 1,217.3x",
+        "Ch.06 DP & Memoization"
+      ],
+      [
+        "ALG-007",
+        "Full sorted(items)[:k] for top-K: O(n log n)",
+        "Bounded heapq.nsmallest on unsorted data: O(n log k)",
+        "n=80,000 (k=10): 4.6557 ms (a=1.109) -> 1.3443 ms (a=0.949) | 3.46x",
+        "Ch.07 MinHeap & Top-K"
+      ]
+    ]
+  },
+  "roadmap_table": {
+    "caption": "Table 2: Four-Layer Algorithmic Complexity Guardrail Plan for AI-Assisted Engineering",
+    "headers": [
+      "Layer",
+      "Trigger Timing",
+      "Tooling & Concrete Workflow",
+      "Pass Gate"
+    ],
+    "rows": [
+      [
+        "Layer 1: Scale-First Prompting",
+        "Before agent generates code",
+        "Add SKILL.md / AGENTS.md rule forcing explicit N bound estimation & structure selection",
+        "Agent explicitly documents N bound, chosen containers, and Big-O target before editing"
+      ],
+      [
+        "Layer 2: AST Complexity Linter",
+        "Every edit or pre-commit CI check",
+        "Run algo-complexity-guard scan . to flag ALG-001 through ALG-007 across source files",
+        "Zero unannotated quadratic or exponential findings; bounded constants cleanly ignored"
+      ],
+      [
+        "Layer 3: Empirical Big-O Bench",
+        "Hot paths and PR optimizations",
+        "Execute N, 2N, 4N doubling suite via algo-complexity-guard bench to fit alpha",
+        "Critical loops maintain scaling alpha <= 1.25 with verified speedup > 1.0x"
+      ],
+      [
+        "Layer 4: MCP Loop + CS Review",
+        "Multi-file refactors & onboarding",
+        "Wire algo-complexity-guard-mcp over Stdio and review root tradeoffs via Ch.01-Ch.07",
+        "PRs ship with complexity verification alongside functional unit tests"
+      ]
+    ]
+  },
+  "pitfalls": [
+    {
+      "title": "Pitfall 1: Treating Single-Loop Indentation as Proof of O(n) Runtime",
+      "symptom": "A clean single-level `for user in users:` loop passes review and unit tests, then triggers 30-second timeouts once user count reaches 50,000.",
+      "root_cause_and_fix": "`in list`, `list.remove()`, and `list.pop(0)` execute `O(n)` work per step under the hood. Use scope-aware AST checking to migrate membership tests to `set`/`dict` and queue pops to `collections.deque`."
+    },
+    {
+      "title": "Pitfall 2: Benchmarking sorted() vs. heapq on Small or Reverse-Sorted Lists",
+      "symptom": "Running `list(range(8000, 0, -1))` makes `sorted()` beat `heapq`, leading teams to dismiss streaming heaps or O(k) memory bounds.",
+      "root_cause_and_fix": "CPython's Timsort exploits pre-existing sorted or descending runs in `O(n)` C speed. Always benchmark top-K against large unsorted inputs (`n=80,000` pseudo-random LCG data) and evaluate streaming `O(k)` memory as well."
+    },
+    {
+      "title": "Pitfall 3: Flagging Fixed-Size Config Tuples Until Engineers Turn Off Linting",
+      "symptom": "Naive rules flag every nested loop over 3 locales or 4 directions, causing devs to disable checks globally within a week.",
+      "root_cause_and_fix": "Small constant literals (`<= 8` entries) execute in strictly bounded `O(1)` time. Keep linters respectful by skipping small constants and providing explicit inline `# algo-guard: ignore <RULE>` suppressions."
+    },
+    {
+      "title": "Pitfall 4: Slapping Unbounded @cache Onto High-Cardinality Non-Overlapping Calls",
+      "symptom": "To fix slow recursion, unbounded `@cache` gets added to every helper, gradually leaking RAM until worker OOM restarts.",
+      "root_cause_and_fix": "Memoization helps overlapping subproblems (`Ch.06`), not millions of unique request payloads. Set explicit `maxsize` bounds or convert linear DP dependencies into constant-memory bottom-up loops."
+    },
+    {
+      "title": "Pitfall 5: Relying on Vague System Prompts ('Write Fast Code') Without CI Enforcement",
+      "symptom": "Even with prompt instructions mentioning Big-O, subsequent multi-file edits reintroduce `x in list` and `str +=` silently.",
+      "root_cause_and_fix": "LLMs drift without deterministic feedback loops. Pair actionable `SKILL.md` bounds with automated AST scans and empirical benchmark verification via Stdio MCP or GitHub Actions."
+    }
+  ],
+  "quiz": [
+    {
+      "question": "[Single-Loop Hidden Trap (ALG-001)] Which Python pattern looks like a single harmless loop yet degrades to O(n²) and ran 17.45x slower in our n=4,000 benchmark?",
+      "options": [
+        "Converting `blocked = set(blocked_ids)` once before looping and checking `if uid not in blocked:`.",
+        "Leaving `blocked_ids` as a `list[str]` and evaluating `if uid not in blocked_ids:` inside a loop over N requests.",
+        "Precomputing `counts = Counter(requests)` before iterating over unique keys.",
+        "Popping FIFO jobs with `collections.deque(requests).popleft()`."
+      ],
+      "answer_index": 1,
+      "explanation": "Membership lookup (`in` / `not in`) on a `list` scans linearly from index 0 every iteration (`2.2076 ms` vs. `0.1265 ms` with `set` at `n=4,000`)."
+    },
+    {
+      "question": "[Memory Shift & Reallocation (ALG-002 / ALG-003)] Which pair of replacements removes both FIFO left-shift copying in BFS queues and repeated string reallocation?",
+      "options": [
+        "Use `list.insert(0, node)` paired with `output = output + line` per line.",
+        "Adopt `collections.deque.popleft()` for queue heads and append chunks into a list followed by `\"\".join(parts)`.",
+        "Keep `list.pop(0)` to avoid standard-library imports and shorten variable names.",
+        "Re-sort the list before calling `pop()` at the end of every BFS step."
+      ],
+      "answer_index": 1,
+      "explanation": "`deque.popleft()` operates in `O(1)` (`12.34x` faster at `n=8,000`) and single-pass `\"\".join()` delivered a `63.43x` speedup at `n=600`."
+    },
+    {
+      "question": "[Benchmark Methodology Blind Spot (ALG-007)] Why did a quick test on `list(range(8000, 0, -1))` show `sorted(data)[:10]` beating `heapq.nsmallest(10, data)`, and how should you measure fairly?",
+      "options": [
+        "Python `heapq` is quadratically slow and should never be used.",
+        "Timsort exploits purely monotonic descending runs in C-level `O(n)` fast paths; testing unsorted random/LCG inputs at `n=80,000` cleanly reproduces the real `3.46x` speedup and bounded `O(k)` memory advantage of `heapq.nsmallest`.",
+        "`range()` objects never consume CPU time during sorting.",
+        "Reducing repeats from 5 to 1 eliminates Timsort optimizations."
+      ],
+      "answer_index": 1,
+      "explanation": "Artificial pre-sorted inputs trigger Timsort's linear run optimization. Large unsorted LCG datasets reveal both the `3.46x` runtime gain (`1.3443 ms` vs. `4.6557 ms`) and `O(k)` memory savings."
+    },
+    {
+      "question": "[Eliminating Exponential Blowups (ALG-005 / ALG-006)] When a 22-node DAG path counter drops from 5.4332 ms to 0.0041 ms (1,325x speedup) after memoization, what is the sound engineering fix?",
+      "options": [
+        "Restrict all integration tests to n=5 so CI runs in under a millisecond.",
+        "Detect uncached branching self-recursion statically, then add bounded `@lru_cache(maxsize=...)` or rewrite into iterative bottom-up DP (`Ch.06`) for linear time and predictable memory.",
+        "Attach unbounded `@cache` to every function regardless of input cardinality.",
+        "Split every recursive step into three sub-calls for finer granularity."
+      ],
+      "answer_index": 1,
+      "explanation": "Overlapping DAG/tree subproblems require memoization (`lru_cache` with bounds where needed) or bottom-up DP to collapse `O(2^n)` blowups down to linear or polynomial time."
+    },
+    {
+      "question": "[Closed-Loop AI Engineering] What workflow reliably stops AI assistants from reintroducing algorithmic bottlenecks across multi-file edits?",
+      "options": [
+        "Forbidding all automation and demanding manual Big-O proofs for every 3-line helper.",
+        "Pairing explicit `N` upper-bound estimation in `SKILL.md` / `AGENTS.md` with scope-aware AST scanning, empirical doubling checks (`alpha`), and MCP verification wired to core CS tradeoffs.",
+        "Banning loops longer than 5 lines across the entire repository.",
+        "Accepting an LLM's verbal claim that 'this code is optimized' without scanning or benchmarking."
+      ],
+      "answer_index": 1,
+      "explanation": "Combining upstream scale constraints (`SKILL.md`), automated AST checks, empirical scaling tests (`alpha`), and foundational data-structure literacy creates a repeatable quality loop."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Are the millisecond timings on this page real measurements, and can I reproduce them locally?",
+      "answer": "Yes. Every timing, empirical exponent (`alpha`), and speedup multiplier (`3.46x` to `1,325.2x`) was captured locally on Python 3.10.6 (Windows) using `algo-complexity-guard bench --suite all --repeats 5`. Because the package has zero third-party dependencies, you can clone the MIT repo and rerun the exact command with `--json` to inspect timings on your own CPU."
+    },
+    {
+      "question": "If AI models can generate working functions instantly, why do developers still need algorithms?",
+      "answer": "Models optimize for small-test plausibility by default, often omitting `set`, `deque`, memoization, or `heapq` unless constrained by scale `N`. Developers no longer need to memorize obscure puzzle tricks, but spotting hidden quadratic slopes, interpreting empirical scaling logs, and picking the right data structure remain irreplaceable."
+    },
+    {
+      "question": "How does algo-complexity-guard avoid annoying false positives on small helper loops?",
+      "answer": "Instead of naive regex checks, the AST visitor propagates container types across scopes (`list`, `set`, `dict`, `deque`), ignores constant literals up to 8 items (true `O(1)`), and supports auditable inline suppressions (`# algo-guard: ignore ALG-001`) when bounded constants are intentional."
+    },
+    {
+      "question": "How should an open-source GitHub repo and a canonical tutorial site work together for developer SEO without cannibalization?",
+      "answer": "Apply a strict 30/70 split: keep GitHub focused on executable Python packages, CI checks, MCP configuration, and concise 3-5 line rule summaries linking outward, while hosting full SVG architecture diagrams, benchmark narratives, and interactive quizzes on your canonical site tagged with matching Schema.org `TechArticle` and `SoftwareSourceCode` metadata."
+    },
+    {
+      "question": "Which chapters in Python DSA Fundamentals correspond to ALG-001 through ALG-007?",
+      "answer": "Start with `Ch.04` (Hash Table `O(1)` lookups for `ALG-001`/`ALG-004` 17x-149x gains) and `Ch.05` (`deque` BFS for `ALG-002`), advance to `Ch.06` (Dynamic Programming eliminating 1,325x `ALG-005`/`ALG-006` explosions) and `Ch.07` (MinHeap Top-K streaming for `ALG-007`), then solidify `Ch.01`-`Ch.03` memory and sorting fundamentals."
+    }
+  ],
+  "software_tool": {
+    "name": "algo-complexity-guard",
+    "description": "Zero-dependency Python 3.10+ AST complexity linter (`ALG-001`..`ALG-007`), empirical Big-O doubling benchmarker, scale-first `SKILL.md`, and 5-tool Stdio MCP server (MIT License).",
+    "code_repository": "https://github.com/tbpfs/algo-complexity-guard",
+    "programming_language": "Python",
+    "license_url": "https://opensource.org/licenses/MIT",
+    "version": "0.1.0",
+    "install_command": "pip install git+https://github.com/tbpfs/algo-complexity-guard.git && algo-complexity-guard scan .",
+    "heading": "Companion MIT Open-Source Tool: algo-complexity-guard (AST Linter x Big-O Bench x MCP Server)",
+    "cta_label": "View Source, Benchmarks & MCP Setup on GitHub ->"
+  },
+  "further_reading": [
+    {
+      "title": "GitHub Open Source | tbpfs/algo-complexity-guard (MIT Zero-Dependency CLI, Bench & MCP)",
+      "url": "https://github.com/tbpfs/algo-complexity-guard",
+      "note": "Contains AST rules ALG-001..ALG-007, local doubling benchmark suite, SKILL.md, and 5-tool Stdio MCP server."
+    },
+    {
+      "title": "Ch.04 Hash Tables: O(1) Lookups & Two Sum (Fixes ALG-001 / ALG-004)",
+      "url": "https://ai-purplemaple.com/learn/en/ch04.html",
+      "note": "Understand why switching from list scans to set/dict lookups delivers 17x to 149x measured gains."
+    },
+    {
+      "title": "Ch.05 Graphs, BFS Traversal & collections.deque (Fixes ALG-002)",
+      "url": "https://ai-purplemaple.com/learn/en/ch05.html",
+      "note": "Visual breakdown of why breadth-first traversal requires deque.popleft() instead of list.pop(0)."
+    },
+    {
+      "title": "Ch.06 Dynamic Programming & Memoization (Fixes ALG-005 / ALG-006)",
+      "url": "https://ai-purplemaple.com/learn/en/ch06.html",
+      "note": "Collapse 1,325x exponential recursion blowups into linear-time cached or bottom-up tables."
+    },
+    {
+      "title": "Ch.07 MinHeap, Priority Queue & Top-K Algorithms (Fixes ALG-007)",
+      "url": "https://ai-purplemaple.com/learn/en/ch07.html",
+      "note": "Implement generic MinHeap structures and O(n log k) streaming Top-K selection."
+    },
+    {
+      "title": "Big Tech Series EP.03 | AI Code Review & Multi-File Debugging Interview Guide",
+      "url": "https://ai-purplemaple.com/learn/en/guides/code-review-ai-debugging-interview.html",
+      "note": "Combine complexity auditing with security and concurrency PR review drills."
+    }
+  ]
+}

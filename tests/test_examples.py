@@ -171,6 +171,7 @@ class TestLearningExamples(unittest.TestCase):
             self.assertIn("https://www.facebook.com/share/g/19jsJ8crsC/", html_text)
             self.assertNotIn("914880435669061", html_text)
             self.assertIn('id="ai-guides"', html_text)
+            self.assertIn("guides/ai-coding-algorithm-traps.html", html_text)
             self.assertIn("guides/llm-rag-agent-system-design-interview.html", html_text)
             self.assertIn("guides/code-review-ai-debugging-interview.html", html_text)
             self.assertIn("guides/big-tech-swe-interview-roadmap.html", html_text)
@@ -210,7 +211,7 @@ class TestLearningExamples(unittest.TestCase):
             self.assertIsNotNone(idx_ld_match)
             idx_ld = json.loads(idx_ld_match.group(1))
             self.assertEqual(idx_ld["@type"], "Course")
-            self.assertEqual(len(idx_ld["hasPart"]), 11)
+            self.assertEqual(len(idx_ld["hasPart"]), 12)
             self.assertEqual(idx_ld["speakable"]["@type"], "SpeakableSpecification")
             self.assertIn('class="aeo-capsule"', html_text)
             self.assertIn(':has(ins[data-ad-status="unfilled"])', html_text)
@@ -386,15 +387,16 @@ class TestLearningExamples(unittest.TestCase):
                 self.assertTrue(ap.is_file(), f"Missing copied asset {asset_name}")
                 self.assertLess(ap.stat().st_size, 100_000, f"Asset {asset_name} exceeds 100 KB")
 
-            # 1) Exact 69 canonical HTML URLs in sitemap.xml (24 legacy + 12 guides + 3 Book 1 covers + 30 Book 1 Ch.01-10)
+            # 1) Exact 72 canonical HTML URLs in sitemap.xml (24 legacy + 15 guides + 3 Book 1 covers + 30 Book 1 Ch.01-10)
             sitemap = (root / "sitemap.xml").read_text(encoding="utf-8")
             locs = re.findall(r"<loc>(.*?)</loc>", sitemap)
-            self.assertEqual(len(locs), 69, f"Expected 69 URLs in sitemap.xml, got {len(locs)}")
-            self.assertEqual(len(set(locs)), 69)
+            self.assertEqual(len(locs), 72, f"Expected 72 URLs in sitemap.xml, got {len(locs)}")
+            self.assertEqual(len(set(locs)), 72)
 
             ch_ids = ("ch01", "ch02", "ch03", "ch04", "ch05", "ch06", "ch07")
             all_pages: tuple[str | None, ...] = (
                 None,
+                "guides/ai-coding-algorithm-traps.html",
                 "guides/llm-rag-agent-system-design-interview.html",
                 "guides/code-review-ai-debugging-interview.html",
                 "guides/big-tech-swe-interview-roadmap.html",
@@ -666,6 +668,9 @@ class TestLearningExamples(unittest.TestCase):
             for url_marker in (
                 "https://ai-purplemaple.com/learn/zh-cn/",
                 "https://ai-purplemaple.com/learn/en/",
+                "https://ai-purplemaple.com/learn/guides/ai-coding-algorithm-traps.html",
+                "https://ai-purplemaple.com/learn/zh-cn/guides/ai-coding-algorithm-traps.html",
+                "https://ai-purplemaple.com/learn/en/guides/ai-coding-algorithm-traps.html",
                 "https://ai-purplemaple.com/learn/guides/llm-rag-agent-system-design-interview.html",
                 "https://ai-purplemaple.com/learn/zh-cn/guides/llm-rag-agent-system-design-interview.html",
                 "https://ai-purplemaple.com/learn/en/guides/llm-rag-agent-system-design-interview.html",
@@ -694,17 +699,13 @@ class TestLearningExamples(unittest.TestCase):
             ):
                 self.assertIn(url_marker, llms_txt)
 
-            # 4) Verify .github/workflows/pages.yml IndexNow JSON payload matches sitemap.xml + llms*.txt EXACTLY (71 URLs)
+            # 4) Verify .github/workflows/pages.yml IndexNow JSON payload matches sitemap.xml EXACTLY (72 HTML URLs)
             wf_text = (REPO_ROOT / ".github" / "workflows" / "pages.yml").read_text(encoding="utf-8")
             m_json = re.search(r"-d\s*'(\{.*?\})'", wf_text, flags=re.DOTALL)
             self.assertIsNotNone(m_json, "IndexNow JSON payload missing in pages.yml")
             idx_payload = json.loads(m_json.group(1))
-            self.assertEqual(len(idx_payload["urlList"]), 71)
-            expected_indexnow = set(locs) | {
-                "https://ai-purplemaple.com/learn/llms.txt",
-                "https://ai-purplemaple.com/learn/llms-full.txt",
-            }
-            self.assertEqual(set(idx_payload["urlList"]), expected_indexnow)
+            self.assertEqual(len(idx_payload["urlList"]), 72)
+            self.assertEqual(set(idx_payload["urlList"]), set(locs))
 
 
             # 5) Verify trilingual summary RSS feeds & visible <time> date alignment
@@ -734,6 +735,9 @@ class TestLearningExamples(unittest.TestCase):
 
             for rel_page, expected_rss, expected_pub in (
                 ("index.html", "https://ai-purplemaple.com/learn/rss.xml", None),
+                ("guides/ai-coding-algorithm-traps.html", "https://ai-purplemaple.com/learn/rss.xml", "2026-12-07"),
+                ("zh-cn/guides/ai-coding-algorithm-traps.html", "https://ai-purplemaple.com/learn/zh-cn/rss.xml", "2026-12-07"),
+                ("en/guides/ai-coding-algorithm-traps.html", "https://ai-purplemaple.com/learn/en/rss.xml", "2026-12-07"),
                 ("guides/llm-rag-agent-system-design-interview.html", "https://ai-purplemaple.com/learn/rss.xml", "2026-12-04"),
                 ("zh-cn/guides/llm-rag-agent-system-design-interview.html", "https://ai-purplemaple.com/learn/zh-cn/rss.xml", "2026-12-04"),
                 ("en/guides/llm-rag-agent-system-design-interview.html", "https://ai-purplemaple.com/learn/en/rss.xml", "2026-12-04"),
@@ -1206,8 +1210,9 @@ class TestGuideModelsAndSafetyGates(unittest.TestCase):
                     self.assertIn('loading="lazy"', page_html)
                     self.assertIn("https://www.youtube.com/playlist?list=PLX1pSRfTeb3Q", page_html)
 
-                # Exact ordered 4-guide .chapter-pager chain:
-                # EP.02 (guides[0]) -> EP.03 (guides[1]) -> EP.01 (guides[2]) -> Claude (guides[3]) -> Book 1
+                # Exact ordered 5-guide .chapter-pager chain:
+                # AlgoTraps (guides[0]) -> EP.02 (guides[1]) -> EP.03 (guides[2]) -> EP.01 (guides[3]) -> Claude (guides[4]) -> Book 1
+                algo_html = (guide_base / "ai-coding-algorithm-traps.html").read_text(encoding="utf-8")
                 ep02_html = (guide_base / "llm-rag-agent-system-design-interview.html").read_text(encoding="utf-8")
                 ep03_html = (guide_base / "code-review-ai-debugging-interview.html").read_text(encoding="utf-8")
                 ep01_html = (guide_base / "big-tech-swe-interview-roadmap.html").read_text(encoding="utf-8")
@@ -1216,8 +1221,16 @@ class TestGuideModelsAndSafetyGates(unittest.TestCase):
                 self.assertNotIn('"VideoObject"', claude_html)
 
                 self.assertEqual(
+                    _extract_pager_hrefs(algo_html),
+                    [prefix, f"{prefix}guides/llm-rag-agent-system-design-interview.html"],
+                )
+                self.assertEqual(
                     _extract_pager_hrefs(ep02_html),
-                    [prefix, f"{prefix}guides/code-review-ai-debugging-interview.html"],
+                    [
+                        f"{prefix}guides/ai-coding-algorithm-traps.html",
+                        prefix,
+                        f"{prefix}guides/code-review-ai-debugging-interview.html",
+                    ],
                 )
                 self.assertEqual(
                     _extract_pager_hrefs(ep03_html),
@@ -1244,14 +1257,106 @@ class TestGuideModelsAndSafetyGates(unittest.TestCase):
                     ],
                 )
 
-                # Homepage Hero primary CTA dynamically features newest guide[0] (EP.02)
+                # Homepage Hero primary CTA dynamically features newest guide[0] (ai-coding-algorithm-traps)
                 home_html = ((root / subdir / "index.html") if subdir else (root / "index.html")).read_text(encoding="utf-8")
                 self.assertIn(
-                    f'class="btn btn-primary" href="{prefix}guides/llm-rag-agent-system-design-interview.html"',
+                    f'class="btn btn-primary" href="{prefix}guides/ai-coding-algorithm-traps.html"',
                     home_html,
                 )
                 if loc == "en":
                     self.assertNotIn("5-Exam Drills ->", home_html)
+
+    def test_algorithm_traps_guide_software_source_code_and_security_gates(self):
+        from dataclasses import replace
+
+        from book_models import GuideSoftwareTool, GuideVideoEmbed, audit_guide_quality, parse_guide_json
+        from build_site import UI_ZH_TW, build_guide_json_ld, build_site, render_guide_page
+
+        tw_banned_mainland = (
+            "内存", "內存", "线程池", "線程池", "异步", "異步", "简历", "簡歷",
+            "代码", "代碼", "并发", "数组", "链表", "鏈表", "缓存", "緩存",
+            "视频", "視頻", "默认", "默認", "调用", "調用", "响应", "響應",
+            "创建", "創建", "信息",
+        )
+        tw_path = REPO_ROOT / "guides" / "ai-coding-algorithm-traps" / "zh-TW.json"
+        tw_raw = tw_path.read_text(encoding="utf-8")
+        for bad in tw_banned_mainland:
+            self.assertNotIn(bad, tw_raw, f"ai-coding-algorithm-traps/zh-TW.json leaked Mainland term {bad!r}")
+        self.assertIsNone(re.search(r"(?<!演)算法", tw_raw), "zh-TW.json leaked standalone '算法'")
+        self.assertIsNone(re.search(r"(?<!計)數組", tw_raw), "zh-TW.json leaked Mainland '數組'")
+
+        # 1) Reject unsafe/empty GuideSoftwareTool in both audit_guide_quality() and render_guide_page()
+        base_guide = parse_guide_json(json.loads(tw_raw))
+        tw_ui = UI_ZH_TW
+        for bad_repo, bad_lic, desc in (
+            ("http://github.com/tbpfs/algo-complexity-guard", "https://opensource.org/licenses/MIT", "http:// repo"),
+            ("javascript:alert(1)", "https://opensource.org/licenses/MIT", "javascript: repo"),
+            ("https://github.com/tbpfs/algo-complexity-guard", "http://opensource.org/licenses/MIT", "http:// license"),
+            ("https://github.com/tbpfs/algo-complexity-guard", "javascript:void(0)", "javascript: license"),
+        ):
+            bad_tool = replace(base_guide.software_tool, code_repository=bad_repo, license_url=bad_lic)
+            bad_guide = replace(base_guide, software_tool=bad_tool)
+            qa = audit_guide_quality(bad_guide)
+            self.assertTrue(any("software_tool" in item for item in qa), f"audit_guide_quality missed {desc}: {qa}")
+            with self.assertRaises(ValueError, msg=f"render_guide_page did not reject {desc}"):
+                render_guide_page("zh-TW", tw_ui, bad_guide)
+
+        empty_heading_tool = replace(base_guide.software_tool, heading="   ")
+        qa_empty = audit_guide_quality(replace(base_guide, software_tool=empty_heading_tool))
+        self.assertTrue(any("heading and cta_label" in item for item in qa_empty))
+
+        # 2) Build full site and verify companion-tool + SoftwareSourceCode only on ai-coding-algorithm-traps
+        with tempfile.TemporaryDirectory() as tmpdir:
+            root = Path(tmpdir)
+            build_site(root)
+            for subdir in ("", "zh-cn", "en"):
+                gbase = (root / subdir / "guides") if subdir else (root / "guides")
+                algo_html = (gbase / "ai-coding-algorithm-traps.html").read_text(encoding="utf-8")
+                self.assertIn('id="companion-tool"', algo_html)
+                self.assertIn("https://github.com/tbpfs/algo-complexity-guard", algo_html)
+                ld_m = re.search(r'<script type="application/ld\+json">\s*(\{.*?\})\s*</script>', algo_html, re.S)
+                self.assertIsNotNone(ld_m)
+                graph = json.loads(ld_m.group(1))["@graph"]
+                ids = [n["@id"] for n in graph if "@id" in n]
+                self.assertEqual(len(ids), len(set(ids)), f"Duplicate @id values in @graph: {ids}")
+                by_type = {n.get("@type"): n for n in graph}
+                self.assertIn("SoftwareSourceCode", by_type)
+                sw_node = by_type["SoftwareSourceCode"]
+                self.assertEqual(sw_node["codeRepository"], "https://github.com/tbpfs/algo-complexity-guard")
+                self.assertEqual(sw_node["programmingLanguage"], "Python")
+                self.assertEqual(sw_node["license"], "https://opensource.org/licenses/MIT")
+                self.assertEqual(by_type["TechArticle"].get("mentions"), [{"@id": sw_node["@id"]}])
+
+                for other in (
+                    "llm-rag-agent-system-design-interview.html",
+                    "code-review-ai-debugging-interview.html",
+                    "big-tech-swe-interview-roadmap.html",
+                    "claude-certifications-30-day-guide.html",
+                ):
+                    other_html = (gbase / other).read_text(encoding="utf-8")
+                    self.assertNotIn('id="companion-tool"', other_html)
+                    self.assertNotIn('"SoftwareSourceCode"', other_html)
+
+            llms_full = (root / "llms-full.txt").read_text(encoding="utf-8")
+            self.assertIn("algo-complexity-guard (https://github.com/tbpfs/algo-complexity-guard)", llms_full)
+
+        # 3) Coexistence of youtube_video + software_tool produces both VideoObject and SoftwareSourceCode with distinct @ids
+        dual_video = GuideVideoEmbed(
+            video_id="dQw4w9WgXcQ",
+            title="Synthetic Walkthrough",
+            description="Synthetic coexistence check",
+            upload_date="2026-12-07T09:00:00+08:00",
+            duration="PT2M00S",
+        )
+        dual_guide = replace(base_guide, youtube_video=dual_video)
+        dual_ld = build_guide_json_ld("zh-TW", tw_ui, dual_guide)
+        dual_graph = dual_ld["@graph"]
+        dual_ids = [n["@id"] for n in dual_graph if "@id" in n]
+        self.assertEqual(len(dual_ids), len(set(dual_ids)))
+        dual_by_type = {n.get("@type"): n for n in dual_graph}
+        self.assertIn("VideoObject", dual_by_type)
+        self.assertIn("SoftwareSourceCode", dual_by_type)
+        self.assertNotEqual(dual_by_type["VideoObject"]["@id"], dual_by_type["SoftwareSourceCode"]["@id"])
 
 
 if __name__ == "__main__":
