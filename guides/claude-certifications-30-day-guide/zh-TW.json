@@ -4,22 +4,22 @@
   "status": "published",
   "badge": "AI 認證專題 01",
   "category_label": "AI 認證與工程實戰",
-  "seo_title": "2026 一個月集齊 Claude 五張證照攻略｜紫楓 AI 教學網",
-  "title": "2026 一個月集齊 Claude 五張官方證照攻略：考綱權重、12/07 改版差異與四週衝刺路線",
-  "short_title": "30 天集齊 Claude 五張官方證照攻略",
-  "description": "完整解析 Anthropic Claude 五張官方認證（CCAO-F、CCDV-F、CCAR-F、CCAR-P、CCDV-P）考綱權重、2026/12/07 改版差異、30 天四週通關順序、刷題拆解心法與 5 題情境自測。",
-  "summary": "針對 Anthropic 官方透過 Pearson VUE 監考的五張 Claude 專業證照（CCAO-F、CCDV-F、CCAR-F、CCAR-P、CCDV-P），整合官方考綱權重、2026 年 12 月 7 日改版衝擊與社群一次過關實戰回饋，提供可直接執行的四週備考順序、模擬題解題邏輯、非合作夥伴個人替代路徑與五題考場情境自測。",
-  "aeo_capsule": "Anthropic 官方 Claude 專業認證共五科（<strong>CCAO-F、CCDV-F、CCAR-F、CCAR-P、CCDV-P</strong>），均採 Pearson VUE 120 分鐘情境監考與 <code>720 / 1000</code> 及格制（效期 12 個月），目前僅開放 <strong>Claude Partner Network 成員公司員工</strong>報考；2026 年 12 月 7 日起 CCAO-F、CCDV-F 與 CCAR-P 轉為 70 題制並大幅調升評測與 Claude Code 權重。",
+  "seo_title": "2026 Claude 五張官方認證考綱與四周備考指南｜紫楓",
+  "title": "2026 Claude 五張官方認證備考指南：考綱權重、12/07 改版差異與四周路線",
+  "short_title": "Claude 五張官方認證備考指南",
+  "description": "整理 Anthropic Claude 五張認證（CCAO-F 至 CCDV-P）考綱權重、2026/12/07 改版差異與四周路線，搭配免費 AI 實作腳本對照與 5 題自測。",
+  "summary": "想一次掌握 Anthropic 五張 Claude 官方認證該從哪一科考起、12 月 7 日改版後題數與比重多了什麼、實際準備又有哪些容易失分的盲點？本文根據 Pearson VUE 與 Anthropic 官方公開考試藍圖及考生實務回饋，梳理出由淺入深的四周備考順序，並把抽象考綱對照到可實際執行的 Python 工程範例。",
+  "aeo_capsule": "Anthropic Claude 五張官方認證（CCAO-F、CCDV-F、CCAR-F、CCAR-P、CCDV-P）由 Pearson VUE 線上監考，及格線均為 720/1000。2026 年 12 月 7 日改版後，CCAO-F、CCDV-F 與 CCAR-P 改為 70 題（含 10 題不計分實驗題），CCDV-F 的 Eval／除錯比重由 2.6% 調高至約 10%、Claude Code 升至約 8%；CCAR-F 維持 60 題；CCDV-P 則原生採用 70 題。建議按 CCAO-F＋CCDV-F → CCAR-F → CCAR-P → CCDV-P 的順序推進，讓 Prompt Caching、Tool Use、MCP 與評測概念共用複習成果。",
   "date_published": "2026-12-03",
-  "date_modified": "2026-12-07",
-  "reading_minutes": 16,
-  "audience": "想在短期內拿下 Claude 全系列認證的軟體工程師、架構師、顧問，以及評估備考價值的 AI 實作者",
-  "quiz_intro": "每題對應一張官方證照核心考點，點選選項即可於本機瀏覽器即時對答案與查看解題邏輯解析。",
+  "date_modified": "2026-12-08",
+  "reading_minutes": 9,
+  "audience": "規劃系統化取得 Claude 系列認證的軟體工程師、解決方案架構師、技術顧問，以及正在評估考照投入回報率的 AI 實作者",
+  "quiz_intro": "以下五道情境題分別對應五張認證的高頻決策邊界，題目設計模擬考場常見的架構取捨與除錯判斷，點擊選項即可檢視詳解。",
   "section_headings": {
-    "diagram": "四週作戰路線與結構總覽圖",
-    "comparison": "五張證照考綱、定價與 12/07 改版完整對照表",
-    "roadmap": "30 天四週衝刺排程與上場門檻",
-    "pitfalls": "備考與考場高頻踩坑與避雷對策",
+    "diagram": "四周作戰路線與結構總覽圖",
+    "comparison": "五張認證考綱、定價與 12/07 改版對照表",
+    "roadmap": "四周進階備考排程與預約檢核",
+    "pitfalls": "備考與考場常見失分誤區",
     "quiz": "考場模擬情境互動自測（五科各一題）",
     "faq": "報考資格、改版與備考常見問答（FAQ）"
   },
@@ -31,118 +31,106 @@
     "quiz": "五科自測"
   },
   "keywords": [
-    "Claude 證照",
-    "Anthropic 官方認證",
+    "Claude 官方認證",
+    "Anthropic Certification",
+    "CCAO-F",
+    "CCDV-F",
     "CCAR-F",
     "CCAR-P",
-    "CCDV-F",
     "CCDV-P",
-    "CCAO-F",
-    "Claude Partner Network",
-    "Claude 認證攻略 2026",
-    "紫楓 AI 教學網"
+    "Model Context Protocol",
+    "Claude Code 工作流",
+    "AI 工程實戰"
   ],
   "takeaways": [
-    "先確認報考資格與補助窗口：五張 Pearson VUE 監考證照目前限定 Claude Partner Network（CPN）成員企業信箱報考，2026 年夥伴公司多有全額或高額補助，2027 年補助條款與是否開放個人報考仍可能調整。",
-    "精準避開 2026 年 12 月 7 日改版盲區：CCAO-F、CCDV-F、CCAR-P 三科於 12/07 起改採 70 題制（60 計分＋10 實驗題），CCDV-F 的 Eval／除錯權重由 2.6% 躍升至 10%、Claude Code 由 3.1% 躍升至 8%；CCAR-F 本輪不改版。",
-    "照難度階梯排考順序勝率最高：Week 1 先拿 CCAO-F 與 CCDV-F 建立手感，Week 2 突破 CCAR-F 架構核心，Week 3 挑戰高閱讀強度的 CCAR-P，Week 4 集中火力總決戰最難的 CCDV-P。",
-    "用「官方課程略讀 ＋ 模擬題三步拆解法」取代死背題庫：每一題寫出錯誤選項在生產環境會引發什麼事故，才是面對長篇情境與一題多是非題時一次過關的真正關鍵。",
-    "理性看待證照 ROI：證照能替合作夥伴企業衝高 Partner Tier 並替履歷加上系統化訊號，但 12 個月效期外的長期護城河，仍來自將 RAG、MCP、Agent 狀態機與 LLMOps 落實成可執行專案。"
+    "五張認證統一在 Pearson VUE 應考，滿分 1000、及格 720；費用介於 USD 99 至 USD 175，個人皆可直接報考。",
+    "2026/12/07 改版將 CCAO-F、CCDV-F 與 CCAR-P 擴增為 70 題（60 計分＋10 實驗題）；CCAR-F 維持 60 題，CCDV-P 原生採 70 題制。",
+    "技術配比更偏重工程驗證：CCDV-F 評測與除錯占比由 2.6% 調高至約 10%，Claude Code 工作流升至約 8%。",
+    "按 CCAO-F＋CCDV-F → CCAR-F → CCAR-P → CCDV-P 順序應考，可讓 Prompt Caching、Tool Use 與 MCP 複習效益最大化。",
+    "重考冷卻期依序為 14 天、30 天與 90 天且無單題詳解，建議模擬考穩定達 85% 再正式預約。"
   ],
   "sections": [
     {
       "id": "sec1-eligibility-and-rules",
-      "heading": "01. 報考資格、費用與基本考場規則：先看清楚再投入時間",
+      "heading": "一、五張認證定位與報考計分規則",
       "paragraphs": [
-        "在規劃 30 天集齊五張證照之前，第一件必須核實的現實門檻是「誰有資格報考」。與許多雲端大廠直接開放一般開發者刷卡預約不同，Anthropic 目前這套五科角色導向認證（Claude Certified Associate、Developer、Architect）主要透過 Anthropic Partner Academy 與 Pearson VUE 合作執行，報名帳號必須綁定已加入 Claude Partner Network（CPN）的組織企業信箱。若你任職於系統整合商（SI）、雲端代理商、顧問公司或軟體服務夥伴，通常可在公司內部訓練入口確認所屬夥伴層級（Select、Preferred、Global Premier）。",
-        "2026 年是這套證照衝刺性價比最高的一年。五張考試的官方牌價落在 99 至 175 美元之間（CCAO-F 為 99 美元；CCDV-F 與 CCAR-F 為 125 美元；CCDV-P 與 CCAR-P 為 175 美元），多數 CPN 成員公司在 2026 年享有全額補助或高額折扣券，讓符合資格的工程師幾乎能零費用完成五科挑戰。由於夥伴補助額度與政策常以年度結算，明年補助縮水或改為自費的機率極高，同時社群也普遍預期 Anthropic 未來有機會逐步開放個人開發者報考。如果你今年手上剛好握有公司免費考券，把一個月拿來一次掃完五張，是機會成本最低的策略。",
-        "考場規格五科高度一致：全程由 Pearson VUE 監考（支援線上 OnVUE 或實體考場），作答時間 120 分鐘，採量尺計分（100 至 1,000 分），通過線一律為 720 分，通過後經由 Credly 核發官方數位徽章，有效期為 12 個月。務必特別注意重考冷卻期規定：第一次未通過須等待 14 天、第二次須等 30 天、第三次須等 90 天，且滾動 12 個月內最多僅能應考 4 次。這也是為什麼「一個月全破」不能靠硬撞題庫運氣，而必須把首戰通過率（One-Shot）當成最高設計目標。"
+        "初次接觸 Anthropic 認證時，很容易把它和免費線上課程混淆。Anthropic Academy（Skilljar）提供免費教材與結業證明；真正經過 Pearson VUE 線上監考的，則是依職能分級的五張認證——涵蓋商務治理（CCAO-F）、開發與架構基礎（CCDV-F、CCAR-F），一路延伸至企業級架構（CCAR-P）及線上生產維運（CCDV-P）。",
+        "本指南彙整 Pearson VUE 公開考試藍圖、Anthropic 開發者文件與公開考生回饋做交叉梳理，協助你掌握各科核心比重與實作練習節奏，而非做誇大保過承諾。五科皆開放個人購買考試券應考，定價為 USD 99 至 USD 175，統一採總分 1000 分制、720 分通過，弱項分數可由高比重模組補回。"
       ],
       "bullets": [
-        "核對資格第一步：向公司雲端夥伴窗口或技術長確認企業網域是否已在 Claude Partner Network 名單內，並申請 Partner Academy 帳號。",
-        "非合作夥伴個人自學者怎麼辦：別混淆「Anthropic Academy 免費課程結業證書」與「Pearson VUE 監考認證」。一般個人可立即免費修完 Anthropic Academy 官方課程拿結業證明，並搭配紫楓《AI 工程師實戰聖經》全 10 章與 Google Colab 實作累積可驗證作品集，等未來開放個人報考時直接無縫上考場。"
+        "初次未過需等 14 天、第二次 30 天、第三次起 90 天重考，成績單僅列各領域級距。",
+        "若只做日常開發，鎖定 CCDV-F 或 CCDV-P 即可，無須盲目集齊五張。"
       ],
-      "callout_title": "紫楓提醒：免費結業證書 vs. 官方監考證照",
-      "callout_body": "網路上常有人把 Anthropic Academy 修課送的免費結業證明，與 Pearson VUE 監考的 CCAO-F／CCDV／CCAR 混為一談。前者不限企業信箱、適合個人展示學習軌跡；後者才是 120 分鐘嚴格監考、具 12 個月效期且計入企業夥伴層級考核的正式證照。"
+      "callout_title": "報考順序的理性取捨",
+      "callout_body": "技術顧問或須對齊企業合規邊界者適合走完五科；一般開發者先考貼近日常工作的一到兩張，投入回報率最高。"
     },
     {
       "id": "sec2-dec7-update",
-      "heading": "02. 2026 年 12 月 7 日改版警報：哪些考科變了、該讀哪版考綱？",
+      "heading": "二、2026/12/07 改版重點與 70 題配速壓力",
       "paragraphs": [
-        "如果你的考試預約落在 2026 年 12 月初前後，請立刻核對日期。Anthropic 於 2026 年 11 月 17 日釋出新版考試指南（v1.1），並定於 2026 年 12 月 7 日正式切換題庫內容。這是 Claude 認證計畫推出以來首次大規模考綱與題數改版，直接影響三張證照：CCAO-F（Associate – Foundations）、CCDV-F（Developer – Foundations）與 CCAR-P（Architect – Professional）。至於架構師基礎級 CCAR-F，本輪並不在改版範圍內，維持原 60 題結構；新推出的開發者專業級 CCDV-P 則原本即採用 70 題新制。",
-        "這波 12 月 7 日改版有兩項最關鍵的結構轉向。第一，受影響考科全面統一為 70 題規格（其中 60 題計分、10 題為不計分之實驗題，考生無法分辨哪 10 題不計分，但時間仍是 120 分鐘，等於平均每題可用時間從 2 分鐘壓縮到約 1.7 分鐘）。第二，題型更強烈傾向真實部署情境，大幅減少純粹考名詞定義的送分題。",
-        "權重調整幅度最劇烈的是 CCDV-F：舊版考綱中「Applications and Integration」單一領域就佔了高達 33.1%，新版則下調至約 20%；騰出來的分數大量灌進實務最容易出事的兩個領域——「Evaluation, Testing, and Debugging（評測、測試與除錯）」從原本僅 2.6% 暴增近四倍至約 10%，而「Claude Code」也從 3.1% 躍升至約 8%。這代表 12 月 7 日之後考 CCDV-F，光會呼叫 Messages API 已經不夠，你必須熟練自動化評測指標、錯誤重現、以及 Claude Code 的設定檔與權限工作流。"
+        "2026 年 12 月 7 日改版讓 CCAO-F、CCDV-F 與 CCAR-P 一併轉為 70 題（60 題計分加 10 題不計分實驗題），CCAR-F 維持 60 題不變，CCDV-P 則原生即為 70 題。對工程師最有感的是 CCDV-F：評測除錯由 2.6% 調高到約 10%，Claude Code 工作流升至約 8%，明顯從「背提示詞技巧」轉向「驗證系統品質」。",
+        "考試時間約兩小時，70 道情境長題平均每題不到 100 秒。尤其面對 CCAR-P 多條件或是非變體時，切忌在細節打轉超過三分鐘；看題先抓合規邊界、延遲上限與預算約束，再依序淘汰不符合條件的干擾項。"
       ],
       "bullets": [
-        "12 月 7 日前應考：依既有 v1.0 考綱衝刺即可，但切記舊題庫若已停賣或更新，不要把新舊權重混在一起複習。",
-        "12 月 7 日（含）起應考：務必從 Anthropic Partner Academy 下載標註 2026/12/07 生效的 v1.1 官方 Exam Guide，並確認你購買的第三方模擬題包是否已同步補齊 Eval 與 Claude Code 題型。",
-        "時間節奏調整：70 題限時 120 分鐘時，前 60 分鐘務必完成至少 38 題；遇到超過 150 字的超長情境題先標記 Flag，切忌在單一難題卡死超過 3 分鐘。"
+        "10 題不計分實驗題未標記且混排其中，遇到冷門超前問題先標記跳過，別耗光計分題時間。",
+        "CCAR-F 雖維持 60 題，但 Agent 編排占 27%、失敗恢復考題細密，依然切忌輕敵。"
       ],
-      "callout_title": "避雷關鍵：CCAR-F 本輪不改版，但不要輕敵",
-      "callout_body": "許多工程師以為 CCAR-F 沒改版且掛著 Foundations 標籤就很好過，結果卻在五張當中唯一翻車的就是 CCAR-F。原因是 CCAR-F 有 27% 考 Agentic 架構與子代理編排、20% 考 Claude Code 設定與工作流、18% 考 MCP 工具設計，對只把 Claude 當聊天視窗用的開發者來說其實門檻不低。"
+      "callout_title": "長情境閱讀配速技巧",
+      "callout_body": "作答採「先看提問句＋硬性約束條件，再掃四個選項」的兩段式讀法，可顯著減少在背景故事裡來回重讀的時間。"
     },
     {
       "id": "sec3-difficulty-breakdown",
-      "heading": "03. 五張證照難度評比、核心考點與實戰體感拆解",
+      "heading": "三、把考點對應到真實可執行的 Python 腳本",
       "paragraphs": [
-        "綜合 Anthropic 官方五份 Exam Guide 權重與多位在一個月內達成全破（多數考科 One-Shot 通過）之社群實戰考生的回饋，五張證照的體感難度並非單純依照頭銜遞增，而是清楚分成「入門暖身」、「架構分水嶺」與「專業魔王」三個梯隊。理解每張證照真正的出題脾氣，能幫你精準分配 30 天裡最寶貴的精力。",
-        "第一梯隊（體感 2 / 5）是 CCAO-F 與 CCDV-F。CCAO-F 定位給商務人員、專案經理與營運團隊，完全不寫程式，比重最高的是產出驗證與防幻覺（21%）、工作流整合（16%）與治理風險（15%）。只要平常有在企業場景善用 Claude Projects、分辨機密資料紅線並懂基本人工覆核流程，多數有經驗的技術人即使只略讀官方指引也能順手解鎖。CCDV-F 則面向一般開發者，重點在 API／SDK 整合、模型分流、Prompt 與 Context 設計、基礎 MCP 與 Agent；只要平常有實際用過 Claude Code 並親手串過 Tool Calling，整體難度十分親民（12/07 後記得補讀評測與除錯）。",
-        "第二梯隊（體感 3.5 / 5）是 CCAR-F（Architect – Foundations）。別被 Foundations 騙了，它是五張當中非常容易讓人大意失荊州的考科。它的五個領域幾乎全是工程落地硬骨頭：Agentic 架構與編排（27%，考迴圈終止條件 stop_reason、子代理分工與 session 狀態）、Claude Code 設定與團隊工作流（20%）、Prompt 與結構化輸出（20%）、工具設計與 MCP 整合（18%）、以及上下文管理與 Prompt Caching 可靠性（15%）。如果平常沒設計過多步驟 Agent，直接裸考極容易落在 680 至 710 分飲恨。",
-        "第三梯隊則是兩張 Professional 專業級大魔王：CCAR-P（體感 4 / 5）與 CCDV-P（體感 4.5 / 5）。CCAR-P 考點雖與 CCAR-F 一脈相承，但視角拉高到企業全生命週期（包含 Amazon Bedrock／Vertex AI 企業整合 19%、系統架構取捨 17%、系統化評測 16%、安全合規 14% 與利害關係人溝通 14%），最折磨考生的是題型極度多元——常出現一題塞進五個子敘述要逐一判斷對錯或複選的情境題，讀起來宛如高強度英文閱讀測驗。至於 CCDV-P 則是社群公認最硬的一關，直擊生產環境最痛的 8 大運維領域：知識落地可靠性（20%）、進階 Agent 編排（17%）、可觀測性監控（12%）、評測工程（12%）、執行期護欄與安全（11%）、Agent Fleet 軟體交付維運（10%）、事故除錯回應（10%）與大規模成本延遲優化（8%），就連 Udemy 等外部高難度模擬題都常讓資深後端工程師刷到懷疑人生。"
+        "只看簡報名詞容易在專業級考場吃虧，因為 CCAR-P 與 CCDV-P 常問你「兩種都能跑，但哪一種才不會把線上延遲或預算拖垮」。我們把考綱核心機制寫成可在本機執行驗證的零依賴範例，邊看邊跑更能建立直覺。",
+        "例如在結構化契約與上下文順序上，可跑 ai_ch02_context_schema.py 驗證格式校驗如何擋下截斷輸出並維持 Prompt Caching 靜態前綴；面對占分逾兩成的評測與護欄域，則可對照 ai_ch04_rag_eval.py（區分召回缺失與編造幻覺）、ai_ch05_agent_fsm.py（有限狀態機重試封頂）、ai_ch06_mini_mcp_server.py（MCP stdio 契約）以及 ai_ch10_llmops_router.py（雙層模型路由降本）。"
       ],
       "bullets": [
-        "CCAO-F（2/5）：非開發者商務應用、輸出查核與治理；適合當 30 天第一戰搶下首勝。",
-        "CCDV-F（2/5）：API／SDK 整合與基礎 Agent；有 Claude Code 實作經驗者易過，12/07 後補強 Eval 與除錯。",
-        "CCAR-F（3.5/5）：Agentic 編排、MCP 設計、結構化輸出與上下文可靠性；切勿輕敵的關鍵中繼站。",
-        "CCAR-P（4/5）：企業系統整合與架構取捨；長題幹與多是非變體極吃英文精讀與條件排除速度。",
-        "CCDV-P（4.5/5）：生產運維、可觀測性、安全護欄、事故排障與規模成本路由；務必留足一整個完整週主攻。"
+        "檢索 vs 幻覺：透過 ai_ch03_hybrid_rag.py 與 ai_ch04_rag_eval.py 分開量測 Recall 與忠實度。",
+        "Agent 與安全：藉 ai_ch05_agent_fsm.py 與 ai_ch07_multi_agent_guard.py 實作最大步數與輸入消毒。"
       ],
-      "callout_title": "為什麼別照官網清單順序考？",
-      "callout_body": "如果第一張就直接挑戰 CCAR-F 或 CCDV-P，不但容易因不熟 Pearson VUE 情境出題風格而吞下 14 天重考冷卻期（直接打亂 30 天計畫），還會重挫士氣。先用 CCAO-F ＋ CCDV-F 建立節奏，再逐階攻上 CCAR-F → CCAR-P → CCDV-P，知識重疊度最高且風險最低。"
+      "callout_title": "考場背後的共通工程準則",
+      "callout_body": "凡能以確定性腳本、Schema 驗證或單次工具解決的流程，高階考綱都反對放任自主多代理無上限迴圈消耗成本。"
     },
     {
       "id": "sec4-30-day-playbook",
-      "heading": "04. 一個月全破實戰戰術：四週排程與「解題邏輯」刷題法",
+      "heading": "四、四周並進排程與 85% 預約檢核門檻",
       "paragraphs": [
-        "社群多位一個月橫掃五張證照的考生，幾乎不約而同收斂到同一套高槓桿方法論：「官方課程略讀 ＋ 高品質模擬題包（如 Udemy Exam Pack）多輪精刷，而且只練解題邏輯、絕不死背答案」。背後原因很單純：官方課程能幫你快速對齊 Anthropic 的標準術語與官方推薦最佳實踐（例如什麼情境該用 Extended Thinking、何時啟用 Prompt Caching、MCP Transport 選 stdio 還是 Streamable HTTP），但官方課程本身的深度往往不足以應付 Professional 等級的刁鑽情境陷阱。",
-        "真正拉開過關與落榜差距的，是模擬題的「檢討方式」。很多考生刷題只看「這題選 B」，結果進考場只要題幹把「延遲優先」換成「成本優先」、或把「批次離線分析」換成「即時互動客服」，原本背下來的答案立刻全軍覆沒。紫楓建議在刷每一輪模擬題時，嚴格執行「三步錯題拆解法」：第一步，把該題標記對應到官方 Exam Guide 的哪一個 Domain；第二步，用一句話寫下『其餘三個錯誤選項在真實線上系統會造成什麼具體故障』（例如：沒加工具參數 Schema 限制導致 Prompt Injection、或沒鎖定靜態前綴導致 Prompt Cache 命中率歸零）；第三步，專治 CCAR-P 的超長英文題幹——先看最後一句提問核心（找「最省成本」「最低延遲」「最小權限」等限制字眼），再回頭掃題幹圈出約束條件，逐條淘汰違背約束的選項。",
-        "在 30 天時間分配上，假設平日晚間投入 1.5 至 2 小時、週末每日投入 4 至 5 小時，整個四週節奏可以切得非常俐落：第一週（Day 1–6）快速略讀 CCAO-F 與 CCDV-F 官方重點並各刷 1 至 2 輪模擬題，於 Day 3 考過 CCAO-F、Day 6 考過 CCDV-F，開局就先收兩張；第二週（Day 7–14）全面投入 CCAR-F，重點複習 Agentic 迴圈控制、Claude Code 權限／CLAUDE.md／Hooks 設計與 MCP 工具邊界，刷題 2 至 3 輪至穩定 85% 以上，Day 14 應考；第三週（Day 15–22）轉攻 CCAR-P，這週一半時間要花在訓練高強度英文長文閱讀與「一題多是非」耐力，並補齊 Bedrock／Vertex AI、企業稽核與 Eval 設計，Day 22 上考場；第四週（Day 23–30）全部留給大魔王 CCDV-P，專攻可觀測性指標（延遲 P95、Token 成本、工具錯誤率）、執行期護欄、事故根因定位與多 Agent 軟體交付維運，模擬題至少深刷 3 輪並整理個人錯題本，在 Day 29 至 30 收官。"
+        "分開念五次考綱最浪費時間，按概念依賴順序推進能省下一半力氣。第一週將零編碼的 CCAO-F 與開發基礎 CCDV-F 捆綁考過，把治理邊界、Prompt Caching、Batch API 與基礎 MCP 趁熱打通；第二週專攻 CCAR-F 的狀態機失敗恢復與 Claude Code 工作流規則。",
+        "第三與第四週集中突破專業認證：CCAR-P 主攻企業合規、模型路由與跨團隊取捨，CCDV-P 則緊盯結構化 Trace 追蹤、執行期護欄與 P95 延遲除錯。每科考前務必用計時模擬穩定跨過 85% 再送出預約，能有效避開 14 至 90 天的重考鎖定期。"
       ],
       "bullets": [
-        "官方課程看 1.5 倍速抓「Anthropic 官方偏好的標準解」，不要花一週逐字抄筆記。",
-        "模擬題分數指標：Foundations 級別模擬考連續兩輪 ≥ 82% 即可預約上場；Professional 級別（CCAR-P / CCDV-P）務必做到新題／錯題重測穩定 ≥ 85% 再考，避免觸發 14 天重考鎖定期。",
-        "選購第三方模擬題包（例如社群常提及的 Udemy Exam Pack）前，務必檢查商品頁的最後更新日期與考綱版本，確認是否已針對 2026/12/07 新版權重與 CCDV-P 新科做過題庫更新。"
+        "平日保留 90 分鐘精讀與跑腳本，週末集中 4 小時做全真限時模擬並記錄錯因。",
+        "CCAR-P 與 CCDV-P 重疊近半數評測與護欄術語，建議趁熱連貫安排。"
       ],
-      "callout_title": "善用本站免費專書直接補齊底層直覺",
-      "callout_body": "刷模擬題時如果對 Context 預算、混合 RAG 評測、Agent 狀態機防死迴圈、手刻 MCP JSON-RPC 2.0、Prompt Injection 防禦或 LLMOps 成本路由感到似懂非懂，可以直接翻閱紫楓出版社《AI 工程師實戰聖經》對應章節並一鍵打開 Google Colab 跑過實機程式碼，把抽象考點直接變成肌肉記憶。"
+      "callout_title": "時間有限時的優先建議",
+      "callout_body": "應用開發者先取 CCDV-F 配 CCAR-F；負責線上維運與成本治理的資深工程師，則建議直接鎖定 CCDV-P 或 CCAR-P。"
     },
     {
       "id": "sec5-career-roi-and-next-steps",
-      "heading": "05. 實話實說：考完這五張證照到底能幹嘛？如何把證照轉成真正戰力",
+      "heading": "五、認證投入回報與可驗證工程實績",
       "paragraphs": [
-        "不少拿到全套五張證照的工程師在慶祝之餘，都會誠實吐出一句大實話：「當個刷題仔就能過，至於這些證照能幹嘛，我其實也不知道。」紫楓在這裡不灌雞湯，直接從企業端、個人求職端與技術成長端三個維度，幫你把真實 ROI 算清楚。",
-        "第一，對「Claude Partner Network 成員公司」來說，這五張證照具有直接且明確的商業價值。Anthropic 夥伴計畫（類似 AWS／GCP Partner Network）會將企業內部持證人數納為維持或升級夥伴等級（如 Select → Preferred → Global Premier）的硬性指標，這直接牽動公司的官方技術支援資源、客戶聯合標案資格與專案折扣。因此許多夥伴公司不只全額補助考費，還會發放證照獎金或列為年度績效亮點——如果你剛好在夥伴公司任職，趁補助還在時全拿幾乎穩賺不賠。",
-        "第二，對「個人履歷與接案」來說，五張 Credly 官方徽章屬於「高效率篩選訊號」，但絕不是保證錄取的免死金牌。它能在 3 秒內讓技術主管知道你具備完整的 Anthropic 工程詞彙（懂 Prompt Caching、懂 MCP、懂 Eval 指標、懂 Agent 護欄），在 AI 導入顧問、企業解決方案架構師與 SI 售前職缺上特別吃香；但只要進入白板設計或實機系統面試，面試官問的還是「你怎麼處理 RAG 檢索漏召回？」「你的 Agent 卡死在重試迴圈怎麼熔斷？」「線上 Token 帳單暴衝怎麼靠模型路由壓下來？」。",
-        "這也是為什麼紫楓教學網把這篇攻略當成「AI 實戰主打的打頭陣入口」，卻同時建議你在集齊徽章（或在等待個人報考開放期間），把五張考綱裡最核心的工程模組親手寫過一遍。證照效期只有 12 個月，題庫每年都會改版；但你親手寫出來的評測腳本、MCP 伺服器、安全護欄與成本路由器，才是跟隨你整個職涯、永遠不會過期的真正資產。"
+        "認證實質價值取決於工作場景：顧問或系統整合團隊往往需要多張證書滿足標案與夥伴門檻且可報帳；若是自費求職者，五張合計逾 USD 700，不能指望只靠證書跳過技術面試。",
+        "業界評審更想看到你能解釋提示快取前綴排序、MCP 權限隔離與 CI 回歸評測設計，以及公開倉內確有跑得通的驗證碼。配合下方《AI 工程師實戰指南》跑通實作範例，走出考場時才會多出整套可驗證的工程底氣。"
       ],
       "bullets": [
-        "CCAR-F / CCAR-P 的核心架構考點 ➔ 對應《AI 工程師實戰聖經》Ch.02（結構化輸出與 Context 預算）、Ch.05（Agent 有限狀態機）、Ch.06（手刻 MCP 伺服器）。",
-        "CCDV-F (12/07 新版) / CCDV-P 的評測與安全運維考點 ➔ 對應《AI 工程師實戰聖經》Ch.04（RAG 評測 Recall@K 與防幻覺）、Ch.07（多代理 Prompt Injection 護欄）、Ch.09（規格驅動品質閘門）、Ch.10（LLMOps 成本路由與熔斷降級）。"
+        "求職轉職者：挑一張最吻合目標職缺的認證搭配兩個具自動化評測的開源專案即可。",
+        "技術負責人：可直接將 CCAR-P 的風險與評測清單改寫為團隊內部上線審核基準。"
       ],
-      "callout_title": "下一步行動清單",
-      "callout_body": "如果你在 CPN 夥伴公司：今天就先查公司補助資格、下載 12/07 最新 Exam Guide，並把本頁底部的 5 題情境自測做完。如果你是一般個人開發者：今天先打開 Anthropic Academy 免費課程，並從《AI 工程師實戰聖經》Ch.01 的 Google Colab 開始動手跑第一支 AI 工程程式碼。"
+      "callout_title": "延伸使用免費 AI 工程實作指南",
+      "callout_body": "想補足混合檢索、評測防幻覺或 LLM 路由實操細節，隨時點開文末《AI 工程師實戰指南》直接執行完整程式碼。"
     }
   ],
-  "diagram_caption": "圖 1：30 天集齊 Claude 五張官方證照四週攻堅路線圖（依難度階梯排序，標註 2026/12/07 改版影響科別與紫楓專書對應章節）。",
-  "diagram_svg": "<svg viewBox=\"0 0 760 285\" role=\"img\" aria-label=\"30 天集齊 Claude 五張官方證照四週攻堅路線圖：第一週先過 CCAO-F 與 CCDV-F，第二週突破 CCAR-F，第三週攻克 CCAR-P，第四週總決戰 CCDV-P，並標示 12 月 7 日改版科別與對應專書章節\" xmlns=\"http://www.w3.org/2000/svg\"><rect x=\"4\" y=\"4\" width=\"752\" height=\"277\" rx=\"8\" fill=\"#fdfcf9\" stroke=\"#dcd5c7\" stroke-width=\"1.5\"/><text x=\"380\" y=\"32\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"15\" font-weight=\"700\" fill=\"#1c1917\">30 天集齊 Claude 五張官方證照：由淺入深四週作戰路線（及格線 720 / 1000）</text><rect x=\"18\" y=\"56\" width=\"164\" height=\"148\" rx=\"6\" fill=\"#eef8f1\" stroke=\"#15803d\" stroke-width=\"1.8\"/><text x=\"100\" y=\"78\" text-anchor=\"middle\" font-family=\"monospace\" font-size=\"11\" font-weight=\"700\" fill=\"#166534\">WEEK 1 · DAY 1-6</text><text x=\"100\" y=\"100\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"13\" font-weight=\"700\" fill=\"#1c1917\">CCAO-F ＋ CCDV-F</text><text x=\"100\" y=\"122\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"11\" fill=\"#44403c\">體感難度：2 / 5</text><text x=\"100\" y=\"142\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"11\" fill=\"#44403c\">商務治理＋基礎 API</text><text x=\"100\" y=\"164\" text-anchor=\"middle\" font-family=\"monospace\" font-size=\"10\" fill=\"#b45309\">★ 12/07 轉 70 題新制</text><text x=\"100\" y=\"186\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"10\" fill=\"#166534\">雙殺熱身建立手感</text><line x1=\"182\" y1=\"130\" x2=\"198\" y2=\"130\" stroke=\"#15803d\" stroke-width=\"2\"/><polygon points=\"198,125 206,130 198,135\" fill=\"#15803d\"/><rect x=\"206\" y=\"56\" width=\"164\" height=\"148\" rx=\"6\" fill=\"#eff6ff\" stroke=\"#1d4ed8\" stroke-width=\"1.8\"/><text x=\"288\" y=\"78\" text-anchor=\"middle\" font-family=\"monospace\" font-size=\"11\" font-weight=\"700\" fill=\"#1e40af\">WEEK 2 · DAY 7-14</text><text x=\"288\" y=\"100\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"13\" font-weight=\"700\" fill=\"#1c1917\">CCAR-F 架構基礎</text><text x=\"288\" y=\"122\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"11\" fill=\"#44403c\">體感難度：3.5 / 5</text><text x=\"288\" y=\"142\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"11\" fill=\"#44403c\">Agent 27% · Code 20%</text><text x=\"288\" y=\"164\" text-anchor=\"middle\" font-family=\"monospace\" font-size=\"10\" fill=\"#1e40af\">本輪 12/07 維持 60 題</text><text x=\"288\" y=\"186\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"10\" fill=\"#1e40af\">首道架構分水嶺</text><line x1=\"370\" y1=\"130\" x2=\"386\" y2=\"130\" stroke=\"#1d4ed8\" stroke-width=\"2\"/><polygon points=\"386,125 394,130 386,135\" fill=\"#1d4ed8\"/><rect x=\"394\" y=\"56\" width=\"164\" height=\"148\" rx=\"6\" fill=\"#fffbeb\" stroke=\"#b45309\" stroke-width=\"1.8\"/><text x=\"476\" y=\"78\" text-anchor=\"middle\" font-family=\"monospace\" font-size=\"11\" font-weight=\"700\" fill=\"#92400e\">WEEK 3 · DAY 15-22</text><text x=\"476\" y=\"100\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"13\" font-weight=\"700\" fill=\"#1c1917\">CCAR-P 專業架構</text><text x=\"476\" y=\"122\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"11\" fill=\"#44403c\">體感難度：4 / 5</text><text x=\"476\" y=\"142\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"11\" fill=\"#44403c\">長文情境＋一題多是非</text><text x=\"476\" y=\"164\" text-anchor=\"middle\" font-family=\"monospace\" font-size=\"10\" fill=\"#b45309\">★ 12/07 轉 70 題新制</text><text x=\"476\" y=\"186\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"10\" fill=\"#92400e\">企業整合與架構取捨</text><line x1=\"558\" y1=\"130\" x2=\"574\" y2=\"130\" stroke=\"#b45309\" stroke-width=\"2\"/><polygon points=\"574,125 582,130 574,135\" fill=\"#b45309\"/><rect x=\"582\" y=\"56\" width=\"160\" height=\"148\" rx=\"6\" fill=\"#fef2f2\" stroke=\"#991b1b\" stroke-width=\"1.8\"/><text x=\"662\" y=\"78\" text-anchor=\"middle\" font-family=\"monospace\" font-size=\"11\" font-weight=\"700\" fill=\"#991b1b\">WEEK 4 · DAY 23-30</text><text x=\"662\" y=\"100\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"13\" font-weight=\"700\" fill=\"#1c1917\">CCDV-P 專業開發</text><text x=\"662\" y=\"122\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"11\" fill=\"#44403c\">體感難度：4.5 / 5</text><text x=\"662\" y=\"142\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"11\" fill=\"#44403c\">運維 20% · 監控 12%</text><text x=\"662\" y=\"164\" text-anchor=\"middle\" font-family=\"monospace\" font-size=\"10\" fill=\"#991b1b\">70 題制 · 終極大魔王</text><text x=\"662\" y=\"186\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"10\" fill=\"#991b1b\">護欄、排障與規模成本</text><rect x=\"18\" y=\"218\" width=\"724\" height=\"48\" rx=\"5\" fill=\"#f2efe7\" stroke=\"#dcd5c7\" stroke-width=\"1.2\"/><text x=\"380\" y=\"238\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"10.5\" font-weight=\"700\" fill=\"#1c1917\">專書對照強化：Ch.02 上下文 · Ch.04 評測 · Ch.05-06 Agent/MCP · Ch.07 安全護欄 · Ch.09-10 LLMOps</text><text x=\"380\" y=\"256\" text-anchor=\"middle\" font-family=\"monospace\" font-size=\"10\" fill=\"#57534e\">重考冷卻期：第 1 次鎖 14 天 · 第 2 次鎖 30 天 · 第 3 次鎖 90 天（模擬考穩達 85% 再預約）</text></svg>",
+  "diagram_caption": "圖 1：由基礎應用（CCAO-F / CCDV-F）逐步推向企業整合（CCAR-P）與生產運維（CCDV-P）的四周推進路線、12/07 改版題數變化與專書章節對照。",
+  "diagram_svg": "<svg viewBox=\"0 0 760 285\" role=\"img\" aria-label=\"30 天集齊 Claude 五張官方證照四週攻堅路線圖：第一週先過 CCAO-F 與 CCDV-F，第二週突破 CCAR-F，第三週攻克 CCAR-P，第四週總決戰 CCDV-P，並標示 12 月 7 日改版科別與對應專書章節\" xmlns=\"http://www.w3.org/2000/svg\"><rect x=\"4\" y=\"4\" width=\"752\" height=\"277\" rx=\"8\" fill=\"#fdfcf9\" stroke=\"#dcd5c7\" stroke-width=\"1.5\"/><text x=\"380\" y=\"32\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"15\" font-weight=\"700\" fill=\"#1c1917\">Claude 五張官方認證：由淺入深四週備考路線（及格線 720 / 1000）</text><rect x=\"18\" y=\"56\" width=\"164\" height=\"148\" rx=\"6\" fill=\"#eef8f1\" stroke=\"#15803d\" stroke-width=\"1.8\"/><text x=\"100\" y=\"78\" text-anchor=\"middle\" font-family=\"monospace\" font-size=\"11\" font-weight=\"700\" fill=\"#166534\">WEEK 1 · DAY 1-6</text><text x=\"100\" y=\"100\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"13\" font-weight=\"700\" fill=\"#1c1917\">CCAO-F ＋ CCDV-F</text><text x=\"100\" y=\"122\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"11\" fill=\"#44403c\">體感難度：2 / 5</text><text x=\"100\" y=\"142\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"11\" fill=\"#44403c\">商務治理＋基礎 API</text><text x=\"100\" y=\"164\" text-anchor=\"middle\" font-family=\"monospace\" font-size=\"10\" fill=\"#b45309\">★ 12/07 轉 70 題新制</text><text x=\"100\" y=\"186\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"10\" fill=\"#166534\">雙殺熱身建立手感</text><line x1=\"182\" y1=\"130\" x2=\"198\" y2=\"130\" stroke=\"#15803d\" stroke-width=\"2\"/><polygon points=\"198,125 206,130 198,135\" fill=\"#15803d\"/><rect x=\"206\" y=\"56\" width=\"164\" height=\"148\" rx=\"6\" fill=\"#eff6ff\" stroke=\"#1d4ed8\" stroke-width=\"1.8\"/><text x=\"288\" y=\"78\" text-anchor=\"middle\" font-family=\"monospace\" font-size=\"11\" font-weight=\"700\" fill=\"#1e40af\">WEEK 2 · DAY 7-14</text><text x=\"288\" y=\"100\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"13\" font-weight=\"700\" fill=\"#1c1917\">CCAR-F 架構基礎</text><text x=\"288\" y=\"122\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"11\" fill=\"#44403c\">體感難度：3.5 / 5</text><text x=\"288\" y=\"142\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"11\" fill=\"#44403c\">Agent 27% · Code 20%</text><text x=\"288\" y=\"164\" text-anchor=\"middle\" font-family=\"monospace\" font-size=\"10\" fill=\"#1e40af\">本輪 12/07 維持 60 題</text><text x=\"288\" y=\"186\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"10\" fill=\"#1e40af\">首道架構分水嶺</text><line x1=\"370\" y1=\"130\" x2=\"386\" y2=\"130\" stroke=\"#1d4ed8\" stroke-width=\"2\"/><polygon points=\"386,125 394,130 386,135\" fill=\"#1d4ed8\"/><rect x=\"394\" y=\"56\" width=\"164\" height=\"148\" rx=\"6\" fill=\"#fffbeb\" stroke=\"#b45309\" stroke-width=\"1.8\"/><text x=\"476\" y=\"78\" text-anchor=\"middle\" font-family=\"monospace\" font-size=\"11\" font-weight=\"700\" fill=\"#92400e\">WEEK 3 · DAY 15-22</text><text x=\"476\" y=\"100\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"13\" font-weight=\"700\" fill=\"#1c1917\">CCAR-P 專業架構</text><text x=\"476\" y=\"122\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"11\" fill=\"#44403c\">體感難度：4 / 5</text><text x=\"476\" y=\"142\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"11\" fill=\"#44403c\">長文情境＋一題多是非</text><text x=\"476\" y=\"164\" text-anchor=\"middle\" font-family=\"monospace\" font-size=\"10\" fill=\"#b45309\">★ 12/07 轉 70 題新制</text><text x=\"476\" y=\"186\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"10\" fill=\"#92400e\">企業整合與架構取捨</text><line x1=\"558\" y1=\"130\" x2=\"574\" y2=\"130\" stroke=\"#b45309\" stroke-width=\"2\"/><polygon points=\"574,125 582,130 574,135\" fill=\"#b45309\"/><rect x=\"582\" y=\"56\" width=\"160\" height=\"148\" rx=\"6\" fill=\"#fef2f2\" stroke=\"#991b1b\" stroke-width=\"1.8\"/><text x=\"662\" y=\"78\" text-anchor=\"middle\" font-family=\"monospace\" font-size=\"11\" font-weight=\"700\" fill=\"#991b1b\">WEEK 4 · DAY 23-30</text><text x=\"662\" y=\"100\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"13\" font-weight=\"700\" fill=\"#1c1917\">CCDV-P 專業開發</text><text x=\"662\" y=\"122\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"11\" fill=\"#44403c\">體感難度：4.5 / 5</text><text x=\"662\" y=\"142\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"11\" fill=\"#44403c\">運維 20% · 監控 12%</text><text x=\"662\" y=\"164\" text-anchor=\"middle\" font-family=\"monospace\" font-size=\"10\" fill=\"#991b1b\">70 題制 · 進階實戰壓軸</text><text x=\"662\" y=\"186\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"10\" fill=\"#991b1b\">護欄、排障與規模成本</text><rect x=\"18\" y=\"218\" width=\"724\" height=\"48\" rx=\"5\" fill=\"#f2efe7\" stroke=\"#dcd5c7\" stroke-width=\"1.2\"/><text x=\"380\" y=\"238\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"10.5\" font-weight=\"700\" fill=\"#1c1917\">指南實作對照：Ch.02 上下文 · Ch.04 評測 · Ch.05-06 Agent/MCP · Ch.07 安全護欄 · Ch.09-10 LLMOps</text><text x=\"380\" y=\"256\" text-anchor=\"middle\" font-family=\"monospace\" font-size=\"10\" fill=\"#57534e\">重考冷卻期：第 1 次鎖 14 天 · 第 2 次鎖 30 天 · 第 3 次鎖 90 天（模擬考穩達 85% 再預約）</text></svg>",
   "comparison_table": {
-    "caption": "表 1：2026 Anthropic Claude 五張官方證照完整考綱、價格、12/07 改版影響與難度總覽",
+    "caption": "表 1：2026 Anthropic Claude 五張官方認證考綱權重、定價、12/07 改版影響與教材對照",
     "headers": [
-      "證照代碼與名稱",
+      "認證代號與名稱",
       "目標角色與定價",
       "核心考綱權重重點",
       "2026/12/07 改版影響",
-      "體感難度＆專書對照"
+      "體感難度＆教材對照"
     ],
     "rows": [
       [
@@ -150,172 +138,172 @@
         "商務／PM／營運（免寫程式）· USD 99",
         "產出驗證 21%、工作流整合 16%、治理風險 15%、Prompt 14%、模型選型 12%、知識管理 12%、排障 10%",
         "改為 70 題制（60 計分＋10 實驗題），強化商務情境判斷",
-        "2 / 5（暖身首勝）· 對應 Book 1 Ch.02 / Ch.04"
+        "2 / 5（入門暖身）· 指南 Ch.02 / Ch.04"
       ],
       [
         "CCDV-F（Developer – Foundations）",
         "應用與 API 開發工程師 · USD 125",
         "應用整合 ~20%、模型優化 16.8%、Agent 工作流 14.7%、Prompt 11%、MCP 10.6%、評測除錯 ~10%、安全 8.1%、Claude Code ~8%",
-        "改為 70 題制；Eval/除錯由 2.6% 暴增至 10%、Claude Code 由 3.1% 升至 8%",
-        "2 / 5（具實作經驗者易過）· 對應 Book 1 Ch.02–06"
+        "改為 70 題制；Eval／除錯由 2.6% 調升至約 10%、Claude Code 由 3.1% 升至約 8%",
+        "2 / 5（有 API 經驗較好上手）· 指南 Ch.02–06"
       ],
       [
         "CCAR-F（Architect – Foundations）",
         "解決方案架構師與 Agent 設計者 · USD 125",
         "Agentic 編排 27%、Claude Code 工作流 20%、Prompt 與結構化輸出 20%、工具與 MCP 18%、上下文與可靠性 15%",
-        "本輪不改版，維持 60 題情境選擇制（120 分鐘 / 720 及格）",
-        "3.5 / 5（切忌輕敵）· 對應 Book 1 Ch.02 / Ch.05–06"
+        "本輪維持 60 題情境選擇制（120 分鐘 / 720 及格）",
+        "3.5 / 5（編排題目陷阱多）· 指南 Ch.02 / Ch.05–06"
       ],
       [
         "CCAR-P（Architect – Professional）",
         "資深企業 AI 架構師與技術負責人 · USD 175",
-        "企業整合 19%、架構設計 17%、評測優化 16%、治理風險 14%、利害關係人與生命週期 14%、模型上下文 13%、開發賦能 7%",
+        "企業整合 19%、架構設計 17%、評測優化 16%、治理風險 14%、利害關係人與生命週期 14%、模型上下文 13%、團隊推進 7%",
         "改為 70 題制（60 計分＋10 實驗題）；題幹長且含多是非變體",
-        "4 / 5（高強度英文閱讀戰）· 對應 Book 1 Ch.03–07 / Ch.10"
+        "4 / 5（考驗長文拆解與架構取捨）· 指南 Ch.03–07 / Ch.10"
       ],
       [
         "CCDV-P（Developer – Professional）",
         "負責線上生產系統之資深工程師 · USD 175",
         "生產整合與落地 20%、進階 Agent 編排 17%、可觀測監控 12%、評測工程 12%、執行期護欄 11%、Fleet 交付 10%、事故排障 10%、規模成本延遲 8%",
         "原生採用 70 題新制（60 計分＋10 實驗題）",
-        "4.5 / 5（終極大魔王）· 對應 Book 1 Ch.04 / Ch.07 / Ch.09–10"
+        "4.5 / 5（進階實戰壓軸）· 指南 Ch.04 / Ch.07 / Ch.09–10"
       ]
     ]
   },
   "roadmap_table": {
-    "caption": "表 2：30 天四週集齊五張 Claude 官方證照作戰排程表（平日 1.5–2 小時、週末 4–5 小時）",
+    "caption": "表 2：四周進階學習與備考排程（平日 1.5–2 小時、週末 4–5 小時節奏參考）",
     "headers": [
       "階段週次",
       "目標考科",
-      "每日核心動作與刷題節奏",
-      "上場過關檢核指標"
+      "核心學習與實作動作",
+      "預約與過關檢核指標"
     ],
     "rows": [
       [
-        "Week 1（Day 1–6）",
-        "CCAO-F（Day 3）＋ CCDV-F（Day 6）",
-        "Day 1–2 略讀 CCAO-F 治理與驗證指南＋刷 1 輪題；Day 4–5 檢視 CCDV-F 12/07 新考綱（補 Eval 與 Claude Code）＋刷 2 輪模擬題",
-        "熟悉 Pearson OnVUE 驗證與節奏；模擬題穩達 82% 以上即上考場搶下 2 勝"
+        "第一週（Day 1–6）",
+        "CCAO-F ＋ CCDV-F",
+        "精讀官方安全、資料隱私與治理規範，並實測 Prompt Caching、Batch API 與 MCP 基礎工具連線。",
+        "模擬題穩定超過 85%，先考取 CCAO-F 建立考試節奏，隨後完成 CCDV-F。"
       ],
       [
-        "Week 2（Day 7–14）",
-        "CCAR-F（Day 14）",
-        "精讀 Agentic stop_reason 狀態機、CLAUDE.md 與 Hooks 設定、MCP Schema 錯誤設計與 Prompt Caching，模擬題精刷 2–3 輪並手寫錯題根因",
-        "能秒分「單次工具呼叫 vs. 子代理委派」與快取前綴順序；模擬考連兩輪 ≥ 85%"
+        "第二週（Day 7–14）",
+        "CCAR-F",
+        "重點練習 Agentic 狀態控制、失敗降級與 Claude Code 專案工作流規範，理解 JSON Schema 約束設計。",
+        "在無參考資料狀態下，模擬考 60 題配速能於 95 分鐘內完成並穩定高於 85%。"
       ],
       [
-        "Week 3（Day 15–22）",
-        "CCAR-P（Day 22）",
-        "主攻 Bedrock／Vertex AI 企業整合、合規與評測設計；計時訓練 120 分鐘讀完 70 題長題幹與多是非組合，用「先看問題再找約束」練速度",
-        "70 題計時練習可在 95 分鐘內寫完並留 25 分鐘複查 Flag 題；正確率 ≥ 85%"
+        "第三週（Day 15–22）",
+        "CCAR-P",
+        "練習拆解高約束企業架構案例，整理評測門檻、安全合規邊界與模型路由成本表，適應長文閱讀壓力。",
+        "練習 70 題全長模擬測驗兩輪，確保長題幹多選與是非變體體力不掉速。"
       ],
       [
-        "Week 4（Day 23–30）",
-        "CCDV-P（Day 29–30）",
-        "深度攻克線上可觀測性、Runtime Guardrails、Incident 事故復盤、Agent Fleet 交付與 Batch／Caching／模型路由成本降幅；高難度模擬題深刷 3 輪",
-        "每道錯題皆能講清線上事故根因與修復架構；最終綜合模考 ≥ 85% 完成五殺收官"
+        "第四週（Day 23–30）",
+        "CCDV-P",
+        "專攻生產監控追蹤、執行期護欄與延遲故障排除實例，把 Ch.04、Ch.07 與 Ch.10 腳本整合驗證。",
+        "能快速指出系統效能瓶頸、幻覺來源與安全邊界風險，模擬測驗達標後再報考。"
       ]
     ]
   },
   "pitfalls": [
     {
-      "title": "踩坑 1：沒核對 2026/12/07 新舊考綱，拿舊題庫硬考新版 CCDV-F",
-      "symptom": "刷完年中流傳的舊版模擬題信心滿滿進場，結果在 12 月 7 日後的考場發現滿屏都是 Eval 評測管線、系統除錯與 Claude Code 工作流題，分數慘滑至 690 分。",
-      "root_cause_and_fix": "12/07 改版把 CCDV-F 的 Eval/Debugging 權重從 2.6% 暴調到 10%、Claude Code 從 3.1% 調到 8%，且總題數拉高到 70 題。預約 12/07 後考試者，務必直接核對 Partner Academy 的 v1.1 Exam Guide 並專項補強評測與 Claude Code 實作題。"
+      "title": "誤區一：拿 12/07 改版前的 60 題舊題庫直接應試 CCDV-F",
+      "symptom": "明明平常會寫 API 呼叫，卻對新增加的自動化 Eval 指標設計與 Claude Code 工作流題目感到陌生，導致答題節奏被打亂。",
+      "root_cause_and_fix": "CCDV-F 改版後將評測與除錯占比由 2.6% 提高到約 10%，Claude Code 也升至約 8%。準備時務必補齊 Anthropic 官方開發者文件中關於 Eval 流程、CLAUDE.md 專案規範與鉤子機制的最新章節。"
     },
     {
-      "title": "踩坑 2：用「背選項字母」刷 Udemy 模擬題，遇到情境微調直接全盤皆輸",
-      "symptom": "模擬題刷到第三輪拿到 96%，但進正式 Pearson VUE 考場發現題幹敘述看似熟悉卻問相反約束，導致選項二選一時大量猜錯。",
-      "root_cause_and_fix": "Anthropic 官方題庫極度著重工程取捨（延遲 vs. 成本 vs. 準確度 vs. 治理）。檢討模擬題時，強迫自己寫出另外三個干擾選項各自錯在哪個工程前提下，而不是只記住正確答案的關鍵字。"
+      "title": "誤區二：把所有問題都塞給多層自主 Agent 處理",
+      "symptom": "看見架構題目有複雜商業流程就選「建立動態規劃 Multi-Agent 自行決策」，結果反而選出成本最高、最不穩定的干擾選項。",
+      "root_cause_and_fix": "考試極度看重可靠性與工程克制：能透過單一模型搭配結構化輸出（JSON Schema）或明確有限狀態機解決的任務，永遠優先於開放式多代理自主迴圈。"
     },
     {
-      "title": "踩坑 3：CCAR-P 閱讀節奏崩盤，最後 15 題被迫盲猜",
-      "symptom": "前面遇到一題含五個是非子題的長文架構題，反覆重讀三遍花了 6 分鐘，導致後段時間歸零、明明會寫的送分題來不及作答。",
-      "root_cause_and_fix": "70 題配 120 分鐘平均每題僅 102 秒。遇到超過 8 行的英文長情境題，固定先讀最後一句提問句，圈出核心限制（例如 lowest latency 或 PII compliance），先快速選出最合理答案並按 Flag，全部 70 題掃完後再用預留的 20 分鐘集中精修難題。"
+      "title": "誤區三：Prompt Caching 前綴設計失當導致快取完全沒命中",
+      "symptom": "雖然標記了 cache_control 斷點，但在生產流量中快取讀取比例依然趨近於零，成本沒有下降。",
+      "root_cause_and_fix": "必須把「靜態不變」的大型系統指令、工具定義與長背景文件放在前綴，並讓每次對話變動的訊息或時間戳記放在最後面，才能維持快取前綴一致（參考 ai_ch02 與 ai_ch10 實作規範）。"
     },
     {
-      "title": "踩坑 4：首戰就越級硬撞 CCAR-F 或 CCDV-P，觸發 14 天重考鎖定期",
-      "symptom": "本來計畫 30 天集齊五張，第一週裸考 CCAR-F 沒過被鎖 14 天，整份計畫表直接腰斬，且年底公司考券補助差點來不及報銷。",
-      "root_cause_and_fix": "嚴格遵守「CCAO-F → CCDV-F → CCAR-F → CCAR-P → CCDV-P」階梯順序，並將模擬題穩定 ≥ 85% 設為預約正式考場的硬門檻，盡可能讓每張都達成 One-Shot 過關。"
+      "title": "誤區四：只背名詞定義，沒訓練 70 題長情境閱讀配速",
+      "symptom": "在 Professional 等級測驗中前 35 題寫得非常仔細，剩餘 35 分鐘才發現還有近 30 題沒看，後面被迫匆忙收尾。",
+      "root_cause_and_fix": "70 題制平均每題不到 100 秒。練習階段要強迫自己先看問題句與硬性約束（合規、延遲、預算），再過濾不符合條件的選項，避免陷入冗長背景敘述的細節。"
     }
   ],
   "quiz": [
     {
-      "question": "【CCAO-F 商務治理情境】法務與客服部門想把包含客戶身分證號與合約爭議紀錄的報表直接貼進公開個人版 Claude 聊天視窗做摘要，身為主導導入的業務分析師，哪一項處置最符合官方治理原則？",
+      "question": "【CCAO-F 商務治理情境】法務與客服部門想把包含客戶身分證號與合約爭議紀錄的報表直接貼進公開個人免費方案帳號進行摘要分析，身為顧問你應給出哪一項建議？",
       "options": [
-        "只要在提示詞開頭加上「請勿記憶或外洩本段機密資料」，即可安心貼入個人版使用。",
-        "改採具備企業資料治理條款之 Claude 企業方案或授權部署環境，對高敏感 PII 先行去識別化，並為法務關鍵結論強制加上人工覆核關卡。",
-        "將客戶姓名改為英文縮寫後即可直接由個人帳號處理，無須任何人工覆核。",
-        "關閉聊天歷史紀錄功能即可視為符合企業資安與個資法規。"
+        "請同仁加上「請不要記住此內容」的提示詞後即可直接送出分析",
+        "禁止使用無企業資料隔離保障的公開個人方案；應改用具備零資料保留規範的企業／API 方案，並先行對敏感個資進行遮罩處理",
+        "先請實習生改用英文翻譯整份合約再貼上，以降低隱私風險",
+        "只要檔案沒有超過單次上下文窗口上限，就可以安心使用公開個人版本"
       ],
       "answer_index": 1,
-      "explanation": "CCAO-F 的產出驗證（21%）與治理風險（15%）雙高權重核心觀念：提示詞口頭要求無法取代企業合約層級的資料邊界，高風險法務與個資場景必須走授權企業環境、落實 PII 遮罩與 Human-in-the-Loop 覆核。"
+      "explanation": "商業治理（15%）與風險管理中最重視資料邊界。含敏感個人資料的文件不得輸入公開個人版消費端，必須切換具備企業協議與零資料保留約束的通道，並搭配前處理去識別化步驟。"
     },
     {
-      "question": "【CCDV-F API 與最佳化情境】團隊在開發流程中，針對一份長達 18,000 Token 的固定產品規格手冊搭配工具定義反覆回答用戶問題，若想同時顯著降低輸入 Token 費用與首字延遲（TTFT），最佳設計為何？",
+      "question": "【CCDV-F API 與最佳化情境】團隊需要針對同一份長達 18,000 Token 的固定法規知識庫，每天深夜批次比對上萬筆歷史合約，且不要求即時互動回應。下列哪種組合最能同時壓低成本與避免干擾白天的線上限額？",
       "options": [
-        "每次請求都把使用者最新問題放在最前面，再附上隨機打亂順序的規格書避免模型過擬合。",
-        "將長期不變的 System Prompt、工具定義與規格手冊固定置於前綴並標記 Prompt Caching 斷點，把動態使用者查詢放在尾端。",
-        "把 temperature 調高到 1.0 以加快解碼速度並減少輸入 Token 數。",
-        "將整份規格手冊縮寫成沒有標點符號的純大寫英文字串送出。"
+        "每次請求都重複完整送出 18,000 Token，並全程強制開啟最高配額的思考模式",
+        "將固定法規與工具規格置於前綴並設定 Prompt Caching，同時改用非同步 Message Batches API 於離線時段批次執行",
+        "請工程師把 18,000 Token 拆成一百段短文字，各自透過同步串流逐筆發送",
+        "直接調降模型的 temperature 參數至 0，即可自動觸發半價與快取優待"
       ],
       "answer_index": 1,
-      "explanation": "Prompt Caching 仰賴完全一致的前綴（Prefix）才能命中快取 KV 狀態。固定內容（System Prompt、Tools、靜態文件）放前面、變動內容（User Query）放最後，才能大幅壓低輸入成本與 TTFT。"
+      "explanation": "固定長背景搭配大量離線批處理，正是 Prompt Caching（穩固靜態前綴大幅減少重複讀取計費）加上 Batch API（非同步 24 小時內完成享折價）的經典組合。"
     },
     {
-      "question": "【CCAR-F 架構編排情境】一個自主排障 Agent 持續收到模型回傳 stop_reason 為 tool_use，並反覆以相同錯誤參數呼叫同一個資料庫查詢工具，已連續重試 9 次仍未收斂。最符合 Agentic 架構可靠性的修正為何？",
+      "question": "【CCAR-F 架構編排情境】一個協助除錯的 Agent 多次收到工具錯誤並持續嘗試呼叫無效參數，在系統達到最大步數前始終無法收斂，哪項架構修改最能根本解決問題？",
       "options": [
-        "移除所有迴圈上限，讓模型自行思考直到成功為止。",
-        "把工具錯誤訊息直接吞掉並回傳空字串，避免干擾模型情緒。",
-        "在編排層實作明確的最大步數與重複錯誤熔斷器，將結構化且具可操作性的錯誤原因（如缺少必要欄位或合法枚舉值）回傳給模型，超限時優雅降級交由人工接手。",
-        "每重試一次就將整段系統提示詞再複製貼上一次以加強語氣。"
+        "將系統的 max_tokens 調高三倍，讓模型有更多篇幅自由嘗試修復",
+        "取消工具錯誤訊息回傳，改由模型自行重新猜測新的指令字串",
+        "在工具編排層導入顯式狀態與失敗計數上限（如 FSM），當同一錯誤連續出現時強制切換回安全檢核點或轉由人類覆核",
+        "直接要求模型在提示詞末端加上「請勿犯錯」以維持輸出穩定"
       ],
       "answer_index": 2,
-      "explanation": "CCAR-F 權重最高的 Agentic 架構（27%）與工具設計（18%）強調：編排層必須有確定性步數／熔斷保護，且工具回傳的錯誤訊息要結構化並指出修正方向，才能讓模型自我修正或在超限時安全退場。"
+      "explanation": "Agentic 架構（27%）的核心原則是用外部編排控管代替祈禱。在執行層限定錯誤重試上限與確定性狀態轉移，才能防止模型在異常迴圈中空燒資源。"
     },
     {
-      "question": "【CCAR-P 企業架構多條件情境】某跨國金融機構要在現有雲端合規邊界內導入 Claude 處理「每日凌晨 50 萬份離線法遵稽核報告」與「毫秒級即時客服意圖分類」，同時要求所有推論流量不得離開指定雲端 VPC 且須控管成本。以下哪項架構組合最完整正確？",
+      "question": "【CCAR-P 企業架構多條件情境】某金融機構需要自動化審核內部合規文件：要求嚴禁客戶個資外流、必須具備可稽核的欄位證據來源、且每週新增數千份報告需控管計算支出。以下哪個方案取捨最合理？",
       "options": [
-        "兩者一律送往最高階旗艦模型即時同步呼叫，並靠單一靜態測試集做一次上線前檢查。",
-        "透過受控雲端平台（如 Amazon Bedrock 或 Vertex AI）部署在合規區域與私有網路邊界內；凌晨 50 萬份離線報告改走非同步批次處理（Batch）省 50% 成本，即時意圖分類路由至輕量低延遲模型，並建立持續自動化 Eval 基準與稽核日誌。",
-        "請員工在本地筆電透過個人帳號批次跑完 50 萬份報告再手動上傳。",
-        "停用所有日誌記錄以確保零合規風險，並把兩項工作塞進同一個 200K 超長對話視窗循序執行。"
+        "將所有客戶原文直接複製送入雲端多代理自由辯論模式，不設格式限制以免漏掉細節",
+        "在私有受控雲端環境部署混合檢索（向量＋關鍵字）與結構化引用輸出，前置遮罩敏感欄位，並依文件複雜度進行小型與大型模型分層路由",
+        "放棄文件擷取步驟，僅靠定期微調大模型參數記住所有金融合規條文",
+        "統一讓每份文件先跑五次最高規模型再人工隨機抽看一份"
       ],
       "answer_index": 1,
-      "explanation": "CCAR-P 考驗「企業合規邊界 ＋ 成本／延遲分流 ＋ 持續評測」的多約束同時滿足：受控雲端平台解 VPC 合規、Batch API 解離線大吞吐成本、輕量模型解即時低延遲分類、持續 Eval 與稽核日誌解治理與品質。"
+      "explanation": "CCAR-P 重視多目標平衡：受控環境加欄位遮罩守住治理底線；混合 RAG 搭配結構化引文滿足稽核可追溯性；大小模型分級路由則把大量文件運算支出控制在合理範圍。"
     },
     {
-      "question": "【CCDV-P 生產運維大魔王情境】上線中的多 Agent 客服系統突然出現 P95 延遲暴增 3 倍且每筆對話 Token 帳單翻倍，但主模型 API 狀態頁顯示完全正常。工程團隊第一步最應該透過可觀測性系統追查哪一組訊號？",
+      "question": "【CCDV-P 生產運維情境】線上客服系統近期出現 P95 延遲突然倍增、單次回答開銷失控的狀況，而團隊手上有過去數千筆真實對話日誌。第一步最專業的排查方式為何？",
       "options": [
-        "直接全面重寫所有 System Prompt 並把溫度參數降為 0。",
-        "檢視分散式 Trace 中的每次請求工具呼叫迴圈次數、Prompt Cache 命中率變化、單一工具逾時重試率與上下文膨脹長度，定位是哪個環節觸發無效迴圈或快取失效。",
-        "把後端伺服器 CPU 核心數立刻擴充 4 倍，不查看任何 Trace 數據。",
-        "先關閉所有輸入輸出安全護欄（Guardrails），觀察費用是否下降。"
+        "不查看追蹤數據，直接把所有線上流量全部換成最高規模型並調大超時秒數",
+        "先剖析結構化追蹤（Traces）拆解「TTFT 首字時間 / 工具阻塞時間 / Prompt Caching 命中率 / 重試迴圈」，再把真實異常案例收錄進 CI 黃金評測集建立回歸基準",
+        "直接關閉所有輸入安全檢查工具以換取較快的回應毫秒數",
+        "完全依賴事後手動抽查幾筆對話紀錄決定是否退回上個月版本"
       ],
       "answer_index": 1,
-      "explanation": "CCDV-P 高度重視可觀測性（12%）、事故排障（10%）與規模成本延遲（8%）。當上游模型 API 正常卻出現延遲與 Token 雙暴衝，最常見根因是工具呼叫陷入重試迴圈、動態欄位破壞了 Prompt Cache 前綴命中率、或歷史對話未壓縮導致上下文爆炸，必須先靠 Trace 精準定位根因再動刀。"
+      "explanation": "CCDV-P（可觀測性 12%、評測工程 12%、事故排障 10%）要求一切優化必須由結構化追蹤定位瓶頸開始，確定是工具阻塞、快取失效還是不當重試，並補齊黃金評測集避免下次改版再重演。"
     }
   ],
   "faqs": [
     {
-      "question": "我不是 Claude Partner Network 合作夥伴公司的員工，現在可以自費考這五張證照嗎？",
-      "answer": "目前 Anthropic 官方透過 Pearson VUE 辦理的這五張監考證照，報名資格原則上限定已加入 Claude Partner Network（CPN）之合作企業成員，須以公司信箱透過 Anthropic Partner Academy 註冊。若你是個人自學者，目前可先免費考取不限企業身分的 Anthropic Academy 官方課程結業證書，並透過本站《AI 工程師實戰聖經》與 Google Colab 建立實戰作品集，靜待未來開放個人報考時無縫銜接。"
+      "question": "沒有加入 Anthropic 官方合作夥伴公司，一般開發者也能考這些認證嗎？",
+      "answer": "可以。目前 CCAO-F、CCDV-F、CCAR-F、CCAR-P 與 CCDV-P 均已全面開放個人自由購買考試券於 Pearson VUE 線上預約監考，無須綁定企業合作資格。"
     },
     {
-      "question": "2026 年 12 月 7 日改版會影響全部五張 Claude 證照嗎？",
-      "answer": "不會影響全部五張。根據 Anthropic 於 2026 年 11 月 17 日發布的官方公告，12 月 7 日改版直接影響 CCAO-F、CCDV-F 與 CCAR-P 三科（全面轉為 70 題制，其中 60 題計分、10 題實驗題，並大幅拉高 CCDV-F 的評測除錯與 Claude Code 比重）。CCAR-F 本輪不改版，維持 60 題結構；CCDV-P 原本即採 70 題新制。"
+      "question": "12 月 7 日改版後變成 70 題，及格分數也跟著調高嗎？",
+      "answer": "及格分數線依然維持在 1000 分制中的 720 分；新增的 10 題為不計分實驗校準題（僅計分其中 60 題），考生不會得知哪幾題不計分，因此作答配速需將完整 70 題算進去。"
     },
     {
-      "question": "一個月集齊五張證照會不會太趕？沒有寫過程式適合先考哪一張？",
-      "answer": "如果每週能穩定投入 15 至 20 小時且本身已具備 API 開發或雲端系統經驗，依「CCAO-F → CCDV-F → CCAR-F → CCAR-P → CCDV-P」四週節奏確實可行，不少社群考生除了首道門檻 CCAR-F 外其餘皆一次通過。若你沒有寫過程式或屬 PM／顧問角色，建議先專攻完全免寫程式的 CCAO-F 拿到第一張證照，再評估是否需要往下延伸技術線。"
+      "question": "Anthropic Academy 的免費結業證明跟付費認證有什麼差別？",
+      "answer": "Anthropic Academy（Skilljar）適合用來快速建立官方術語與課程基礎並取得結業證明，但不具嚴謹監考效度；業界評估技術職能或標案資格時，看的是經過 Pearson VUE 身分驗證與限時情境測驗通過的正式認證。"
     },
     {
-      "question": "五張 Claude 證照的有效期是多久？沒考過要等多久才能重考？",
-      "answer": "五張官方認證通過後皆透過 Credly 核發數位徽章，有效期一律為 12 個月，到期需依官方續證規則更新。若單科未達 720 分及格線，Pearson VUE 強制執行重考冷卻期：第 1 次未過須等 14 天、第 2 次須等 30 天、第 3 次須等 90 天，且滾動 12 個月內最多僅能應考 4 次。"
+      "question": "萬一沒有一次考過，重考要隔多久？需要額外付費嗎？",
+      "answer": "每次重考都需重新支付對應級別的報名費用，而且受重考冷卻期限制：第一次未過須等待 14 天，第二次等待 30 天，第三次起拉長到 90 天。"
     },
     {
-      "question": "只刷 Udemy 模擬題而不看官方文件或不動手寫程式，真的考得過嗎？",
-      "answer": "Foundations 級別（特別是 CCAO-F 與熟悉開發的 CCDV-F）確實有機會靠官方課程略讀加高強度刷題理解解題邏輯過關；但面對 12/07 新版情境題、CCAR-P 的多是非長文架構題，以及大魔王 CCDV-P 的生產排障題，單純死背題庫極易翻車。把錯題拆解成「線上系統為何會出事」的工程邏輯，並親手跑過 Tool Calling、MCP 與 Eval 範例，才是最穩的一次過關保險。"
+      "question": "CCAO-F 和 CCAR-F 考試過程中會需要現場寫程式嗎？",
+      "answer": "測驗形式為單選、複選與情境是非題組，沒有現場上機寫程式的 IDE 實作關卡；但 CCDV-F、CCAR-F 到高階專業科別會大量出現 JSON Schema、API 設定參數與系統架構日誌片段，仍需要具備實際看懂並判讀程式碼邏輯的能力。"
     }
   ],
   "further_reading": [
@@ -345,9 +333,9 @@
       "note": "社群考生常提及的第三方模擬題庫範例之一（非贊助連結）；購課刷題前請務必自行核對其題庫是否已更新至 2026/12/07 新版考綱。"
     },
     {
-      "title": "紫楓出版社《AI 工程師實戰聖經》（全 10 章完結＋Google Colab 免裝環境實作）",
+      "title": "紫楓出版社《AI 工程師實戰指南》（全 10 章＋免費 Colab 執行實作）",
       "url": "https://ai-purplemaple.com/learn/books/ai-engineering/",
-      "note": "直接對照五張證照考綱的免費開源硬核教材：手刻 BPE、混合 RAG、評測防幻覺、Agent 狀態機、MCP Server 與 LLMOps 成本路由。"
+      "note": "直接對照五張認證考綱的免費開源工程教材：手刻 BPE、混合 RAG、評測防幻覺、Agent 狀態機、MCP Server 與 LLMOps 成本路由。"
     }
   ]
 }

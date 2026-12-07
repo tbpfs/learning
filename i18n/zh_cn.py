@@ -26,12 +26,12 @@ UI_ZH_CN: dict[str, Any] = {
     "hero_eyebrow": "紫枫出版社・AI 实战教学网｜AI 认证攻略 × AI 系统工程 × Python 算法",
     "hero_h1": "紫枫 AI 实战教学网：从 Claude 认证、AI 工程专著到 Python 算法",
     "hero_intro_html": (
-        "欢迎来到<strong>紫枫教学网</strong>！本站全面主打 <strong>AI 实战工程、科技大厂面试与认证攻略</strong>——"
-        "收录科技大厂 SWE 面试实战系列（去识别化社区经验汇总＋底层系统拆解）、30 天集齐 Claude 五张官方认证实战指南、"
-        "全 10 章免装环境 Colab《AI 工程师实战圣经》，并完整收录经典 7 章 Python 3.12 数据结构与算法基本功。"
+        "欢迎来到<strong>紫枫教学网</strong>！本站梳理 <strong>AI 实战工程、技术面试与认证备考</strong>核心脉络——"
+        "收录大厂 SWE 面试实战系列（去识别化社区经验汇总＋底层系统拆解）、Claude 五张官方认证备考指南、"
+        "全 10 章免装环境 Colab《AI 工程师实战指南》，并保留经典 7 章 Python 3.12 数据结构与算法基本功。"
     ),
-    "cta_featured_guide_tpl": "最新主打攻略：{short_title} →",
-    "cta_ai_book": "翻开《AI 工程师实战圣经》（10 章＋Colab）",
+    "cta_featured_guide_tpl": "最新主打指南：{short_title} →",
+    "cta_ai_book": "翻开《AI 工程师实战指南》（10 章＋Colab）",
     "cta_youtube": "▶ 观看 YouTube 完整教学播放列表",
     "cta_fb_group": "加入编程与 AI 学习问答群（Facebook）",
     "cta_github": "GitHub 开源代码仓库",
@@ -40,20 +40,20 @@ UI_ZH_CN: dict[str, Any] = {
     "og_image_alt": "紫枫（王紫枫 / @tbpfs1）AI 实战教学网与开源技术专著｜原创看板娘白濑艾莉，红蓝异色瞳（画面左侧角色右眼绯红、画面右侧角色左眼苍蓝）",
     "index_keywords": (
         "紫枫, 王紫枫, Purple Maple, tbpfs, AI 教学网, Claude 认证, Anthropic 官方认证, CCAR-F, CCAR-P, CCDV-F, CCDV-P, CCAO-F, "
-        "AI 工程师实战圣经, RAG, MCP, AI 智能体, Python教程, 数据结构, 算法, 动态规划, 二叉堆, OOP"
+        "AI 工程师实战指南, RAG, MCP, AI 智能体, Python教程, 数据结构, 算法, 动态规划, 二叉堆, OOP"
     ),
     "index_desc_tpl": (
-        "紫枫出版社免费 AI 实战教学网：收录 30 天 Claude 五张官方认证攻略、10 章《AI 工程师实战圣经》（附 Colab）与 7 章 Python 3.12 数据结构算法教程。"
+        "紫枫出版社免费 AI 实战教学网：收录 Claude 五张官方认证备考指南、10 章《AI 工程师实战指南》（附 Colab）与 7 章 Python 3.12 数据结构算法教程。"
     ),
-    "index_og_desc_tpl": "紫枫 AI 实战教学网：30 天 Claude 五张认证攻略、10 章《AI 工程师实战圣经》与 Python 3.12 数据结构算法（{chapter_titles_short}）。",
+    "index_og_desc_tpl": "紫枫 AI 实战教学网：Claude 五张认证备考指南、10 章《AI 工程师实战指南》与 Python 3.12 数据结构算法（{chapter_titles_short}）。",
     "course_name": "紫枫 AI 实战教学网：AI 认证、AI 系统工程与 Python 算法",
     "course_desc_tpl": (
-        "紫枫（王紫枫 / Purple Maple）打造的免费开源 AI 实战教学网，涵盖 Claude 官方认证攻略、《AI 工程师实战圣经》与 Python 3.12 基础内功（{chapter_titles_short}）。"
+        "紫枫（王紫枫 / Purple Maple）打造的免费开源 AI 实战教学网，涵盖 Claude 官方认证备考指南、《AI 工程师实战指南》与 Python 3.12 基础内功（{chapter_titles_short}）。"
     ),
     "index_aeo_capsule": (
-        "紫枫 AI 实战教学网（<code>ai-purplemaple.com/learn/zh-cn/</code>）由紫枫出版社免费开源维护，主打 "
-        "<strong>科技大厂 SWE 面试实战系列</strong>、<strong>2026 Claude 五张官方认证 30 天攻略</strong>、"
-        "全 10 章完结附 Google Colab 的《AI 工程师实战圣经》，"
+        "紫枫 AI 实战教学网（<code>ai-purplemaple.com/learn/zh-cn/</code>）由紫枫出版社免费开源维护，整理 "
+        "<strong>科技大厂 SWE 面试实战系列</strong>、<strong>2026 Claude 五张官方认证备考指南</strong>、"
+        "全 10 章完结附 Google Colab 的《AI 工程师实战指南》，"
         "以及 7 章 Python 3.12 数据结构与算法教程（真实运行输出、复杂度对比表、CPython 底层陷阱与力扣面试详解）。"
     ),
     "toc_aria": "章节快速导航",
@@ -72,6 +72,8 @@ UI_ZH_CN: dict[str, Any] = {
     "label_complexity": "时间／空间复杂度：",
     "label_source_path": "源码路径：",
     "code_accordion_summary_tpl": "点击展开／收起 {badge} Python 3.12 完整实现源码与真实运行输出（<code>{file}</code>）",
+    "output_preview_summary_tpl": "展开 {badge} Python 3.12 真实运行输出预览（完整源码与交互实验室见独立章节页）",
+    "output_preview_cta_tpl": "前往 {badge} 独立章节页查看完整 Python 3.12 源码、一键复制与交互可视化实验室 →",
     "code_toolbar_tpl": "Python 3.12 示例实现（{file}）",
     "copy_btn": "复制代码",
     "output_label_index": "▶ 真实运行验证输出",
