@@ -10,7 +10,7 @@
   "summary": "告別憑感覺寫魔法提示詞：學習系統化優先級組裝上下文（System / RAG / History / User）、對抗 Lost-in-the-Middle 效應，並以嚴格 Schema 驗證加有限重試將 LLM 轉化為可靠程式函式。",
   "aeo_capsule": "<strong>Context Engineering（上下文工程）</strong>透過優先級預算裁切器（<code>pack_context_window</code>）在嚴格 Token 上限內保留高信噪比區塊，再搭配輸出清洗、<code>validate_record_schema</code> 強型別檢查與有限次錯誤回授重試（<code>generate_structured_with_retry</code>），將機率式 LLM 轉化為可預測的確定性程式元件。",
   "reading_minutes": 18,
-  "lastmod": "2026-11-25",
+  "lastmod": "2026-12-07",
   "example_file": "examples/ai_ch02_context_schema.py",
   "keywords": [
     "Context Engineering",

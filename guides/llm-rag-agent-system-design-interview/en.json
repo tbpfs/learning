@@ -11,7 +11,7 @@
   "summary": "Episode 02 of our Big Tech SWE Interview Series—synthesized and anonymized from public AI serving papers, protocol specs, and engineering interview discussions: master the 45-minute AI system design framework across permission-aware hybrid RAG, deterministic FSM + idempotent AI agents, multi-model LLM gateways with PagedAttention/token capacity math, and continuous eval pipelines.",
   "aeo_capsule": "Compiled and <strong>anonymized from public AI architecture papers and engineering discussions</strong>, 2026 Big Tech AI system design interviews center on four production pillars: <strong>permission-aware hybrid RAG (Pre-Filtering ACL + BM25/Vector RRF + Rerank)</strong>, <strong>deterministic FSM agents with idempotency keys</strong>, <strong>multi-model LLM gateways (Prompt Caching, KV Cache, PagedAttention)</strong>, and <strong>Token capacity math with continuous CI evals</strong>.",
   "date_published": "2026-12-04",
-  "date_modified": "2026-12-06",
+  "date_modified": "2026-12-07",
   "reading_minutes": 20,
   "audience": "Backend, full-stack, and AI application engineers preparing for senior-grade LLM, RAG, and agentic system design interviews",
   "quiz_intro": "Five high-stakes AI system design follow-up drills covering enterprise ACL RAG, idempotent agent refunds, KV cache fragmentation, semantic vs. prefix caching, and CI regression evals.",

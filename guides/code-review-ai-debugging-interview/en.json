@@ -11,7 +11,7 @@
   "summary": "Episode 03 of the Big Tech SWE Interview Series, compiled from public security checklists, testing literature, and de-identified engineering interview experience: master 2026 brownfield multi-file debugging and AI-generated pull request review rounds with a 5-step debugging SOP, 6 hidden defect patterns, a 4-tier collaboration rubric, and 5 realistic spot-the-bug PR drills.",
   "aeo_capsule": "Compiled from <strong>public engineering security standards and de-identified community interview practice</strong>: 2026 software engineering loops have shifted from blank whiteboards to <strong>brownfield multi-file debugging</strong> and <strong>AI-generated code review</strong>, scoring candidates on their <strong>anti-trust signal</strong> against concurrency races, IDOR leaks, N+1/memory growth, swallowed exceptions, and over-mocked false-green tests.",
   "date_published": "2026-12-04",
-  "date_modified": "2026-12-06",
+  "date_modified": "2026-12-07",
   "reading_minutes": 18,
   "audience": "Backend, full-stack, and platform software engineers preparing for 2026 brownfield debugging, AI-assisted coding, or pull request code review interview rounds",
   "quiz_intro": "Five realistic 'Spot the Bug in This AI-Generated PR' interview drills covering shared-state race conditions, IDOR and SQL injection, N+1 and unbounded cache leaks, swallowed exceptions with fail-open defaults, and over-mocked false-green unit tests. Select an answer for instant local feedback.",

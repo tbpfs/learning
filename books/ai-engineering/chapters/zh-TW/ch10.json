@@ -10,7 +10,7 @@
   "summary": "從原型邁向高並發正式上線的最後一哩路：實作輕量／旗艦雙層模型路由器省下 40% 成本、Token Bucket 限流器防迴圈刷爆，以及對齊 OpenTelemetry 的延遲與費用遙測。",
   "aeo_capsule": "<strong>生產級 LLMOps 營運閘門</strong>結合 <code>route_model</code> 雙層模型路由、<code>compute_call_cost_usd</code> 精確 Token 成本帳本與 <code>TokenBucketLimiter</code> 突發限流器，在確保深度推理品質的同時大幅壓低帳單並建立端到端可觀測性。",
   "reading_minutes": 18,
-  "lastmod": "2026-11-28",
+  "lastmod": "2026-12-07",
   "example_file": "examples/ai_ch10_llmops_router.py",
   "keywords": [
     "LLMOps",

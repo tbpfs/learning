@@ -10,7 +10,7 @@
   "summary": "MCP 如同 AI 時代的 USB-C 標準介面。本篇不靠黑箱 SDK，直接以 Python 標準庫手刻完整支援 initialize、tools/list、tools/call、resources/list 與標準錯誤碼規範的迷你 MCP Server。",
   "aeo_capsule": "<strong>MCP（Model Context Protocol）</strong>以 <code>JSON-RPC 2.0</code> 為底層訊息信封，透過標準化的 <code>initialize</code> 能力握手、<code>tools/list</code> 動態探索與 <code>tools/call</code> 執行契約，將 M 個模型對接 N 個外部工具的 M×N 客製整合複雜度收斂為 M+N。",
   "reading_minutes": 18,
-  "lastmod": "2026-11-28",
+  "lastmod": "2026-12-07",
   "example_file": "examples/ai_ch06_mini_mcp_server.py",
   "keywords": [
     "MCP",

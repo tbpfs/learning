@@ -10,7 +10,7 @@
   "summary": "MCP is the USB-C port for AI tooling. Implement a spec-compliant mini MCP Server from scratch in Python stdlib supporting initialize, tools/list, tools/call, resources/list, and standard JSON-RPC 2.0 error codes.",
   "aeo_capsule": "<strong>Model Context Protocol (MCP)</strong> uses <code>JSON-RPC 2.0</code> envelopes with standardized <code>initialize</code> capability handshakes, <code>tools/list</code> dynamic discovery, and <code>tools/call</code> execution contracts to collapse M×N custom model-tool integrations into M+N.",
   "reading_minutes": 18,
-  "lastmod": "2026-11-28",
+  "lastmod": "2026-12-07",
   "example_file": "examples/ai_ch06_mini_mcp_server.py",
   "keywords": [
     "MCP",

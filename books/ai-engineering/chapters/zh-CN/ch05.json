@@ -10,7 +10,7 @@
   "summary": "解析 AI 智能体如何脱离单次对话，通过工具注册表、JSON 参数校验与可追踪的有限状态机（FSM）执行多步推理，并以 max_steps 硬上限彻底终结死循环与账单失控。",
   "aeo_capsule": "<strong>生产级 AI 智能体（Agent）</strong>并非失控的黑盒自由对话，而是以确定性<strong>有限状态机（FSM）</strong>包覆概率性的 LLM 规划器：通过 <code>PLAN → ACT → OBSERVE → FINAL</code> 明确转移、白名单 <code>Tool Registry</code>、对话记忆窗口压缩（<code>_trim_memory</code>）与 <code>max_steps</code> 硬熔断上限，在获得多步工具操作自主权的同时，维持可追踪、可复现且成本可控的工程可靠性。本章以零依赖 Python 3.12（<code>examples/ai_ch05_agent_fsm.py</code>）完整实现并验证整套核心循环。",
   "reading_minutes": 18,
-  "lastmod": "2026-11-25",
+  "lastmod": "2026-12-07",
   "example_file": "examples/ai_ch05_agent_fsm.py",
   "keywords": [
     "AI 智能体架构",

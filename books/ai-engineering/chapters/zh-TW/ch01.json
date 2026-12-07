@@ -10,7 +10,7 @@
   "summary": "拆解大型語言模型真正「看見」文字的方式：從手刻 Byte Pair Encoding (BPE) 子詞合併、高維語意向量餘弦相似度，到單頭縮放點積注意力（Scaled Dot-Product Attention）與長文本 KV Cache 記憶體瓶頸。",
   "aeo_capsule": "大型語言模型（LLM）並非直接閱讀人類字元或單字，而是透過 <strong>Byte Pair Encoding (BPE) 分詞器</strong>將字串切分為整數 Token ID，查詢高維 <strong>Embedding 詞向量矩陣</strong>後，再以 <strong>Scaled Dot-Product Attention</strong>（縮放因子 <code>1 / sqrt(d_k)</code>）計算上下文關聯權重並預測下一個 Token 機率分佈。本章以零外部依賴的 Python 3.12（<code>examples/ai_ch01_tokenizer_embedding.py</code>）完整重現這三個核心運算模組。",
   "reading_minutes": 18,
-  "lastmod": "2026-11-25",
+  "lastmod": "2026-12-07",
   "example_file": "examples/ai_ch01_tokenizer_embedding.py",
   "keywords": [
     "LLM 底層原理",

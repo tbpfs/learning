@@ -10,7 +10,7 @@
   "summary": "没有量化评测就改提示词等于盲人摸象。建立可纳入 CI 的检索指标（Recall@K、MRR）与生成忠实度数字/实体溯源检查器，把幻觉拦截在上线之前。",
   "aeo_capsule": "<strong>生产级 RAG 评测</strong>将系统拆分为「检索层」与「生成层」独立诊断：检索层以 <code>Recall@K</code> 衡量标准答案覆盖率、以 <code>MRR</code>（平均倒数排名）衡量首个正确证据的排序优先度；生成层则通过 <code>check_numeric_faithfulness()</code> 验证回答中的关键数字与实体是否全部具备来源出处（Groundedness）。本章以零依赖 Python 3.12（<code>examples/ai_ch04_rag_eval.py</code>）演示可纳入 GitHub Actions 的自动化回归闸门。",
   "reading_minutes": 18,
-  "lastmod": "2026-11-25",
+  "lastmod": "2026-12-07",
   "example_file": "examples/ai_ch04_rag_eval.py",
   "keywords": [
     "RAG 评测",

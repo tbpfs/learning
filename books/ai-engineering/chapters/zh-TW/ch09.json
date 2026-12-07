@@ -10,7 +10,7 @@
   "summary": "為何純靠感覺抽卡的 Vibe Coding 在專案破千行後容易失控？實戰拆解規格驅動開發（Spec-Driven + Hooks + 契約與 AST 靜態閘門），用確定性驗收馴服非確定性 AI。",
   "aeo_capsule": "<strong>規格驅動開發（Spec-Driven Engineering）</strong>將口頭需求收斂為可機讀的 <code>ContractCase</code> 邊界測資與 <code>invariants</code> 數學不變量，搭配 <code>verify_implementation_against_spec</code> 與 AST 靜態閘門，把 AI 生成程式碼的隨機性鎖進確定性驗收閉環。",
   "reading_minutes": 18,
-  "lastmod": "2026-11-28",
+  "lastmod": "2026-12-07",
   "example_file": "examples/ai_ch09_spec_driven_gate.py",
   "keywords": [
     "Vibe Coding",

@@ -10,7 +10,7 @@
   "summary": "告别凭感觉写提示词：学习按优先级组装上下文（System / RAG / History / User）、对抗中间遗忘效应，并以严格 Schema 校验加有限重试将大模型转化为可靠程序函数。",
   "aeo_capsule": "<strong>上下文工程（Context Engineering）</strong>通过优先级预算裁剪器（<code>pack_context_window</code>）在严格 Token 上限内保留高信噪比区块，再结合输出清洗、<code>validate_record_schema</code> 强类型校验与有限次错误反馈重试（<code>generate_structured_with_retry</code>），将概率式大模型转化为可预测的确定性程序组件。",
   "reading_minutes": 18,
-  "lastmod": "2026-11-25",
+  "lastmod": "2026-12-07",
   "example_file": "examples/ai_ch02_context_schema.py",
   "keywords": [
     "Context Engineering",

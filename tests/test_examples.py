@@ -1358,6 +1358,110 @@ class TestGuideModelsAndSafetyGates(unittest.TestCase):
         self.assertIn("SoftwareSourceCode", dual_by_type)
         self.assertNotEqual(dual_by_type["VideoObject"]["@id"], dual_by_type["SoftwareSourceCode"]["@id"])
 
+    def test_single_article_eeat_and_cross_site_links_all_pages(self) -> None:
+        from html.parser import HTMLParser
+        from build_site import LEARN_TO_PORTFOLIO_ARTICLE_LINKS, build_site
+
+        class _ArticleMetricsParser(HTMLParser):
+            def __init__(self) -> None:
+                super().__init__(convert_charrefs=True)
+                self.in_main = 0
+                self.in_article = 0
+                self.in_skip = 0
+                self.article_count = 0
+                self.main_buf: list[str] = []
+                self.art_buf: list[str] = []
+                self.art_hrefs: list[str] = []
+
+            def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+                t = tag.lower()
+                if t in ("script", "style", "noscript", "svg", "template"):
+                    self.in_skip += 1
+                    return
+                if t == "main":
+                    self.in_main += 1
+                elif t == "article":
+                    self.in_article += 1
+                    self.article_count += 1
+                elif t == "a" and self.in_article > 0:
+                    href = dict(attrs).get("href") or ""
+                    if href:
+                        self.art_hrefs.append(href)
+
+            def handle_endtag(self, tag: str) -> None:
+                t = tag.lower()
+                if t in ("script", "style", "noscript", "svg", "template"):
+                    if self.in_skip > 0:
+                        self.in_skip -= 1
+                    return
+                if t == "main" and self.in_main > 0:
+                    self.in_main -= 1
+                elif t == "article" and self.in_article > 0:
+                    self.in_article -= 1
+
+            def handle_data(self, data: str) -> None:
+                if self.in_skip > 0:
+                    return
+                if self.in_main > 0:
+                    self.main_buf.append(data)
+                if self.in_article > 0:
+                    self.art_buf.append(data)
+
+        with tempfile.TemporaryDirectory() as td:
+            out_dir = Path(td)
+            build_site(out_dir)
+
+            prefixes = ("", "zh-cn/", "en/")
+            guide_slugs = (
+                "ai-coding-algorithm-traps",
+                "big-tech-swe-interview-roadmap",
+                "claude-certifications-30-day-guide",
+                "code-review-ai-debugging-interview",
+                "llm-rag-agent-system-design-interview",
+            )
+            single_article_rels: list[str] = []
+            for pfx in prefixes:
+                for n in range(1, 8):
+                    single_article_rels.append(f"{pfx}ch{n:02d}.html")
+                for n in range(1, 11):
+                    single_article_rels.append(f"{pfx}books/ai-engineering/ch{n:02d}.html")
+                for g in guide_slugs:
+                    single_article_rels.append(f"{pfx}guides/{g}.html")
+
+            self.assertEqual(len(single_article_rels), 66)
+            for rel in single_article_rels:
+                raw_html = (out_dir / rel).read_text(encoding="utf-8")
+                parser = _ArticleMetricsParser()
+                parser.feed(raw_html)
+                parser.close()
+                self.assertEqual(parser.article_count, 1, f"{rel} expected 1 <article>, got {parser.article_count}")
+                main_len = len(re.sub(r"\s+", " ", "".join(parser.main_buf)).strip())
+                art_len = len(re.sub(r"\s+", " ", "".join(parser.art_buf)).strip())
+                self.assertGreater(main_len, 0, rel)
+                ratio = art_len / main_len
+                self.assertGreaterEqual(ratio, 0.75, f"{rel} <article>/<main> ratio {ratio:.3f} < 0.75")
+                self.assertIn("https://ai-purplemaple.com/about.html", parser.art_hrefs, f"{rel} missing /about.html in <article>")
+                self.assertIn("https://ai-purplemaple.com/contact.html", parser.art_hrefs, f"{rel} missing /contact.html in <article>")
+                for key, expected_items in LEARN_TO_PORTFOLIO_ARTICLE_LINKS.items():
+                    if "/" in key:
+                        matched = rel.endswith(f"books/{key}.html")
+                    elif key.startswith("ch") and len(key) == 4:
+                        matched = rel in (f"{key}.html", f"zh-cn/{key}.html", f"en/{key}.html")
+                    else:
+                        matched = rel.endswith(f"guides/{key}.html")
+                    if matched:
+                        for item in expected_items:
+                            self.assertIn(item["url"], parser.art_hrefs, f"{rel} missing cross-link {item['url']}")
+
+            hub_rels = [f"{pfx}index.html" for pfx in prefixes] + [f"{pfx}books/ai-engineering/index.html" for pfx in prefixes]
+            self.assertEqual(len(hub_rels), 6)
+            for rel in hub_rels:
+                raw_html = (out_dir / rel).read_text(encoding="utf-8")
+                parser = _ArticleMetricsParser()
+                parser.feed(raw_html)
+                parser.close()
+                self.assertEqual(parser.article_count, 0, f"Hub page {rel} must have 0 <article>, got {parser.article_count}")
+
 
 if __name__ == "__main__":
     unittest.main()

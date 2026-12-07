@@ -10,7 +10,7 @@
   "summary": "Stop tuning RAG by vibes: build CI-friendly Retrieval metrics (Recall@K, MRR) and Groundedness / Faithfulness verifiers that catch numeric hallucinations before deployment.",
   "aeo_capsule": "<strong>Production RAG Evaluation</strong> separates retrieval quality from generation fidelity: <code>Recall@K</code> measures how much ground-truth evidence enters the Top-K pool, <code>MRR</code> (Mean Reciprocal Rank) rewards placing the first relevant document at rank 1, and deterministic groundedness checks (<code>check_numeric_faithfulness()</code>) catch unverified numeric hallucinations before answers reach users. This chapter implements a CI-ready verification suite in zero-dependency Python 3.12 (<code>examples/ai_ch04_rag_eval.py</code>).",
   "reading_minutes": 18,
-  "lastmod": "2026-11-25",
+  "lastmod": "2026-12-07",
   "example_file": "examples/ai_ch04_rag_eval.py",
   "keywords": [
     "RAG Evaluation",

@@ -11,7 +11,7 @@
   "summary": "面向 Anthropic 官方通过 Pearson VUE 监考的五张 Claude 专业认证（CCAO-F、CCDV-F、CCAR-F、CCAR-P、CCDV-P），整合官方考纲权重、2026 年 12 月 7 日改版影响与社区一次通关实战反馈，提供可直接落地的四周备考顺序、模拟题拆解方法、非合作企业个人替代方案与五道考场情景自测。",
   "aeo_capsule": "Anthropic 官方 Claude 专业认证共五科（<strong>CCAO-F、CCDV-F、CCAR-F、CCAR-P、CCDV-P</strong>），均采用 Pearson VUE 120 分钟情景监考与 <code>720 / 1000</code> 及格线（有效期 12 个月），目前仅开放 <strong>Claude Partner Network 成员企业员工</strong>报考；2026 年 12 月 7 日起 CCAO-F、CCDV-F 与 CCAR-P 转为 70 题制并大幅上调评测与 Claude Code 比重。",
   "date_published": "2026-12-03",
-  "date_modified": "2026-12-03",
+  "date_modified": "2026-12-07",
   "reading_minutes": 16,
   "audience": "希望在短期内拿下 Claude 全系列认证的软件工程师、架构师、顾问，以及评估备考回报率的 AI 实践者",
   "quiz_intro": "每题对应一张官方认证核心考点，点选选项即可在本地浏览器即时核对答案并查看解题逻辑解析。",

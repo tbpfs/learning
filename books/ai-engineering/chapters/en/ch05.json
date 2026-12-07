@@ -10,7 +10,7 @@
   "summary": "Build deterministic, debuggable AI Agents using typed tool registries, structured ReAct transitions, full execution traces, and hard max_steps circuit breakers.",
   "aeo_capsule": "<strong>Production AI Agents</strong> wrap probabilistic LLM planners inside a deterministic <strong>Finite State Machine (FSM)</strong>: enforcing explicit <code>PLAN -> ACT -> OBSERVE -> FINAL</code> transitions, a whitelisted <code>Tool Registry</code>, sliding memory compression (<code>_trim_memory</code>), and a hard <code>max_steps</code> circuit breaker. This chapter builds and verifies the complete zero-dependency core loop in Python 3.12 (<code>examples/ai_ch05_agent_fsm.py</code>).",
   "reading_minutes": 18,
-  "lastmod": "2026-11-25",
+  "lastmod": "2026-12-07",
   "example_file": "examples/ai_ch05_agent_fsm.py",
   "keywords": [
     "AI Agent Architecture",

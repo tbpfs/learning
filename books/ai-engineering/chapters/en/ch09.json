@@ -10,7 +10,7 @@
   "summary": "Why pure Vibe Coding stalls past 1,000 lines: adopt Spec-Driven Engineering using executable ContractCases, mathematical invariants, AST static gates, and automated CI harnesses.",
   "aeo_capsule": "<strong>Spec-Driven Engineering</strong> turns verbal requirements into machine-readable <code>ContractCase</code> edge tests and <code>invariants</code>, pairing <code>verify_implementation_against_spec</code> with AST static gates to constrain stochastic AI code generation inside a deterministic verification loop.",
   "reading_minutes": 18,
-  "lastmod": "2026-11-28",
+  "lastmod": "2026-12-07",
   "example_file": "examples/ai_ch09_spec_driven_gate.py",
   "keywords": [
     "Vibe Coding",

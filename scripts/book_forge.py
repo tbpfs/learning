@@ -98,6 +98,7 @@ TECH_BANNED_SLOP_REGEX: tuple[tuple[str, str], ...] = (
     (r"(不言而喻|顯而易見|毫無疑問)", "禁用空泛斷言詞，請改給出明確數學或系統依據"),
     (r"是一把雙面刃", "禁用老套比喻『雙面刃』，請直接列出具體取捨與量化代價"),
     (r"不可或缺的重要角色", "禁用空洞修飾『不可或缺的重要角色』"),
+    (r"(徹底掌握|立刻掌握|秒殺|終極聖經)", "禁用過度承諾／誇張行銷字眼，請改用具體實測範圍或條件式結論"),
 )
 
 # Strictly Simplified-only characters that must NOT leak into zh-TW prose
@@ -1411,6 +1412,14 @@ def cmd_audit(repo_root: Path, book_id: str) -> int:
                     }
                     issues.extend(run_textbook_section_linter(sec_dict, locale="zh-TW"))
             prose = count_prose_from_chapter(parsed, loc)
+            if loc == "zh-TW":
+                full_blob = " ".join(
+                    [parsed.aeo_capsule]
+                    + [p for s in parsed.sections for p in s.paragraphs]
+                    + [pf.root_cause_and_fix for pf in parsed.pitfalls]
+                )
+                if not re.search(r"(限制|條件|不適用|邊界|踩坑|代價|僅適用)", full_blob):
+                    print(f"[提醒] {book_id}/{loc}/{cid}: 建議補明確適用限制或負向邊界說明")
             if issues:
                 failures += 1
                 print(f"[FAIL] {book_id}/{loc}/{cid} (status={parsed.status}, prose={prose}): {issues}")

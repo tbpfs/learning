@@ -10,7 +10,7 @@
   "summary": "為何純向量檢索在真實線上環境總是漏掉錯誤碼與專有名詞？手刻重疊滑動視窗切塊、BM25 詞頻檢索、向量檢索與 Reciprocal Rank Fusion (RRF) 融合排序引擎。",
   "aeo_capsule": "<strong>生產級混合 RAG（Hybrid RAG）</strong>透過「重疊滑動視窗切塊（<code>chunk_with_overlap</code>）」避免跨句語意斷裂，並同時並行執行 <strong>BM25 精確關鍵字檢索</strong>與 <strong>Dense Vector 語意檢索</strong>，最後以無須尺度歸一化的 <strong>RRF（Reciprocal Rank Fusion，公式 <code>Σ 1 / (k + rank)</code>）</strong>合併雙路排名。本章以零外部依賴的 Python 3.12（<code>examples/ai_ch03_hybrid_rag.py</code>）完整實作並驗證端到端混合檢索管線。",
   "reading_minutes": 18,
-  "lastmod": "2026-11-25",
+  "lastmod": "2026-12-07",
   "example_file": "examples/ai_ch03_hybrid_rag.py",
   "keywords": [
     "RAG 架構",

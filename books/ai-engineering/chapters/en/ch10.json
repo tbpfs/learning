@@ -10,7 +10,7 @@
   "summary": "Bridge the final mile from prototype to production: build a two-tier fast/flagship model router that cuts costs by 40%, enforce Token Bucket rate limits, and emit OpenTelemetry-aligned latency and cost telemetry.",
   "aeo_capsule": "<strong>Production LLMOps Gateways</strong> combine <code>route_model</code> two-tier routing, <code>compute_call_cost_usd</code> asymmetric token accounting, and <code>TokenBucketLimiter</code> burst control to cut inference bills while preserving reasoning quality and end-to-end observability.",
   "reading_minutes": 18,
-  "lastmod": "2026-11-28",
+  "lastmod": "2026-12-07",
   "example_file": "examples/ai_ch10_llmops_router.py",
   "keywords": [
     "LLMOps",

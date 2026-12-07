@@ -10,7 +10,7 @@
   "summary": "Why pure dense retrieval misses error codes and exact IDs in production: implement overlapping chunking, BM25 lexical scoring, vector retrieval, and Reciprocal Rank Fusion (RRF).",
   "aeo_capsule": "<strong>Production Hybrid RAG</strong> combines overlapping sliding-window chunking (<code>chunk_with_overlap</code>) with parallel <strong>BM25 lexical search</strong> and <strong>dense vector semantic search</strong>, merging both ranked lists via scale-free <strong>Reciprocal Rank Fusion (RRF, <code>sum(1 / (k + rank))</code>)</strong>. This chapter implements and verifies the full pipeline in zero-dependency Python 3.12 (<code>examples/ai_ch03_hybrid_rag.py</code>).",
   "reading_minutes": 18,
-  "lastmod": "2026-11-25",
+  "lastmod": "2026-12-07",
   "example_file": "examples/ai_ch03_hybrid_rag.py",
   "keywords": [
     "Production RAG Architecture",

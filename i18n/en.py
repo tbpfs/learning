@@ -205,7 +205,7 @@ UI_EN: dict[str, Any] = {
     "book_published_badge": "Live",
     "book_reading_time_tpl": "Estimated Reading Time: ~{mins} min",
     "book_audience_label": "Target Audience: ",
-    "book_objectives_heading": "What You Will Master in This Chapter",
+    "book_objectives_heading": "Core Concepts & Implementation Scope",
     "book_diagram_heading": "Core Architecture & Data Flow Diagram",
     "book_walkthrough_heading": "Key Implementation Design Notes",
     "book_pitfalls_heading": "Production Pitfalls & Engineering Defenses",
@@ -232,7 +232,7 @@ UI_EN: dict[str, Any] = {
     "dsa_section_intro": "Complete CI-verified Python 3.12 foundational chapters with live output, Big-O comparison tables, CPython internals, and LeetCode interview patterns.",
     "guide_breadcrumb_group": "AI & Tech Interview Playbooks",
     "guide_back_to_hub": "<- Back to Purple Maple AI Learning Hub",
-    "guide_takeaways_heading": "Key Takeaways Before You Start",
+    "guide_takeaways_heading": "Key Scope & Practical Findings",
     "guide_diagram_heading": "Architecture & Progression Overview",
     "guide_comparison_heading": "Core Specification & Comparison Matrix",
     "guide_roadmap_heading": "Actionable Execution Schedule & Gates",
@@ -256,6 +256,21 @@ UI_EN: dict[str, Any] = {
     "guide_fb_question": "Was this playbook helpful?",
     "guide_qa_heading": "Questions or Errata on This Playbook? Open a GitHub Issue",
     "guide_qa_body": "To keep these playbooks clean and spam-free, all technical questions and errata updates are tracked on GitHub Issues. Copy the structured template below so we can follow up quickly.",
+    "learn_eeat_author_prefix": "Author & Maintainer: ",
+    "learn_eeat_env_label": "Verified Env: ",
+    "learn_eeat_env_dsa": "Python 3.12 · unittest verified",
+    "learn_eeat_env_book": "Python 3.12 zero-dep examples · test_ai_examples verified",
+    "learn_eeat_env_algo_traps": "Python 3.12 · AST scan & Big-O benchmarks",
+    "learn_eeat_env_claude_certs": "Cross-checked against public Anthropic exam blueprints",
+    "learn_eeat_env_interview": "Synthesized from public engineering case studies & system design specs",
+    "learn_eeat_scope_note": "Code samples and specs are verified against the stated runtime or primary docs; see each section for scope and limits.",
+    "learn_eeat_footer_heading": "About the Author & Errata",
+    "learn_eeat_footer_bio_html": (
+        'Written and maintained by <a href="https://ai-purplemaple.com/about.html">Purple Maple (Wang Tzu-Feng)</a>. '
+        'Full tutorial source is available on <a href="https://github.com/tbpfs/learning" target="_blank" rel="noopener noreferrer">GitHub</a>; '
+        'report code errata or derivations via the <a href="https://ai-purplemaple.com/contact.html">Contact page</a>.'
+    ),
+    "learn_related_articles_heading": "Related Engineering Deep Dives",
 }
 
 YOUTUBE_EN: dict[str, dict[str, Any]] = {

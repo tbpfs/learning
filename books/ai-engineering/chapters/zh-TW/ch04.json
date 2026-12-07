@@ -10,7 +10,7 @@
   "summary": "沒有量化評測就改 Prompt 等於閉眼開車。建立可納入 CI 的檢索指標（Recall@K、MRR）與生成忠實度（Groundedness）數字/實體溯源檢查器，把幻覺攔在部署之前。",
   "aeo_capsule": "<strong>生產級 RAG 評測</strong>將系統拆分為「檢索層」與「生成層」獨立診斷：檢索層以 <code>Recall@K</code> 衡量標準答案覆蓋率、以 <code>MRR</code>（平均倒數排名）衡量首個正確證據的排序優先度；生成層則透過 <code>check_numeric_faithfulness()</code> 驗證回答中的關鍵數字與實體是否全數具備來源出處（Groundedness）。本章以零依賴 Python 3.12（<code>examples/ai_ch04_rag_eval.py</code>）示範可納入 GitHub Actions 的自動化回歸閘門。",
   "reading_minutes": 18,
-  "lastmod": "2026-11-25",
+  "lastmod": "2026-12-07",
   "example_file": "examples/ai_ch04_rag_eval.py",
   "keywords": [
     "RAG 評測",

@@ -10,7 +10,7 @@
   "summary": "Move past trial-and-error prompting: assemble priority-budgeted contexts against Lost-in-the-Middle decay and wrap LLM calls in strict schema validation with bounded self-repair retries.",
   "aeo_capsule": "<strong>Context Engineering</strong> combines a priority-based token budgeter (<code>pack_context_window</code>) to maximize signal-to-noise ratio inside strict context limits with output sanitization, typed schema checks (<code>validate_record_schema</code>), and bounded Retry-with-Feedback loops (<code>generate_structured_with_retry</code>), turning stochastic LLMs into reliable software components.",
   "reading_minutes": 18,
-  "lastmod": "2026-11-25",
+  "lastmod": "2026-12-07",
   "example_file": "examples/ai_ch02_context_schema.py",
   "keywords": [
     "Context Engineering",

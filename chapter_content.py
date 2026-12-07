@@ -89,7 +89,7 @@ CHAPTERS: tuple[ChapterSpec, ...] = (
             "硬體快取親和性（CPU Cache Locality）：現代 CPU 讀取記憶體時會一次載入整條 Cache Line（通常 64 Bytes）。連續配置的陣列能充分受惠於空間局部性預先載入；而鏈結串列的節點散落於堆積（Heap）各處，頻繁追蹤指標容易觸發 Cache Miss。",
         ),
         file="examples/ch01_array_linked_list.py",
-        lastmod="2026-11-24",
+        lastmod="2026-12-07",
         keywords=(
             "Python 陣列",
             "Python list",
@@ -200,7 +200,7 @@ CHAPTERS: tuple[ChapterSpec, ...] = (
             "單調堆疊（Monotonic Stack）進階模式：在維護堆疊 LIFO 特性的同時，強制保持堆疊內元素呈遞增或遞減順序，能在 O(n) 線性時間內解決「下一個更大元素（Next Greater Element）」與「直方圖最大矩形面積」等中高階面試題。",
         ),
         file="examples/ch02_stack_queue.py",
-        lastmod="2026-11-17",
+        lastmod="2026-12-07",
         keywords=(
             "Python 堆疊",
             "Python 佇列",
@@ -303,7 +303,7 @@ CHAPTERS: tuple[ChapterSpec, ...] = (
             "穩定排序（Stability）與 Timsort：當兩個元素鍵值相等時，若排序後仍能保證它們原本的先後相對順序不變，即稱為穩定排序。Python 內建的 sorted() 與 list.sort() 採用結合了 Merge Sort 與 Insertion Sort 優點的 Timsort，正是穩定且實務極速的排序演算法。",
         ),
         file="examples/ch03_search_sort.py",
-        lastmod="2026-11-17",
+        lastmod="2026-12-07",
         keywords=(
             "二分搜尋法",
             "Binary Search",
@@ -402,14 +402,14 @@ CHAPTERS: tuple[ChapterSpec, ...] = (
         badge="Ch.04",
         title="雜湊表與二元搜尋樹（Hash Table & Binary Search Tree）",
         complexity="雜湊表平均讀寫 O(1) ・ 二元搜尋樹平衡搜尋/插入 O(log n) ・ 中序走訪 O(n)",
-        summary="掌握面試出場率最高的雜湊碰撞處理（Separate Chaining）與 Two Sum O(n) 秒殺技巧，並實作二元搜尋樹（BST）與中序遞增走訪。",
+        summary="掌握面試出場率最高的雜湊碰撞處理（Separate Chaining）與 Two Sum O(n) 高頻線性時間解法，並實作二元搜尋樹（BST）與中序遞增走訪。",
         concepts=(
             "雜湊表（Hash Table / Python dict）：透過雜湊函式（Hash Function）將鍵值映射至桶位索引，達成平均 O(1) 的極速查找；當不同鍵值落入同一桶位產生碰撞（Collision）時，常以鏈結法（Separate Chaining）或開放定址法（Open Addressing）化解。經典白板題 Two Sum 即是利用 Hash Table 以空間換取時間，將雙層迴圈 O(n²) 降至單次掃描 O(n)。",
             "二元搜尋樹（Binary Search Tree, BST）：滿足「左子樹所有節點 < 根節點 < 右子樹所有節點」不變量（Invariant）的樹狀結構。在樹高平衡時搜尋與插入皆為 O(log n)，且對 BST 執行「左 -> 根 -> 右」中序走訪（In-order Traversal）即可在 O(n) 時間內直接輸出由小到大的排序結果。",
             "負載因子（Load Factor）與動態擴容（Rehashing）：當雜湊表內的元素數量 N 與桶位總數 M 的比值（α = N / M）過高時，碰撞機率會急劇上升；現代雜湊表會在 α 超過門檻（如 CPython dict 為 2/3）時自動擴增桶位並重新計算雜湊位置。",
         ),
         file="examples/ch04_hash_bst.py",
-        lastmod="2026-11-17",
+        lastmod="2026-12-07",
         keywords=(
             "Python 雜湊表",
             "Hash Table",
@@ -512,7 +512,7 @@ CHAPTERS: tuple[ChapterSpec, ...] = (
             "稀疏圖與稠密圖表示法：真實世界的網路（如社群好友圖、道路網、網頁連結）絕大多數屬於「稀疏圖（Sparse Graph，邊數 E 遠小於 V²）」，使用鄰接串列（Adjacency List）僅需 O(V + E) 空間，遠優於鄰接矩陣的 O(V²) 空間。",
         ),
         file="examples/ch05_graph_oop.py",
-        lastmod="2026-11-17",
+        lastmod="2026-12-07",
         keywords=(
             "圖論演算法",
             "廣度優先搜尋 BFS",
@@ -616,7 +616,7 @@ CHAPTERS: tuple[ChapterSpec, ...] = (
             "0/1 背包一維逆序更新關鍵：當將二維 `dp[i][w]` 壓縮為一維 `dp[w]` 時，內層容量迴圈必須「由大到小（capacity -> weight）逆序走訪」，才能確保每件物品在讀取 `dp[cap - w]` 時拿到的是「上一輪尚未放入當前物品」的舊狀態。",
         ),
         file="examples/ch06_dynamic_programming.py",
-        lastmod="2026-11-17",
+        lastmod="2026-12-07",
         keywords=(
             "動態規劃",
             "Dynamic Programming DP",
@@ -720,7 +720,7 @@ CHAPTERS: tuple[ChapterSpec, ...] = (
             "多路合併（K-Way Merge）：當需要將 K 個已排序的資料流或鏈結串列合併為單一有序序列時，利用最小堆積存放每個序列當前的最小代表元素，每次彈出全局最小值後推入該序列的下一個元素，即可在 O(N log K) 時間內完成。",
         ),
         file="examples/ch07_heap_priority_queue.py",
-        lastmod="2026-11-17",
+        lastmod="2026-12-07",
         keywords=(
             "二元堆積 Binary Heap",
             "優先佇列 Priority Queue",
