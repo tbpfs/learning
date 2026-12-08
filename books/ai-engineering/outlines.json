@@ -126,6 +126,7 @@
       ],
       "key_topics": ["Recall@K", "MRR", "Faithfulness", "Groundedness", "Golden Eval Set", "Hallucination Guard"],
       "youtube_references": [
+        "紫楓出版社（白瀬アイリ） - 別再盲調 RAG 了！艾莉手刻 Recall@K、MRR 與數字幻覺攔截器（CI 自動化驗收） (https://www.youtube.com/watch?v=4ptd2rJEReo)",
         "Hamel Husain - Your AI Product Needs Evals",
         "Hung-yi Lee (李宏毅) - Hallucination & Evaluation of LLMs"
       ]
