@@ -158,6 +158,7 @@
       ],
       "key_topics": ["AI Agent", "ReAct", "Tool Calling", "Finite State Machine", "Trajectory Trace", "Max Steps Circuit Breaker"],
       "youtube_references": [
+        "紫楓出版社（白瀬アイリ） - 別讓 AI Agent 無限燒帳單！艾莉手刻 ReAct 確定性狀態機與 max_steps 熔斷 (https://www.youtube.com/watch?v=IKC8Jx9Mp5Q)",
         "Anthropic - Building Effective Agents",
         "Hung-yi Lee (李宏毅) - AI Agents & Tool Use"
       ]
