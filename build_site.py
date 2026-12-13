@@ -13,6 +13,7 @@ from datetime import datetime, timedelta, timezone
 from email.utils import format_datetime
 import html
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -4812,6 +4813,53 @@ def colab_notebook_url(book_id: str, chapter_id: str) -> str | None:
     return None
 
 
+def _short_book_title(raw: str) -> str:
+    """Return the main book title before any colon/subtitle."""
+    return re.split(r"[：:]", raw, maxsplit=1)[0].strip() or raw.strip()
+
+
+def _clamp_meta_desc(text: str, locale_code: str) -> str:
+    """Clamp SERP meta/social description cleanly on sentence or clause boundaries."""
+    lim = 155 if locale_code == "en" else 115
+    t = text.strip()
+    if len(t) <= lim:
+        return t
+    cut = t[:lim]
+    sent_sep = ". " if locale_code == "en" else "。"
+    s_idx = cut.rfind(sent_sep)
+    if s_idx >= int(lim * 0.55):
+        return cut[:s_idx].rstrip() + ("." if locale_code == "en" else "。")
+
+    seps = (",", ";") if locale_code == "en" else ("；", "、", "，")
+    depth = 0
+    best = -1
+    for i, ch in enumerate(cut):
+        if ch in "（(":
+            depth += 1
+        elif ch in "）)" and depth > 0:
+            depth -= 1
+        elif depth == 0 and ch in seps:
+            if locale_code == "en" and i + 1 < len(cut) and cut[i + 1] != " ":
+                continue
+            best = i
+
+    if best < int(lim * 0.45):
+        best = cut.rfind(" ") if locale_code == "en" else lim
+        if best < int(lim * 0.45):
+            best = lim
+
+    res = cut[:best].rstrip(" ，、；：,;:")
+    if locale_code == "en":
+        for tail in (" and", " or", " with", " from", " to", " by", " for", " of", " in", " on", " over", " semantic"):
+            if res.endswith(tail):
+                res = res[: -len(tail)].rstrip(" ,;:")
+        for tail in (" over", " and", " or", " with", " from", " to", " by", " for", " of", " in", " on"):
+            if res.endswith(tail):
+                res = res[: -len(tail)].rstrip(" ,;:")
+        return res.rstrip(".") + "."
+    return res + ("。" if not res.endswith("。") else "")
+
+
 def render_book_index_page(
     locale_code: str,
     ui: dict[str, Any],
@@ -4825,7 +4873,14 @@ def render_book_index_page(
     book_url = page_canonical_url(locale_code, rel_path)
     home_href = page_root_href(locale_code, None)
     cover_abs = asset_canonical_url(meta.cover_image)
-    page_title = f"{meta.title[locale_code]} | {ui['site_name']}"
+    short_book = _short_book_title(meta.title[locale_code])
+    if locale_code == "zh-TW":
+        page_title = f"{short_book}：全 10 章自學專書｜紫楓出版社"
+    elif locale_code == "zh-CN":
+        page_title = f"{short_book}：全 10 章自学专著｜紫枫出版社"
+    else:
+        page_title = f"{short_book} | Purple Maple Press"
+    meta_desc = _clamp_meta_desc(meta.description[locale_code], locale_code)
     pub_set = set(book.published_chapter_ids)
     status_label = (
         ui["book_status_completed"].format(pub=len(pub_set), total=len(book.outlines))
@@ -4905,7 +4960,7 @@ def render_book_index_page(
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <title>{html.escape(page_title)}</title>
-  <meta name="description" content="{html.escape(meta.description[locale_code])}">
+  <meta name="description" content="{html.escape(meta_desc)}">
   <meta name="keywords" content="{html.escape(meta.keywords[locale_code])}">
   <meta name="google-adsense-account" content="{ADSENSE_CLIENT_ID}">
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={ADSENSE_CLIENT_ID}" crossorigin="anonymous"></script>
@@ -4915,15 +4970,15 @@ def render_book_index_page(
   <meta property="og:site_name" content="{html.escape(ui["site_name"])}">
   <meta property="og:url" content="{book_url}">
   <meta property="og:type" content="book">
-  <meta property="og:title" content="{html.escape(meta.title[locale_code])}">
-  <meta property="og:description" content="{html.escape(meta.description[locale_code])}">
+  <meta property="og:title" content="{html.escape(page_title)}">
+  <meta property="og:description" content="{html.escape(meta_desc)}">
   <meta property="og:image" content="{cover_abs}">
   <meta property="og:image:alt" content="{html.escape(meta.cover_alt[locale_code])}">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:site" content="@tbpfs1">
   <meta name="twitter:creator" content="@tbpfs1">
-  <meta name="twitter:title" content="{html.escape(meta.title[locale_code])}">
-  <meta name="twitter:description" content="{html.escape(meta.description[locale_code])}">
+  <meta name="twitter:title" content="{html.escape(page_title)}">
+  <meta name="twitter:description" content="{html.escape(meta_desc)}">
   <meta name="twitter:image" content="{cover_abs}">
   <meta name="twitter:image:alt" content="{html.escape(meta.cover_alt[locale_code])}">
 {json_ld_block}
@@ -4996,7 +5051,14 @@ def render_book_chapter_page(
     ch_url = page_canonical_url(locale_code, rel_path)
     book_href = page_root_href(locale_code, f"books/{meta.id}/")
     cover_abs = asset_canonical_url(meta.cover_image)
-    page_title = f"{ch.badge} {ch.title} | {meta.title[locale_code]}"
+    ch_outline = book.outlines_by_id[ch.chapter_id]
+    short_ch = ch_outline.short_title[locale_code]
+    short_book = _short_book_title(meta.title[locale_code])
+    if locale_code == "en":
+        page_title = f"{ch.badge} {short_ch} | {short_book.removeprefix('The ')}"
+    else:
+        page_title = f"{ch.badge} {short_ch}｜{short_book}"
+    ch_meta_desc = _clamp_meta_desc(ch.summary, locale_code)
     pub_ids = book.published_chapter_ids
     pub_set = set(pub_ids)
     pub_idx = pub_ids.index(ch.chapter_id)
@@ -5147,7 +5209,7 @@ def render_book_chapter_page(
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <title>{html.escape(page_title)}</title>
-  <meta name="description" content="{html.escape(ch.summary)}">
+  <meta name="description" content="{html.escape(ch_meta_desc)}">
   <meta name="keywords" content="{html.escape(', '.join(ch.keywords))}">
   <meta name="google-adsense-account" content="{ADSENSE_CLIENT_ID}">
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={ADSENSE_CLIENT_ID}" crossorigin="anonymous"></script>
@@ -5158,14 +5220,14 @@ def render_book_chapter_page(
   <meta property="og:url" content="{ch_url}">
   <meta property="og:type" content="article">
   <meta property="og:title" content="{html.escape(page_title)}">
-  <meta property="og:description" content="{html.escape(ch.summary)}">
+  <meta property="og:description" content="{html.escape(ch_meta_desc)}">
   <meta property="og:image" content="{cover_abs}">
   <meta property="og:image:alt" content="{html.escape(meta.cover_alt[locale_code])}">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:site" content="@tbpfs1">
   <meta name="twitter:creator" content="@tbpfs1">
   <meta name="twitter:title" content="{html.escape(page_title)}">
-  <meta name="twitter:description" content="{html.escape(ch.summary)}">
+  <meta name="twitter:description" content="{html.escape(ch_meta_desc)}">
   <meta name="twitter:image" content="{cover_abs}">
   <meta name="twitter:image:alt" content="{html.escape(meta.cover_alt[locale_code])}">
 {json_ld_block}
