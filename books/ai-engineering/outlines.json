@@ -190,6 +190,7 @@
       ],
       "key_topics": ["MCP", "Model Context Protocol", "JSON-RPC 2.0", "tools/list", "tools/call", "stdio Transport"],
       "youtube_references": [
+        "紫楓出版社（白瀬アイリ） - 別再為每個工具重寫膠水！艾莉純 Python 手刻 JSON-RPC 2.0 迷你 MCP Server（Ch.06） (https://www.youtube.com/watch?v=z08D92pJgVI)",
         "NetworkChuck - Model Context Protocol (MCP) Explained",
         "freeCodeCamp - Build MCP Servers from Scratch"
       ]
