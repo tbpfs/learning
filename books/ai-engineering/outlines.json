@@ -222,6 +222,7 @@
       ],
       "key_topics": ["Multi-Agent", "Prompt Injection", "Least Privilege", "RBAC", "Human-in-the-Loop", "Safety Gate"],
       "youtube_references": [
+        "紫楓出版社（白瀬アイリ） - 你的 AI Agent 會偷刪資料庫？艾莉手刻 Prompt Injection 防禦＋HITL 人工審批閘門（Ch.07） (https://www.youtube.com/watch?v=cMCVtX2Zctw)",
         "OWASP Top 10 for LLM Applications",
         "Simon Willison - Prompt Injection & Dual LLM Pattern"
       ]
