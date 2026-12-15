@@ -266,6 +266,9 @@ UI_EN: dict[str, Any] = {
     "learn_eeat_env_claude_certs": "Cross-checked against public Anthropic exam blueprints",
     "learn_eeat_env_interview": "Synthesized from public engineering case studies & system design specs",
     "learn_eeat_scope_note": "Code samples and specs are verified against the stated runtime or primary docs; see each section for scope and limits.",
+    "learn_follow_html": (
+        'New chapters, videos and music go out first on <a href="https://www.youtube.com/@PurpleMapleAI?sub_confirmation=1" target="_blank" rel="noopener noreferrer">YouTube (subscribe)</a> and <a href="https://www.facebook.com/tbpfs2/" target="_blank" rel="noopener noreferrer">Facebook</a>.'
+    ),
     "learn_eeat_footer_heading": "About the Author & Errata",
     "learn_eeat_footer_bio_html": (
         'Written and maintained by <a href="https://ai-purplemaple.com/about.html">Purple Maple (Wang Tzu-Feng)</a>. '
