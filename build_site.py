@@ -559,6 +559,9 @@ UI_ZH_TW: dict[str, Any] = {
     "learn_eeat_env_claude_certs": "官方考綱與公開說明彙整校對（無考試題庫外洩）",
     "learn_eeat_env_interview": "公開工程案例彙整與系統設計拆解",
     "learn_eeat_scope_note": "實作程式碼與輸出皆依本章指定版本實測或參考一手文件校對；適用邊界與限制請併閱各節說明。",
+    "learn_follow_html": (
+        '下一章、新影片和新曲會先發在 <a href="https://www.youtube.com/@PurpleMapleAI?sub_confirmation=1" target="_blank" rel="noopener noreferrer">YouTube（訂閱）</a> 與 <a href="https://www.facebook.com/tbpfs2/" target="_blank" rel="noopener noreferrer">Facebook 粉專</a>。'
+    ),
     "learn_eeat_footer_heading": "關於作者與勘誤回報",
     "learn_eeat_footer_bio_html": (
         '由 <a href="https://ai-purplemaple.com/about.html">王紫楓（紫楓 / Purple Maple）</a> 編著與維護。'
@@ -1224,6 +1227,7 @@ def render_article_eeat_footer(
         <strong>{html.escape(ui["learn_eeat_footer_heading"])}</strong>
         <p>{ui["learn_eeat_footer_bio_html"]}</p>
         {src_line}
+        <p class="learn-follow">{ui["learn_follow_html"]}</p>
       </aside>"""
 
 
