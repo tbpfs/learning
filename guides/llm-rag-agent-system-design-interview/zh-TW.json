@@ -11,7 +11,7 @@
   "summary": "AI 時代的系統設計面試，已經從單純聊負載平衡與快取雪崩，轉向檢驗你懂不懂「權限隔離的混合檢索」、「有限步數控制的 Agent 狀態機」以及「高並發推論背後的成本與硬體瓶頸」。本篇根據公開技術論文、工程規格與去識別化社群實戰經驗，把四大必考架構拆成可計算、也可拿實機範例跑通的判斷框架。",
   "aeo_capsule": "根據公開技術規格與去識別化社群面試整理，生產級 AI 系統設計面試圍繞四大模組展開：一、權限前置過濾（Pre-Filtering ACL）結合 BM25 與向量的 RRF 混合檢索；二、以 FSM 狀態機、步數熔斷與冪等金鑰防重入的確定性 Agent 編排；三、涵蓋 Prompt Caching、PagedAttention 與雙層路由的 LLM Gateway（對應 ai_ch10_llmops_router.py 實測省下約 40% 呼叫成本）；四、結合離線黃金評測與分散式 Trace 防止線上幻覺與延遲退化。",
   "date_published": "2026-12-04",
-  "date_modified": "2026-12-08",
+  "date_modified": "2026-12-20",
   "reading_minutes": 10,
   "audience": "準備後端、平台基礎設施或 AI 應用系統設計面試之工程師與技術架構師，以及需要為產品評估雲端與地端推理權衡的開發負責人",
   "quiz_intro": "以下五道情境追問針對企業權限過濾、重複工具呼叫、雙維限流與模型顯存／路由取捨設計，點擊選項即可對照標準架構 rationale。",
@@ -90,7 +90,10 @@
         "針對低變動高頻常見問答可在前面掛一層精簡語意快取，大幅削峰填谷。"
       ],
       "callout_title": "如果面試官追問：文件沒召回到和模型胡說八道怎麼區分？",
-      "callout_body": "直接拿出 ai_ch04_rag_eval.py 拆兩層測法：先算 Context Recall 確認正解段落有沒有撈進前 K 名，再比對回答引文是否存在參考上下文沒有記載的數字（實測抓出未佐證主張如 15%），就能釐清要修檢索切塊還是收緊提示規範。"
+      "callout_body": "直接拿出 ai_ch04_rag_eval.py 拆兩層測法：先算 Context Recall 確認正解段落有沒有撈進前 K 名，再比對回答引文是否存在參考上下文沒有記載的數字（實測抓出未佐證主張如 15%），就能釐清要修檢索切塊還是收緊提示規範。",
+      "code_title": "實機驗證 1：Pre-Filtering ACL vs Post-Filtering 混合 RRF 檢索（examples/guide_rag_agent_bench.py）",
+      "code_snippet": "# Pre-Filtering ACL before BM25 + Dense RRF fusion (zero external deps)\ndef rrf_fuse(docs, top_k=3, k=60):\n    bm25_rank = {d.doc_id: i for i, d in enumerate(sorted(docs, key=lambda x: -x.bm25), 1)}\n    dense_rank = {d.doc_id: i for i, d in enumerate(sorted(docs, key=lambda x: -x.dense), 1)}\n    scored = [(d.doc_id, 1/(k + bm25_rank[d.doc_id]) + 1/(k + dense_rank[d.doc_id])) for d in docs]\n    return sorted(scored, key=lambda x: -x[1])[:top_k]\n\n# Post-filter drops all Top-3 admin docs -> 0/3 hits for tenant='acme', role='eng'\n# Pre-filter narrows pool to allowed_pool first -> 3/3 hits & ~8x faster",
+      "code_output": "$ python examples/guide_rag_agent_bench.py\n[ACL-RAG] corpus=2000 allowed_pool=196 post_filter_hits=0/3 (1.906ms) pre_filter_hits=3/3 (0.267ms) top=doc-1950"
     },
     {
       "id": "sec3-agent-platform-design",
@@ -105,7 +108,10 @@
         "外來資料（郵件、網頁、附件）一律視為不信任邊界，禁止透過間接提示注入觸發高權限工具。"
       ],
       "callout_title": "MCP 伺服器實戰設計要注意什麼？",
-      "callout_body": "在 ai_ch06_mini_mcp_server.py 示範過本機 stdio JSON-RPC 與遠端受控伺服器的邊界差異：只要架構跨到企業多人共用，必須補強 OAuth 權限邊界傳遞與執行沙盒，不得讓每個使用者共享高權限後端服務身分。"
+      "callout_body": "在 ai_ch06_mini_mcp_server.py 示範過本機 stdio JSON-RPC 與遠端受控伺服器的邊界差異：只要架構跨到企業多人共用，必須補強 OAuth 權限邊界傳遞與執行沙盒，不得讓每個使用者共享高權限後端服務身分。",
+      "code_title": "實機驗證 2：確定性 Agent 冪等金鑰防重入＋步數熔斷器（examples/guide_rag_agent_bench.py）",
+      "code_snippet": "class DeterministicAgentRunner:\n    def __init__(self, max_steps=4, max_tokens=3000):\n        self.max_steps, self.max_tokens = max_steps, max_tokens\n        self.idempotency_cache, self.side_effect_count = {}, 0\n\n    def execute_tool(self, idempotency_key, amount_usd):\n        if idempotency_key in self.idempotency_cache:\n            return {\"cached\": True, **self.idempotency_cache[idempotency_key]}\n        self.side_effect_count += 1\n        res = {\"charge_id\": f\"chg_{self.side_effect_count}\", \"amount_usd\": amount_usd}\n        self.idempotency_cache[idempotency_key] = res\n        return {\"cached\": False, **res}",
+      "code_output": "$ python examples/guide_rag_agent_bench.py\n[AGENT-FSM] steps=4 actual_charges=2 cached_replays=2 tokens=2300 stop_reason=MAX_STEPS_CIRCUIT_OPEN"
     },
     {
       "id": "sec4-llm-gateway-capacity",

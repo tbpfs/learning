@@ -556,8 +556,8 @@ UI_ZH_TW: dict[str, Any] = {
     "learn_eeat_env_dsa": "Python 3.12 · unittest 實機輸出驗證",
     "learn_eeat_env_book": "Python 3.12 零依賴範例 · test_ai_examples 驗證",
     "learn_eeat_env_algo_traps": "Python 3.12 · AST 掃描與 Big-O 實測",
-    "learn_eeat_env_claude_certs": "官方考綱與公開說明彙整校對（無考試題庫外洩）",
-    "learn_eeat_env_interview": "公開工程案例彙整與系統設計拆解",
+    "learn_eeat_env_claude_certs": "官方考綱校對＋Python 實機工具驗證與快取基準（無題庫外洩）",
+    "learn_eeat_env_interview": "Python 實機範例與終端基準輸出 · unittest 驗證",
     "learn_eeat_scope_note": "實作程式碼與輸出皆依本章指定版本實測或參考一手文件校對；適用邊界與限制請併閱各節說明。",
     "learn_follow_html": (
         '下一章、新影片和新曲會先發在 <a href="https://www.youtube.com/@PurpleMapleAI?sub_confirmation=1" target="_blank" rel="noopener noreferrer">YouTube（訂閱）</a> 與 <a href="https://www.facebook.com/tbpfs2/" target="_blank" rel="noopener noreferrer">Facebook 粉專</a>。'
@@ -3962,11 +3962,31 @@ def render_guide_page(
                 f"<p style=\"margin:0;\">{html.escape(sec.callout_body)}</p>"
                 f"</aside>"
             )
+        code_block = ""
+        if sec.code_snippet:
+            code_dom_id = f"code-guide-{guide.slug}-{sec.id}"
+            code_lbl = html.escape(sec.code_title or "Python Live Benchmark")
+            code_block = (
+                f'\n          <div class="code-container">'
+                f'\n            <div class="code-toolbar">'
+                f'\n              <span>{code_lbl}</span>'
+                f'\n              <button type="button" class="copy-btn" data-target="{html.escape(code_dom_id)}">{html.escape(ui["copy_btn"])}</button>'
+                f'\n            </div>'
+                f'\n            <pre><code id="{html.escape(code_dom_id)}">{html.escape(sec.code_snippet)}</code></pre>'
+                f'\n          </div>'
+            )
+            if sec.code_output:
+                code_block += (
+                    f'\n          <div class="output-box">'
+                    f'\n            <div class="output-label">{html.escape(ui["output_label_chapter"])}</div>'
+                    f'\n            <pre class="output-pre">{html.escape(sec.code_output)}</pre>'
+                    f'\n          </div>'
+                )
         prose_sections_html.append(
             f"""      <section class="chapter-card" id="{html.escape(sec.id)}">
         <h2>{html.escape(sec.heading)}</h2>
         <div class="book-prose">
-{paras}{bullets}{callout}
+{paras}{bullets}{callout}{code_block}
         </div>
       </section>"""
         )
@@ -5106,11 +5126,31 @@ def render_book_chapter_page(
                 f"<p style=\"margin:0;\">{html.escape(sec.callout_body)}</p>"
                 f"</aside>"
             )
+        code_block = ""
+        if sec.code_snippet:
+            code_dom_id = f"code-ch-{ch.chapter_id}-{sec.id}"
+            code_lbl = html.escape(sec.code_title or "Python Live Benchmark")
+            code_block = (
+                f'\n          <div class="code-container">'
+                f'\n            <div class="code-toolbar">'
+                f'\n              <span>{code_lbl}</span>'
+                f'\n              <button type="button" class="copy-btn" data-target="{html.escape(code_dom_id)}">{html.escape(ui["copy_btn"])}</button>'
+                f'\n            </div>'
+                f'\n            <pre><code id="{html.escape(code_dom_id)}">{html.escape(sec.code_snippet)}</code></pre>'
+                f'\n          </div>'
+            )
+            if sec.code_output:
+                code_block += (
+                    f'\n          <div class="output-box">'
+                    f'\n            <div class="output-label">{html.escape(ui["output_label_chapter"])}</div>'
+                    f'\n            <pre class="output-pre">{html.escape(sec.code_output)}</pre>'
+                    f'\n          </div>'
+                )
         prose_sections_html.append(
             f"""      <section class="chapter-card" id="{html.escape(sec.id)}">
         <h2>{html.escape(sec.heading)}</h2>
         <div class="book-prose">
-{paras}{bullets}{callout}
+{paras}{bullets}{callout}{code_block}
         </div>
       </section>"""
         )

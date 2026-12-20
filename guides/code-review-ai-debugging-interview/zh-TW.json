@@ -11,7 +11,7 @@
   "summary": "越來越多科技團隊在面試中直接丟給你一個有問題的多檔專案與一段 AI 生成的 Pull Request，要求在 45 分鐘內查明故障原因並補齊防呆。根據公開、去識別化的工程師面試經驗與我們實際修過的線上部署／並發事故復盤，這篇指南完整介紹五步除錯節奏與六類最容易被綠色單元測試掩蓋的隱性缺陷。",
   "aeo_capsule": "基於公開、去識別化工程師面試復盤整理：面對 AI 時代多檔遺留除錯與 PR 審查面試，高分工程師依循「五步 SOP」（寫失敗重現測試 -> 畫跨檔授權／狀態／交易資料流 -> 先設假設再餵最小上下文給 AI -> 對抗式逐行掃描六大漏洞 -> 補邊界回歸與監控）推進。審查焦點鎖定授權缺失、並發競態、資源爆裂、錯誤吞噬、契約破壞與過度 Mock 假綠測試。",
   "date_published": "2026-12-04",
-  "date_modified": "2026-12-08",
+  "date_modified": "2026-12-20",
   "reading_minutes": 10,
   "audience": "面對 AI 協作除錯、遺留系統接手排障與 Pull Request 對抗式審查面試之中高階後端與全端開發工程師",
   "quiz_intro": "以下五題取材自常見的後端授權、並發交易、快取邊界與 CI 測試片段。請以資深審稿者視角選出真正致命的缺陷所在。",
@@ -90,7 +90,10 @@
         "當 AI 給出一份解釋時，自己手動比對關鍵變數型別與生命週期，絕不照單全收直接貼上。"
       ],
       "callout_title": "讓面試官一眼看懂你在主導節奏",
-      "callout_body": "每切換一個步驟就口頭簡單同步一句：「我們先把失敗重現鎖成測試案例，接著再看跨檔狀態是從哪裡流失的。」這種結構化溝通在審查關卡極具加分效果。"
+      "callout_body": "每切換一個步驟就口頭簡單同步一句：「我們先把失敗重現鎖成測試案例，接著再看跨檔狀態是從哪裡流失的。」這種結構化溝通在審查關卡極具加分效果。",
+      "code_title": "實機重現 1：AI 生成單欄快取鍵導致跨租戶價格外洩與修復（examples/guide_ai_bug_repro.py）",
+      "code_snippet": "# Buggy AI code: caches by sku only -> 1,000/2,000 orders get wrong tenant price\n# Fixed: composite key (tenant, sku) eliminates both N+1 DB calls and leakage\nsafe_cache = {}\ndb_calls = 0\nfor tenant, sku in orders:\n    key = (tenant, sku)\n    if key not in safe_cache:\n        db_calls += 1\n        safe_cache[key] = db_prices[key]",
+      "code_output": "$ python examples/guide_ai_bug_repro.py\n[CACHE-KEY] orders=2000 leaky_wrong_prices=1000 fixed_db_calls=50 fixed_mismatches=0 elapsed=0.285ms"
     },
     {
       "id": "sec3-six-hidden-ai-bugs",
@@ -105,7 +108,10 @@
         "檢查測試檔有無 Mock 過頭，以及測試執行期間會不會改寫到正式追蹤檔案或全域狀態。"
       ],
       "callout_title": "寫得出對抗式評語，勝過背熟名詞清單",
-      "callout_body": "評審寫意見時，務必明確點出「若兩個併發請求同時進來會發生什麼後果」以及「為什麼現有假測試沒抓到這點」，這正是資深與初階審稿者最大區別。"
+      "callout_body": "評審寫意見時，務必明確點出「若兩個併發請求同時進來會發生什麼後果」以及「為什麼現有假測試沒抓到這點」，這正是資深與初階審稿者最大區別。",
+      "code_title": "實機壓測 2：20 執行緒搶扣 10 件庫存 TOCTOU 超賣重現與鎖定修復（examples/guide_ai_bug_repro.py）",
+      "code_snippet": "# Unsafe AI pattern: check-then-act outside lock -> 20 threads approve 20/10 (oversold=10)\n# Fixed: wrap check + decrement atomically inside threading.Lock()\nwith lock:\n    if stock > 0:\n        time.sleep(0.001)\n        stock -= 1\n        approved += 1",
+      "code_output": "$ python examples/guide_ai_bug_repro.py\n[TOCTOU-UNSAFE] approved=20/10 final_stock=-10 oversold=10\n[TOCTOU-LOCKED] approved=10/10 final_stock=0 oversold=0"
     },
     {
       "id": "sec4-four-tier-scorecard",

@@ -258,8 +258,8 @@ UI_ZH_CN: dict[str, Any] = {
     "learn_eeat_env_dsa": "Python 3.12 · unittest 实测输出验证",
     "learn_eeat_env_book": "Python 3.12 零依赖示例 · test_ai_examples 验证",
     "learn_eeat_env_algo_traps": "Python 3.12 · AST 扫描与复杂度实测",
-    "learn_eeat_env_claude_certs": "官方考纲与公开说明汇总校对（不含考题泄露）",
-    "learn_eeat_env_interview": "公开工程案例汇总与系统设计拆解",
+    "learn_eeat_env_claude_certs": "官方考纲核校＋Python 实机工具验证与缓存基准（不含考题泄露）",
+    "learn_eeat_env_interview": "Python 实机示例与终端基准输出 · unittest 验证",
     "learn_eeat_scope_note": "实现源码与输出均按本章指定版本实测或对照一手文档核校；适用边界与限制请见各节说明。",
     "learn_follow_html": (
         '下一章、新视频和新曲会先发布在 <a href="https://www.youtube.com/@PurpleMapleAI?sub_confirmation=1" target="_blank" rel="noopener noreferrer">YouTube（订阅）</a> 与 <a href="https://www.facebook.com/tbpfs2/" target="_blank" rel="noopener noreferrer">Facebook 主页</a>。'

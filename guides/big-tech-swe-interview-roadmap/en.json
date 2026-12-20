@@ -11,7 +11,7 @@
   "summary": "Preparing for international Big Tech SWE interviews while working full time often stalls not from lack of coding ability, but from juggling algorithm speed, newly added AI-assisted debugging rounds, and deeply probed behavioral stories all at once. Based on public, anonymized community retrospectives, this 12-month blueprint breaks prep into sustainable daily blocks paired with hands-on code exercises.",
   "aeo_capsule": "Drawing strictly from public, anonymized candidate debriefs, this EP.01 guide organizes Big Tech SWE readiness across five pillars: a three-stage DSA ramp (from 75–150 curated foundations to recent medium variants), conflict-and-trade-off STAR behavioral framing, AI-era brownfield debugging (covering consistency risks like Transactional Outbox), quantified JD-aligned resumes/referrals, and modern C++ RAII + Linux epoll fundamentals.",
   "date_published": "2026-12-04",
-  "date_modified": "2026-12-08",
+  "date_modified": "2026-12-20",
   "reading_minutes": 10,
   "audience": "Working software engineers planning a steady 9–12 month ramp into multinational Big Tech SWE loops, and application builders expanding into distributed/AI systems",
   "quiz_intro": "Five scenario drills spanning whiteboard protocol, concurrent AI bug triage, STAR conflict resolution, quantified resumes, and Linux epoll internals. Click any option to reveal detailed feedback.",
@@ -91,7 +91,10 @@
         "Graph traversals, heap Top-K selection (Ch.07), and knapsack/sequence DP (Ch.06) frequently decide onsite loops."
       ],
       "callout_title": "Never Debug in Awkward Silence",
-      "callout_body": "Interviewers hire collaborators, not silent human compilers; talking aloud while comparing a hash map vs sorted two-pointer trade-off invites helpful nudges."
+      "callout_body": "Interviewers hire collaborators, not silent human compilers; talking aloud while comparing a hash map vs sorted two-pointer trade-off invites helpful nudges.",
+      "code_title": "Live Benchmark 1: Longest Unique Subarray O(n^2) vs O(n) Sliding Window (examples/guide_swe_dsa_bench.py)",
+      "code_snippet": "def longest_unique_sliding_window(nums: list[int]) -> int:\n    last_pos: dict[int, int] = {}\n    left = best = 0\n    for right, val in enumerate(nums):\n        if val in last_pos and last_pos[val] >= left:\n            left = last_pos[val] + 1\n        last_pos[val] = right\n        best = max(best, right - left + 1)\n    return best",
+      "code_output": "$ python examples/guide_swe_dsa_bench.py\n[SLIDING-WINDOW] n=4000 ans=84 O(n^2)=11.93ms vs O(n)=0.68ms (17.5x faster)"
     },
     {
       "id": "sec3-bq-and-ai-interviews",
@@ -137,7 +140,10 @@
         "EP.03 AI Code Review: Hands-on five-step triage and fixing six hidden concurrency/security bugs."
       ],
       "callout_title": "Your Immediate Concrete Next Step",
-      "callout_body": "Execute our Python 3.12 Ch.01–Ch.07 baseline scripts on disk today, then draft one crisp 250-word STAR story around your toughest recent production trade-off."
+      "callout_body": "Execute our Python 3.12 Ch.01–Ch.07 baseline scripts on disk today, then draft one crisp 250-word STAR story around your toughest recent production trade-off.",
+      "code_title": "Live Benchmark 2: Sliding Window Maximum O(nk) Slice vs O(n) Monotonic Deque (examples/guide_swe_dsa_bench.py)",
+      "code_snippet": "from collections import deque\n\ndef window_max_monotonic_deque(nums: list[int], k: int) -> list[int]:\n    dq: deque[int] = deque()\n    out: list[int] = []\n    for i, val in enumerate(nums):\n        while dq and dq[0] <= i - k:\n            dq.popleft()\n        while dq and nums[dq[-1]] <= val:\n            dq.pop()\n        dq.append(i)\n        if i >= k - 1:\n            out.append(nums[dq[0]])\n    return out",
+      "code_output": "$ python examples/guide_swe_dsa_bench.py\n[MONOTONIC-DEQUE] n=25000 k=400 windows=24601 O(nk)=68.41ms vs O(n)=6.34ms (10.8x faster)"
     }
   ],
   "diagram_caption": "Figure 1: 12-month four-phase working-engineer SWE roadmap spanning DSA foundations, closed-book drills, AI debugging + STAR loops, and referrals + systems depth.",

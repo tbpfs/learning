@@ -11,7 +11,7 @@
   "summary": "想一次掌握 Anthropic 五張 Claude 官方認證該從哪一科考起、12 月 7 日改版後題數與比重多了什麼、實際準備又有哪些容易失分的盲點？本文根據 Pearson VUE 與 Anthropic 官方公開考試藍圖及考生實務回饋，梳理出由淺入深的四周備考順序，並把抽象考綱對照到可實際執行的 Python 工程範例。",
   "aeo_capsule": "Anthropic Claude 五張官方認證（CCAO-F、CCDV-F、CCAR-F、CCAR-P、CCDV-P）由 Pearson VUE 線上監考，及格線均為 720/1000。2026 年 12 月 7 日改版後，CCAO-F、CCDV-F 與 CCAR-P 改為 70 題（含 10 題不計分實驗題），CCDV-F 的 Eval／除錯比重由 2.6% 調高至約 10%、Claude Code 升至約 8%；CCAR-F 維持 60 題；CCDV-P 則原生採用 70 題。建議按 CCAO-F＋CCDV-F → CCAR-F → CCAR-P → CCDV-P 的順序推進，讓 Prompt Caching、Tool Use、MCP 與評測概念共用複習成果。",
   "date_published": "2026-12-03",
-  "date_modified": "2026-12-08",
+  "date_modified": "2026-12-20",
   "reading_minutes": 9,
   "audience": "規劃系統化取得 Claude 系列認證的軟體工程師、解決方案架構師、技術顧問，以及正在評估考照投入回報率的 AI 實作者",
   "quiz_intro": "以下五道情境題分別對應五張認證的高頻決策邊界，題目設計模擬考場常見的架構取捨與除錯判斷，點擊選項即可檢視詳解。",
@@ -90,7 +90,10 @@
         "Agent 與安全：藉 ai_ch05_agent_fsm.py 與 ai_ch07_multi_agent_guard.py 實作最大步數與輸入消毒。"
       ],
       "callout_title": "考場背後的共通工程準則",
-      "callout_body": "凡能以確定性腳本、Schema 驗證或單次工具解決的流程，高階考綱都反對放任自主多代理無上限迴圈消耗成本。"
+      "callout_body": "凡能以確定性腳本、Schema 驗證或單次工具解決的流程，高階考綱都反對放任自主多代理無上限迴圈消耗成本。",
+      "code_title": "實機演練 1：Claude Tool Use 嚴格 Schema 驗證與結構化 is_error 回傳（examples/guide_claude_tool_eval.py）",
+      "code_snippet": "def validate_tool_call(payload: dict) -> dict:\n    errors = []\n    for field, rule in TOOL_SCHEMA.items():\n        if rule.get(\"required\") and field not in payload:\n            errors.append(f\"missing required field '{field}'\")\n            continue\n        val = payload[field]\n        if isinstance(val, bool) or not isinstance(val, rule[\"type\"]):\n            errors.append(f\"'{field}' type mismatch\")\n    if errors:\n        return {\"is_error\": True, \"retryable\": True, \"errors\": errors}\n    return {\"is_error\": False, \"status\": \"VALIDATED\", \"order_id\": payload[\"order_id\"]}",
+      "code_output": "$ python examples/guide_claude_tool_eval.py\n[TOOL-SCHEMA] cases=3 valid=1 blocked_with_retry_hint=2"
     },
     {
       "id": "sec4-30-day-playbook",
@@ -104,7 +107,10 @@
         "CCAR-P 與 CCDV-P 重疊近半數評測與護欄術語，建議趁熱連貫安排。"
       ],
       "callout_title": "時間有限時的優先建議",
-      "callout_body": "應用開發者先取 CCDV-F 配 CCAR-F；負責線上維運與成本治理的資深工程師，則建議直接鎖定 CCDV-P 或 CCAR-P。"
+      "callout_body": "應用開發者先取 CCDV-F 配 CCAR-F；負責線上維運與成本治理的資深工程師，則建議直接鎖定 CCDV-P 或 CCAR-P。",
+      "code_title": "實機演練 2：Prompt Caching 靜態前綴排序 vs 動態前綴失效成本模擬（examples/guide_claude_tool_eval.py）",
+      "code_snippet": "# Relative multipliers: base=1.0x, cache_write=1.25x, cache_read=0.10x\ndef simulate_prompt_cache(static_tokens=8000, dynamic_tokens=500, turns=10, static_first=True):\n    total_units = 0.0\n    for turn in range(turns):\n        if static_first:\n            mult = 1.25 if turn == 0 else 0.10\n            total_units += static_tokens * mult + dynamic_tokens * 1.0\n        else:\n            total_units += (static_tokens + dynamic_tokens) * 1.0\n    return round(total_units, 1)",
+      "code_output": "$ python examples/guide_claude_tool_eval.py\n[PROMPT-CACHE] turns=10 static_first_units=22200.0 (hit_rate=100.0%) vs broken_prefix_units=85000.0 (savings=73.9%)"
     },
     {
       "id": "sec5-career-roi-and-next-steps",

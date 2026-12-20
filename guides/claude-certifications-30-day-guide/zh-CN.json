@@ -11,7 +11,7 @@
   "summary": "准备考取 Anthropic 五张 Claude 官方认证时，常会疑惑该从哪一科入手、12 月 7 日改版调整了哪些题量与比重、备考又有哪些隐性失分陷阱。本文基于 Pearson VUE 与 Anthropic 官方公开考试蓝图及社区考生反馈，整理出循序渐进的四周推进路线，并将抽象考纲一一对应到可实际运行的 Python 工程示例。",
   "aeo_capsule": "Anthropic Claude 五张官方认证（CCAO-F、CCDV-F、CCAR-F、CCAR-P、CCDV-P）由 Pearson VUE 在线监考，及格线统一为 720/1000。2026 年 12 月 7 日改版后，CCAO-F、CCDV-F 与 CCAR-P 调整为 70 题（60 题计分加 10 题不计分实验题），CCDV-F 的评测与排障权重由 2.6% 提升至约 10%、Claude Code 升至约 8%；CCAR-F 维持 60 题；CCDV-P 则原生采用 70 题。建议按 CCAO-F＋CCDV-F → CCAR-F → CCAR-P → CCDV-P 的顺序推进，让 Prompt Caching、Tool Use、MCP 与评测知识连贯复用。",
   "date_published": "2026-12-03",
-  "date_modified": "2026-12-08",
+  "date_modified": "2026-12-20",
   "reading_minutes": 9,
   "audience": "计划系统化拿下 Claude 系列认证的软件工程师、解决方案架构师、技术顾问，以及正在评估考证投入回报率的 AI 实践者",
   "quiz_intro": "以下五道情景题分别对应五张认证的高频决策边界，题型贴近考场常见的架构权衡与故障排查判断，点击选项即可查看解析。",
@@ -96,7 +96,10 @@
         "MCP 服务与分层路由：对照 ai_ch06_mini_mcp_server.py 与 ai_ch10_llmops_router.py，掌握大小模型路由与工具隔离。"
       ],
       "callout_title": "所有考题背后共同的工程底线",
-      "callout_body": "高阶认证反复检验同一条实务准则：凡是能通过确定性代码、轻量脚本或单次工具调用稳定完成的工作，绝不放手让多智能体在无限制循环中消耗预算与时间。"
+      "callout_body": "高阶认证反复检验同一条实务准则：凡是能通过确定性代码、轻量脚本或单次工具调用稳定完成的工作，绝不放手让多智能体在无限制循环中消耗预算与时间。",
+      "code_title": "实机演练 1：Claude Tool Use 严格 Schema 验证与结构化 is_error 返回（examples/guide_claude_tool_eval.py）",
+      "code_snippet": "def validate_tool_call(payload: dict) -> dict:\n    errors = []\n    for field, rule in TOOL_SCHEMA.items():\n        if rule.get(\"required\") and field not in payload:\n            errors.append(f\"missing required field '{field}'\")\n            continue\n        val = payload[field]\n        if isinstance(val, bool) or not isinstance(val, rule[\"type\"]):\n            errors.append(f\"'{field}' type mismatch\")\n    if errors:\n        return {\"is_error\": True, \"retryable\": True, \"errors\": errors}\n    return {\"is_error\": False, \"status\": \"VALIDATED\", \"order_id\": payload[\"order_id\"]}",
+      "code_output": "$ python examples/guide_claude_tool_eval.py\n[TOOL-SCHEMA] cases=3 valid=1 blocked_with_retry_hint=2"
     },
     {
       "id": "sec4-30-day-playbook",
@@ -112,7 +115,10 @@
         "CCAR-P 与 CCDV-P 复习间隔尽量不超过十天，二者共享大量评测工程与护栏规范。"
       ],
       "callout_title": "如果时间只够考一到两门怎么选？",
-      "callout_body": "偏重应用落地的程序员优先拿 CCDV-F 搭配 CCAR-F；已在生产一线负责监控、风控与成本治理的高级工程师，则可以直接锁定 CCDV-P 或 CCAR-P。"
+      "callout_body": "偏重应用落地的程序员优先拿 CCDV-F 搭配 CCAR-F；已在生产一线负责监控、风控与成本治理的高级工程师，则可以直接锁定 CCDV-P 或 CCAR-P。",
+      "code_title": "实机演练 2：Prompt Caching 静态前缀排序 vs 动态前缀失效成本模拟（examples/guide_claude_tool_eval.py）",
+      "code_snippet": "# Relative multipliers: base=1.0x, cache_write=1.25x, cache_read=0.10x\ndef simulate_prompt_cache(static_tokens=8000, dynamic_tokens=500, turns=10, static_first=True):\n    total_units = 0.0\n    for turn in range(turns):\n        if static_first:\n            mult = 1.25 if turn == 0 else 0.10\n            total_units += static_tokens * mult + dynamic_tokens * 1.0\n        else:\n            total_units += (static_tokens + dynamic_tokens) * 1.0\n    return round(total_units, 1)",
+      "code_output": "$ python examples/guide_claude_tool_eval.py\n[PROMPT-CACHE] turns=10 static_first_units=22200.0 (hit_rate=100.0%) vs broken_prefix_units=85000.0 (savings=73.9%)"
     },
     {
       "id": "sec5-career-roi-and-next-steps",

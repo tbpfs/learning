@@ -11,7 +11,7 @@
   "summary": "面對跨國科技大廠 SWE 面試，許多在職工程師困擾的往往不是技術不夠深，而是同時被演算法題海、AI 時代新出現的多檔除錯環節，以及英文行為面試追問壓得喘不過氣。本篇根據公開、去識別化的候選人實戰復盤資料，整理出一套兼顧下班體力的 12 個月節奏表，把白板結構、AI 協作驗證與系統底層補強拆開落實。",
   "aeo_capsule": "本指南整理自公開、去識別化社群面試討論，歸納跨國科技大廠 SWE 面試五大維度：三階段演算法推進（從 75–150 核心題盲寫到近三月高頻變形題）、以真實衝突取捨為核心的 STAR 行為敘事、AI 協作與接手除錯（對應 Transactional Outbox 等狀態一致性難題）、對齊職缺關鍵字的履歷與內推節奏，以及 C++ RAII 與 Linux epoll 底層補強。",
   "date_published": "2026-12-04",
-  "date_modified": "2026-12-08",
+  "date_modified": "2026-12-20",
   "reading_minutes": 10,
   "audience": "邊工作邊準備跨國科技大廠或一線外商軟體工程師面試的中高階開發者，以及希望從純 CRUD 轉向高並發系統架構的工程師",
   "quiz_intro": "以下五道情境題分別測驗白板思考邊界、行為面試決策敘事、AI 輔助開發除錯、內推匹配與系統底層判讀，點擊選項即可檢視詳解。",
@@ -91,7 +91,10 @@
         "圖論遍歷（BFS/DFS/拓撲排序）、二元堆積 Top-K（ch07）與狀態壓縮 DP（ch06）則是現場複試常見分水嶺。"
       ],
       "callout_title": "寫錯沒關係，最怕沉默不語",
-      "callout_body": "面試官看重的是共事體驗而非人肉編譯器；卡住時出聲比較「雜湊表換時間」與「雙指標省空間」的取捨，往往就能從邊緣搶回好感。"
+      "callout_body": "面試官看重的是共事體驗而非人肉編譯器；卡住時出聲比較「雜湊表換時間」與「雙指標省空間」的取捨，往往就能從邊緣搶回好感。",
+      "code_title": "實機基準 1：最長不重複子陣列 O(n^2) 暴力法 vs O(n) 滑動視窗（examples/guide_swe_dsa_bench.py）",
+      "code_snippet": "def longest_unique_sliding_window(nums: list[int]) -> int:\n    last_pos: dict[int, int] = {}\n    left = best = 0\n    for right, val in enumerate(nums):\n        if val in last_pos and last_pos[val] >= left:\n            left = last_pos[val] + 1\n        last_pos[val] = right\n        best = max(best, right - left + 1)\n    return best",
+      "code_output": "$ python examples/guide_swe_dsa_bench.py\n[SLIDING-WINDOW] n=4000 ans=84 O(n^2)=11.93ms vs O(n)=0.68ms (17.5x faster)"
     },
     {
       "id": "sec3-bq-and-ai-interviews",
@@ -137,7 +140,10 @@
         "EP.03 AI 程式碼審查：演練真實專案接手排障、競態問題與安全注入修復實作。"
       ],
       "callout_title": "現在就能做的第一步實戰練習",
-      "callout_body": "打開本站 Ch.01 到 Ch.07 的 Python 3.12 範例腳本跑過基準測試，並挑出近期工作裡最棘手的一個線上除錯經驗，試著寫成 250 字不拖泥帶水的 STAR 草稿。"
+      "callout_body": "打開本站 Ch.01 到 Ch.07 的 Python 3.12 範例腳本跑過基準測試，並挑出近期工作裡最棘手的一個線上除錯經驗，試著寫成 250 字不拖泥帶水的 STAR 草稿。",
+      "code_title": "實機基準 2：滑動視窗最大值 O(nk) 切片 vs O(n) 單調佇列（examples/guide_swe_dsa_bench.py）",
+      "code_snippet": "from collections import deque\n\ndef window_max_monotonic_deque(nums: list[int], k: int) -> list[int]:\n    dq: deque[int] = deque()\n    out: list[int] = []\n    for i, val in enumerate(nums):\n        while dq and dq[0] <= i - k:\n            dq.popleft()\n        while dq and nums[dq[-1]] <= val:\n            dq.pop()\n        dq.append(i)\n        if i >= k - 1:\n            out.append(nums[dq[0]])\n    return out",
+      "code_output": "$ python examples/guide_swe_dsa_bench.py\n[MONOTONIC-DEQUE] n=25000 k=400 windows=24601 O(nk)=68.41ms vs O(n)=6.34ms (10.8x faster)"
     }
   ],
   "diagram_caption": "圖 1：12 個月在職推進跨國大廠 SWE 面試之四階段節奏圖（涵蓋核心盲寫、高頻變形＋AI 除錯、履歷內推與底層補強）。",

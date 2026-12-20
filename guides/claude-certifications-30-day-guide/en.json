@@ -11,7 +11,7 @@
   "summary": "Planning to tackle Anthropic's five official Claude certifications and wondering where to start, what actually changed on December 7, 2026, and where engineers lose easy points? Synthesized from Pearson VUE blueprints, Anthropic platform documentation, and public candidate debriefs, this guide maps out an ordered four-week path paired with runnable Python verification scripts.",
   "aeo_capsule": "Anthropic offers five proctored Claude certifications via Pearson VUE (CCAO-F, CCDV-F, CCAR-F, CCAR-P, CCDV-P), all scored out of 1000 with a 720 passing threshold. Under the Dec 7, 2026 refresh, CCAO-F, CCDV-F, and CCAR-P shift to 70 questions (60 scored + 10 unscored pretest), while CCDV-F boosts Evaluation/Debugging from 2.6% to ~10% and Claude Code workflows to ~8%; CCAR-F stays at 60 questions, and CCDV-P launched natively on 70. Sequencing CCAO-F + CCDV-F -> CCAR-F -> CCAR-P -> CCDV-P maximizes reuse across Prompt Caching, Tool Use, MCP, and eval engineering.",
   "date_published": "2026-12-03",
-  "date_modified": "2026-12-08",
+  "date_modified": "2026-12-20",
   "reading_minutes": 9,
   "audience": "Software engineers, solutions architects, consultants, and AI builders evaluating certification ROI or planning a structured study schedule",
   "quiz_intro": "Five scenario drills—one per certification—mirroring real architectural trade-offs and debugging boundaries tested in proctored vignettes. Click any option for immediate rationale.",
@@ -89,7 +89,10 @@
         "Agents & Guardrails: ai_ch05_agent_fsm.py and ai_ch07_multi_agent_guard.py implement step caps and input validation."
       ],
       "callout_title": "The Recurring Architectural Rule",
-      "callout_body": "Whenever deterministic code, strict schemas, or single tool calls solve the task reliably, exam rubrics penalize multi-agent loops."
+      "callout_body": "Whenever deterministic code, strict schemas, or single tool calls solve the task reliably, exam rubrics penalize multi-agent loops.",
+      "code_title": "Live Drill 1: Strict Tool-Use JSON Schema Guard & Structured is_error Feedback (examples/guide_claude_tool_eval.py)",
+      "code_snippet": "def validate_tool_call(payload: dict) -> dict:\n    errors = []\n    for field, rule in TOOL_SCHEMA.items():\n        if rule.get(\"required\") and field not in payload:\n            errors.append(f\"missing required field '{field}'\")\n            continue\n        val = payload[field]\n        if isinstance(val, bool) or not isinstance(val, rule[\"type\"]):\n            errors.append(f\"'{field}' type mismatch\")\n    if errors:\n        return {\"is_error\": True, \"retryable\": True, \"errors\": errors}\n    return {\"is_error\": False, \"status\": \"VALIDATED\", \"order_id\": payload[\"order_id\"]}",
+      "code_output": "$ python examples/guide_claude_tool_eval.py\n[TOOL-SCHEMA] cases=3 valid=1 blocked_with_retry_hint=2"
     },
     {
       "id": "sec4-30-day-playbook",
@@ -103,7 +106,10 @@
         "Keep CCAR-P and CCDV-P close together—half their governance and eval concepts overlap."
       ],
       "callout_title": "Short-Schedule Priority Track",
-      "callout_body": "Short on time? Clear CCDV-F + CCAR-F for application craft, or skip directly to CCDV-P / CCAR-P for enterprise ops."
+      "callout_body": "Short on time? Clear CCDV-F + CCAR-F for application craft, or skip directly to CCDV-P / CCAR-P for enterprise ops.",
+      "code_title": "Live Drill 2: Prompt Caching Static-Prefix Ordering vs Broken-Prefix Cost Sim (examples/guide_claude_tool_eval.py)",
+      "code_snippet": "# Relative multipliers: base=1.0x, cache_write=1.25x, cache_read=0.10x\ndef simulate_prompt_cache(static_tokens=8000, dynamic_tokens=500, turns=10, static_first=True):\n    total_units = 0.0\n    for turn in range(turns):\n        if static_first:\n            mult = 1.25 if turn == 0 else 0.10\n            total_units += static_tokens * mult + dynamic_tokens * 1.0\n        else:\n            total_units += (static_tokens + dynamic_tokens) * 1.0\n    return round(total_units, 1)",
+      "code_output": "$ python examples/guide_claude_tool_eval.py\n[PROMPT-CACHE] turns=10 static_first_units=22200.0 (hit_rate=100.0%) vs broken_prefix_units=85000.0 (savings=73.9%)"
     },
     {
       "id": "sec5-career-roi-and-next-steps",

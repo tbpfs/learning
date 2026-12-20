@@ -11,7 +11,7 @@
   "summary": "准备跨国科技大厂 SWE 面试时，许多在职工程师面临的难点往往不是某一门语言不熟，而是同时被海量算法题、AI 时代新增的多文件调试关卡，以及英文行为面试深度追问拉扯精力。本文基于公开、去识别化的候选人实战复盘，梳理出一份兼顾在职精力的 12 个月节奏方案。",
   "aeo_capsule": "本指南整理自公开、去识别化的社区面试讨论，拆解跨国科技大厂 SWE 面试五大维度：三阶段算法推进（75–150 核心题盲写到近三月高频变体）、围绕真实权衡展开的 STAR 行为叙事、AI 协作与接手调试（涵盖 Transactional Outbox 等一致性陷阱）、紧扣 JD 的简历与内推节奏，以及 C++ RAII 与 Linux epoll 底层常识。",
   "date_published": "2026-12-04",
-  "date_modified": "2026-12-08",
+  "date_modified": "2026-12-20",
   "reading_minutes": 10,
   "audience": "在职备战跨国科技大厂软件工程师面试的中高级开发者，以及计划从业务开发跨向高并发与 AI 系统设计的工程师",
   "quiz_intro": "以下五道情景题分别考察白板沟通边界、行为面试决策拆解、AI 协作除错、简历量化和底层事件循环判断，点击选项即可查看解析。",
@@ -91,7 +91,10 @@
         "图论遍历、二叉堆 Top-K（ch07）与状态压缩动态规划（ch06）则是现场复试区分工程熟练度的关键节点。"
       ],
       "callout_title": "思路卡顿时最忌讳沉默不语",
-      "callout_body": "面试官考察的是并肩协作感而不是人肉编译器；卡住时出声权衡时间换空间和空间换时间两种路线，往往就能顺着互动找到突破口。"
+      "callout_body": "面试官考察的是并肩协作感而不是人肉编译器；卡住时出声权衡时间换空间和空间换时间两种路线，往往就能顺着互动找到突破口。",
+      "code_title": "实机基准 1：最长不重复子数组 O(n^2) 暴力法 vs O(n) 滑动窗口（examples/guide_swe_dsa_bench.py）",
+      "code_snippet": "def longest_unique_sliding_window(nums: list[int]) -> int:\n    last_pos: dict[int, int] = {}\n    left = best = 0\n    for right, val in enumerate(nums):\n        if val in last_pos and last_pos[val] >= left:\n            left = last_pos[val] + 1\n        last_pos[val] = right\n        best = max(best, right - left + 1)\n    return best",
+      "code_output": "$ python examples/guide_swe_dsa_bench.py\n[SLIDING-WINDOW] n=4000 ans=84 O(n^2)=11.93ms vs O(n)=0.68ms (17.5x faster)"
     },
     {
       "id": "sec3-bq-and-ai-interviews",
@@ -137,7 +140,10 @@
         "EP.03 AI 代码审查：实战演练多文件接手调试、竞态排查与越权注入修复。"
       ],
       "callout_title": "今天就动手迈出第一步",
-      "callout_body": "打开本站 Ch.01 到 Ch.07 的 Python 3.12 练习脚本实际运行比对输出，并把近期工作中印象最深的一次线上故障解决过程写成 250 字干净精炼的 STAR 草稿。"
+      "callout_body": "打开本站 Ch.01 到 Ch.07 的 Python 3.12 练习脚本实际运行比对输出，并把近期工作中印象最深的一次线上故障解决过程写成 250 字干净精炼的 STAR 草稿。",
+      "code_title": "实机基准 2：滑动窗口最大值 O(nk) 切片 vs O(n) 单调队列（examples/guide_swe_dsa_bench.py）",
+      "code_snippet": "from collections import deque\n\ndef window_max_monotonic_deque(nums: list[int], k: int) -> list[int]:\n    dq: deque[int] = deque()\n    out: list[int] = []\n    for i, val in enumerate(nums):\n        while dq and dq[0] <= i - k:\n            dq.popleft()\n        while dq and nums[dq[-1]] <= val:\n            dq.pop()\n        dq.append(i)\n        if i >= k - 1:\n            out.append(nums[dq[0]])\n    return out",
+      "code_output": "$ python examples/guide_swe_dsa_bench.py\n[MONOTONIC-DEQUE] n=25000 k=400 windows=24601 O(nk)=68.41ms vs O(n)=6.34ms (10.8x faster)"
     }
   ],
   "diagram_caption": "图 1：12 个月在职推进跨国大厂 SWE 面试的四阶段节奏图（覆盖核心盲写、高频变形＋AI 调试、简历内推与底层补强）。",

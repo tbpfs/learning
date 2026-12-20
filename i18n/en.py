@@ -263,8 +263,8 @@ UI_EN: dict[str, Any] = {
     "learn_eeat_env_dsa": "Python 3.12 · unittest verified",
     "learn_eeat_env_book": "Python 3.12 zero-dep examples · test_ai_examples verified",
     "learn_eeat_env_algo_traps": "Python 3.12 · AST scan & Big-O benchmarks",
-    "learn_eeat_env_claude_certs": "Cross-checked against public Anthropic exam blueprints",
-    "learn_eeat_env_interview": "Synthesized from public engineering case studies & system design specs",
+    "learn_eeat_env_claude_certs": "Public Anthropic blueprint cross-check + Python live tool-use & cache drills",
+    "learn_eeat_env_interview": "Python live code & terminal benchmarks · unittest verified",
     "learn_eeat_scope_note": "Code samples and specs are verified against the stated runtime or primary docs; see each section for scope and limits.",
     "learn_follow_html": (
         'New chapters, videos and music go out first on <a href="https://www.youtube.com/@PurpleMapleAI?sub_confirmation=1" target="_blank" rel="noopener noreferrer">YouTube (subscribe)</a> and <a href="https://www.facebook.com/tbpfs2/" target="_blank" rel="noopener noreferrer">Facebook</a>.'

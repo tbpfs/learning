@@ -11,7 +11,7 @@
   "summary": "Modern technical interviews increasingly hand candidates a tangled multi-file codebase alongside an AI-generated Pull Request—and give 45 minutes to diagnose failures and harden edge guards. Built from public, de-identified engineering debriefs and real deployment/concurrency postmortems, this guide breaks down a repeatable five-step debugging cadence and the six failure patterns green unit tests miss.",
   "aeo_capsule": "Synthesized from public, de-identified candidate retrospectives, winning AI-assisted brownfield debugging and PR review loops follow a disciplined 5-step SOP: lock a failing repro test -> map cross-file auth/state/tx flow -> feed scoped context behind explicit hypotheses -> run an adversarial six-bug diff scan -> close with edge assertions and CI/observability signals. Top traps center on IDOR gaps, concurrency races, unbounded queries/builds, fail-open catches, contract drift, and over-mocked false-green tests.",
   "date_published": "2026-12-04",
-  "date_modified": "2026-12-08",
+  "date_modified": "2026-12-20",
   "reading_minutes": 10,
   "audience": "Mid-to-senior backend and full-stack engineers preparing for brownfield debugging, legacy triage, and adversarial AI Pull Request review loops",
   "quiz_intro": "Five PR spot-the-bug drills modeled on real authorization, concurrent inventory, container/caching configuration, and test-isolation regressions. Pick the root defect in each.",
@@ -89,7 +89,10 @@
         "Inspect every suggested AI diff personally against variable lifetimes and caller contracts."
       ],
       "callout_title": "Signal Control With Lightweight Checkpoints",
-      "callout_body": "Narrating short transitions aloud—such as 'Repro is failing cleanly; now tracing object ownership across the repository layer'—shows immediate senior clarity."
+      "callout_body": "Narrating short transitions aloud—such as 'Repro is failing cleanly; now tracing object ownership across the repository layer'—shows immediate senior clarity.",
+      "code_title": "Live Repro 1: Cross-Tenant Cache Key Leakage & Composite-Key Fix (examples/guide_ai_bug_repro.py)",
+      "code_snippet": "# Buggy AI code: caches by sku only -> 1,000/2,000 orders get wrong tenant price\n# Fixed: composite key (tenant, sku) eliminates both N+1 DB calls and leakage\nsafe_cache = {}\ndb_calls = 0\nfor tenant, sku in orders:\n    key = (tenant, sku)\n    if key not in safe_cache:\n        db_calls += 1\n        safe_cache[key] = db_prices[key]",
+      "code_output": "$ python examples/guide_ai_bug_repro.py\n[CACHE-KEY] orders=2000 leaky_wrong_prices=1000 fixed_db_calls=50 fixed_mismatches=0 elapsed=0.285ms"
     },
     {
       "id": "sec3-six-hidden-ai-bugs",
@@ -104,7 +107,10 @@
         "Audit test diffs to confirm validators are exercised end-to-end and temp sandboxes isolate file writes."
       ],
       "callout_title": "Explain Blast Radius, Not Just Label Names",
-      "callout_body": "Saying 'Two parallel buyers pass the stock check simultaneously and overwrite negative balance—plus the unit test mocked out locking' beats merely saying 'race condition.'"
+      "callout_body": "Saying 'Two parallel buyers pass the stock check simultaneously and overwrite negative balance—plus the unit test mocked out locking' beats merely saying 'race condition.'",
+      "code_title": "Live Stress Test 2: 20-Thread TOCTOU Inventory Overselling Repro & Lock Fix (examples/guide_ai_bug_repro.py)",
+      "code_snippet": "# Unsafe AI pattern: check-then-act outside lock -> 20 threads approve 20/10 (oversold=10)\n# Fixed: wrap check + decrement atomically inside threading.Lock()\nwith lock:\n    if stock > 0:\n        time.sleep(0.001)\n        stock -= 1\n        approved += 1",
+      "code_output": "$ python examples/guide_ai_bug_repro.py\n[TOCTOU-UNSAFE] approved=20/10 final_stock=-10 oversold=10\n[TOCTOU-LOCKED] approved=10/10 final_stock=0 oversold=0"
     },
     {
       "id": "sec4-four-tier-scorecard",

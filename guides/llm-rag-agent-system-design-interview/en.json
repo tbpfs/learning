@@ -11,7 +11,7 @@
   "summary": "AI-era system design rounds have moved far past generic load-balancer sketches. Panels now probe permission-isolated hybrid RAG, bounded agent state machines that will not double-charge users, and candid capacity math linking GPU VRAM with gateway routing. Synthesized from public architecture specs and de-identified interview debriefs, this EP.02 guide turns those demands into a concrete design blueprint backed by runnable scripts.",
   "aeo_capsule": "Compiled from public specifications and de-identified engineering debriefs, production AI system design hinges on four pillars: (1) Pre-Filtered ACLs combined with BM25 + vector RRF hybrid search; (2) explicit Finite State Machine agent orchestration with bounded step limits and deterministic idempotency keys; (3) dual RPM/TPM token-bucket gateways pairing static-prefix Prompt Caching with tiered model routing (verified in ai_ch10_llmops_router.py to save 40.0% in synthetic routing cost); and (4) golden eval CI gates plus distributed trace observability.",
   "date_published": "2026-12-04",
-  "date_modified": "2026-12-08",
+  "date_modified": "2026-12-20",
   "reading_minutes": 10,
   "audience": "Backend, platform infrastructure, and applied AI engineers preparing for senior AI system design rounds or evaluating cloud vs local inference trade-offs",
   "quiz_intro": "Five follow-up drills covering enterprise ACL leaks, agent idempotency after 504 timeouts, dual token throttling, single-GPU VRAM limits, and regression evals. Click any option for the architectural breakdown.",
@@ -89,7 +89,10 @@
         "Layer a tight semantic FAQ cache in front of RAG for repeated static policy questions."
       ],
       "callout_title": "Separating Retrieval Misses From Model Hallucinations",
-      "callout_body": "When probed on answer quality, reference ai_ch04_rag_eval.py: measure Context Recall@K separately from grounded-claim checks catching unsupported numbers before deciding whether to tune chunking or prompts."
+      "callout_body": "When probed on answer quality, reference ai_ch04_rag_eval.py: measure Context Recall@K separately from grounded-claim checks catching unsupported numbers before deciding whether to tune chunking or prompts.",
+      "code_title": "Live Benchmark 1: Pre-Filtering ACL vs Post-Filtering Hybrid RRF (examples/guide_rag_agent_bench.py)",
+      "code_snippet": "# Pre-Filtering ACL before BM25 + Dense RRF fusion (zero external deps)\ndef rrf_fuse(docs, top_k=3, k=60):\n    bm25_rank = {d.doc_id: i for i, d in enumerate(sorted(docs, key=lambda x: -x.bm25), 1)}\n    dense_rank = {d.doc_id: i for i, d in enumerate(sorted(docs, key=lambda x: -x.dense), 1)}\n    scored = [(d.doc_id, 1/(k + bm25_rank[d.doc_id]) + 1/(k + dense_rank[d.doc_id])) for d in docs]\n    return sorted(scored, key=lambda x: -x[1])[:top_k]\n\n# Post-filter drops all Top-3 admin docs -> 0/3 hits for tenant='acme', role='eng'\n# Pre-filter narrows pool to allowed_pool first -> 3/3 hits & ~8x faster",
+      "code_output": "$ python examples/guide_rag_agent_bench.py\n[ACL-RAG] corpus=2000 allowed_pool=196 post_filter_hits=0/3 (1.906ms) pre_filter_hits=3/3 (0.267ms) top=doc-1950"
     },
     {
       "id": "sec3-agent-platform-design",
@@ -104,7 +107,10 @@
         "Treat fetched emails, tickets, and web pages as untrusted input—sanitize before passing into privileged tool parameters."
       ],
       "callout_title": "Local stdio MCP vs Enterprise Remote Servers",
-      "callout_body": "While ai_ch06_mini_mcp_server.py uses simple stdio JSON-RPC locally, shared team MCP hosts demand per-caller tenant scoping, credential isolation, and strict timeout budgets."
+      "callout_body": "While ai_ch06_mini_mcp_server.py uses simple stdio JSON-RPC locally, shared team MCP hosts demand per-caller tenant scoping, credential isolation, and strict timeout budgets.",
+      "code_title": "Live Benchmark 2: Deterministic Agent Idempotency Key & Step Breaker (examples/guide_rag_agent_bench.py)",
+      "code_snippet": "class DeterministicAgentRunner:\n    def __init__(self, max_steps=4, max_tokens=3000):\n        self.max_steps, self.max_tokens = max_steps, max_tokens\n        self.idempotency_cache, self.side_effect_count = {}, 0\n\n    def execute_tool(self, idempotency_key, amount_usd):\n        if idempotency_key in self.idempotency_cache:\n            return {\"cached\": True, **self.idempotency_cache[idempotency_key]}\n        self.side_effect_count += 1\n        res = {\"charge_id\": f\"chg_{self.side_effect_count}\", \"amount_usd\": amount_usd}\n        self.idempotency_cache[idempotency_key] = res\n        return {\"cached\": False, **res}",
+      "code_output": "$ python examples/guide_rag_agent_bench.py\n[AGENT-FSM] steps=4 actual_charges=2 cached_replays=2 tokens=2300 stop_reason=MAX_STEPS_CIRCUIT_OPEN"
     },
     {
       "id": "sec4-llm-gateway-capacity",

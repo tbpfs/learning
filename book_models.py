@@ -100,6 +100,9 @@ class BookSection:
     bullets: tuple[str, ...] = ()
     callout_title: str = ""
     callout_body: str = ""
+    code_title: str = ""
+    code_snippet: str = ""
+    code_output: str = ""
 
 
 @dataclass(frozen=True)
@@ -373,6 +376,9 @@ def parse_chapter_json(raw: dict[str, Any]) -> BookChapterData:
             bullets=tuple(str(b) for b in s.get("bullets", ())),
             callout_title=str(s.get("callout_title", "")),
             callout_body=str(s.get("callout_body", "")),
+            code_title=str(s.get("code_title", "")),
+            code_snippet=str(s.get("code_snippet", "")),
+            code_output=str(s.get("code_output", "")),
         )
         for s in raw["sections"]
     )
@@ -780,6 +786,9 @@ def parse_guide_json(raw: dict[str, Any]) -> GuideData:
             bullets=tuple(str(b) for b in s.get("bullets", ())),
             callout_title=str(s.get("callout_title", "")),
             callout_body=str(s.get("callout_body", "")),
+            code_title=str(s.get("code_title", "")),
+            code_snippet=str(s.get("code_snippet", "")),
+            code_output=str(s.get("code_output", "")),
         )
         for s in raw["sections"]
     )
