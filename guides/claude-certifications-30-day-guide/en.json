@@ -42,7 +42,7 @@
     "AI engineering evals"
   ],
   "takeaways": [
-    "All five Pearson VUE exams use a 1000-point scale (720 pass), cost USD 99–175 retail, and are open directly to individuals without partner ties.",
+    "All five Pearson VUE exams use a 1000-point scale (720 pass), cost USD 99–175, and are currently open only to staff of Claude Partner Network member organizations.",
     "The Dec 7, 2026 refresh shifts CCAO-F, CCDV-F, and CCAR-P to 70 questions (60 scored + 10 pretest); CCAR-F stays at 60, and CCDV-P launched on 70.",
     "Grading pivoted toward verification over prompt phrasing: CCDV-F Evaluation/Debugging jumped from 2.6% to ~10%, and Claude Code rose from 3.1% to ~8%.",
     "Following CCAO-F + CCDV-F -> CCAR-F -> CCAR-P -> CCDV-P lets context engineering, MCP specs, and eval frameworks carry cleanly across exams.",
@@ -54,7 +54,7 @@
       "heading": "1. Eligibility, Rules & Honest Framing Before Booking",
       "paragraphs": [
         "Candidates frequently confuse Anthropic's free self-paced courses with the proctored credential track. Anthropic Academy on Skilljar offers free training modules and completion badges, whereas Pearson VUE exams test role-specific engineering judgment across five tiers: business governance (CCAO-F), foundations (CCDV-F, CCAR-F), and enterprise specialties (CCAR-P, CCDV-P).",
-        "This guide combines published Pearson VUE domain weights, official Claude Platform specs, and public candidate debriefs into one ordered study map without exaggerated job promises. All five exams accept individual bookings at USD 99–175; passing requires 720/1000 overall rather than clearing each section separately."
+        "This guide combines published Pearson VUE domain weights, official Claude Platform specs, and public candidate debriefs into one ordered study map without exaggerated job promises. All five exams (USD 99–175) are currently limited to Claude Partner Network organizations, whose staff register through Anthropic Partner Academy with company credentials; passing requires 720/1000 overall rather than clearing each section separately."
       ],
       "bullets": [
         "Retakes lock for 14, 30, then 90 days, with domain bars only—no missed-item sheets.",
@@ -115,11 +115,11 @@
       "id": "sec5-career-roi-and-next-steps",
       "heading": "5. Honest Career ROI & Building Proof Beyond Badges",
       "paragraphs": [
-        "Credential value tracks context: partner consultancies often reimburse all USD 700+ for bid eligibility, whereas self-funded job seekers never bypass technical loops with PDF badges alone.",
+        "Credential value tracks context: partner consultancies often reimburse all USD 700+ for bid eligibility, whereas individual job seekers cannot currently register on their own and are better served by free courses plus a runnable portfolio.",
         "Panels look for clear architectural judgment—why static prefixes stay ordered for caching, how MCP payloads stay isolated, and reproducible evaluation suites in public repos. Pair each week's blueprint with runnable tests below so prep builds durable production habits."
       ],
       "bullets": [
-        "Job seekers: combine one targeted badge with two reproducible eval or MCP codebases.",
+        "Job seekers: finish the free Anthropic Academy courses, then publish two reproducible eval or MCP codebases.",
         "Tech leads: adapt CCAR-P evaluation and governance domains straight into rollout checklists."
       ],
       "callout_title": "Run the Companion Open-Source Field Guide",
@@ -292,7 +292,7 @@
   "faqs": [
     {
       "question": "Do I need to work at an official Anthropic Partner company to sit these certifications?",
-      "answer": "No. CCAO-F, CCDV-F, CCAR-F, CCAR-P, and CCDV-P are all available for individual candidates to purchase and schedule directly via Pearson VUE."
+      "answer": "Yes, for now. The official Pearson VUE page (updated December 10, 2026) says certification is open to organizations in the Claude Partner Network, and candidates register through Anthropic Partner Academy with company credentials. Individuals can still take the free Anthropic Academy courses and build a portfolio with the exercises here."
     },
     {
       "question": "Did the passing score change when exams expanded from 60 to 70 questions on Dec 7?",
@@ -304,7 +304,7 @@
     },
     {
       "question": "What happens if I fail an attempt—how long is the wait, and do retakes cost extra?",
-      "answer": "Each retake requires purchasing a new voucher and follows mandatory cooldowns: 14 days after the first miss, 30 days after the second, and 90 days from the third miss onward."
+      "answer": "Each retake requires purchasing a new voucher and follows mandatory cooldowns: 14 days after the first miss, 30 days after the second, and 90 days from the third miss onward, with at most 4 attempts in 12 months."
     },
     {
       "question": "Are there live IDE coding terminals inside CCAO-F or CCAR-F?",
