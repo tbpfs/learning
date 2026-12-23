@@ -66,7 +66,7 @@ class MiniMcpServer:
             tname = str(params.get("name", ""))
             args = params.get("arguments") or {}
             if tname not in self.tools:
-                return self._error(req_id, -32601, f"Unknown tool: {tname}")
+                return self._error(req_id, -32602, f"Unknown tool: {tname}")
             output = self.tools[tname].handler(args)
             return self._ok(req_id, {"content": [{"type": "text", "text": str(output)}], "isError": False})
 
