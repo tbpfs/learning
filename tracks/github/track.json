@@ -1,0 +1,416 @@
+{
+  "track_id": "github",
+  "editions": {
+    "zh-TW": {
+      "status": "published",
+      "badge": "AI 實戰工具專區 01",
+      "seo_title": "AI 時代的 GitHub 實戰專區：尋寶、版本控制與協作｜紫楓",
+      "title": "AI 時代的 GitHub 實戰專區：一句話指揮 AI 尋寶、存檔與跨機協作",
+      "short_title": "GitHub AI 實戰專區",
+      "description": "從零把 GitHub 變成你的 AI 工作台：涵蓋開源尋寶 6 維度體檢、安裝前靜態供應鏈審計、Git 無損回溯與多 Agent PR 審查，附 MIT 開源技能與實機驗證範例。",
+      "subtitle": "零門檻一句話操作 × 工程級供應鏈安全底線。把「藏寶圖、時間門、任意門」三大能力直接裝進 Antigravity、Claude Code 與 Codex。",
+      "aeo_capsule": "本專區將 GitHub 拆解為尋寶體檢、Git 無損存檔與私有儲存庫 PR 審批三大流程，附零依賴 MIT 技能。",
+      "date_published": "2026-12-24",
+      "date_modified": "2026-12-24",
+      "audience": "想用自然語言駕馭開源工具的創作者、一人公司實作者，以及需要導入 AI PR 審查與供應鏈安全閘門的軟體工程師",
+      "keywords": [
+        "GitHub AI 工作台",
+        "AI Agent Skill",
+        "開源工具體檢",
+        "Git 無損回溯",
+        "供應鏈靜態審計",
+        "Claude Code",
+        "Codex",
+        "Antigravity"
+      ],
+      "pillars": [
+        {
+          "step": "01",
+          "title": "藏寶圖｜開源尋寶與 6 維度體檢",
+          "subtitle": "找到好工具，先驗真再試跑",
+          "description": "用自然語言讓 AI 搜尋近 7 天新專案或高星工具，優先透過 gh CLI 與公開 GitHub REST API 抓取，自動標記授權條款缺失、異常漲星、長期停更與高風險標籤，不再靠脆性網頁爬蟲碰運氣。",
+          "safety_note": "安全底線：安裝前強制執行靜態供應鏈掃描，命中遠端管線執行或敏感憑證路徑立即 BLOCK。"
+        },
+        {
+          "step": "02",
+          "title": "時間門｜Git 無損存檔與平行分支",
+          "subtitle": "放手讓 AI 改寫，隨時回得來",
+          "description": "在文稿、筆記與程式資料夾建立 Git 版本歷史，強制 AI 在大型改動前後留下中文說明存檔。若結果不理想，改用 git restore --source= 無損還原並保留完整紀錄，或先開平行分支做實驗。",
+          "safety_note": "安全底線：禁用 git reset --hard 覆寫歷史；先設好 .gitignore 排除 .env、金鑰與大型影片暫存。"
+        },
+        {
+          "step": "03",
+          "title": "任意門｜私有儲存庫與跨 AI PR 審批",
+          "subtitle": "不同裝置與 Agent 共用一張協作桌",
+          "description": "以私有儲存庫串聯家裡電腦、公司筆電與 Antigravity、Claude Code、Codex。採單一寫入者分支分工，重大修改一律發起 Pull Request，讓你像主編審稿一樣檢視紅綠差異後再點合併。",
+          "safety_note": "安全底線：預設建立 --private 儲存庫；GitHub Actions 第三方元件須釘選 40 碼 Commit SHA。"
+        }
+      ],
+      "prompt_cards": [
+        {
+          "id": "connect-github",
+          "badge": "01 連線",
+          "title": "連上 GitHub 與設定隱私信箱",
+          "prompt": "幫我檢查這台電腦有沒有裝 git 和 gh，缺的先告訴我要裝什麼並等我同意；再用瀏覽器裝置碼帶我登入 GitHub，並設定 GitHub noreply 隱私信箱。",
+          "expected_outcome": "完成環境確認與 OAuth 裝置授權，所有歷史紀錄不再暴露個人真實信箱。"
+        },
+        {
+          "id": "search-and-audit-oss",
+          "badge": "02 尋寶",
+          "title": "搜尋並做 6 維度開源專案體檢",
+          "prompt": "幫我在 GitHub 找「把 PDF 轉成 Markdown」最好用的開源工具，並用 6 維度檢查星數與 Fork 比例、最近更新日、Issues 售後、授權條款、文件完整性與異常漲星風險，最多推薦 3 個。",
+          "expected_outcome": "取得過濾後的候選清單，每項附用途說明、授權結論與風險提醒。"
+        },
+        {
+          "id": "preinstall-security-scan",
+          "badge": "03 審計",
+          "title": "下載到隔離區並執行安裝前掃描",
+          "prompt": "把這個 GitHub 連結用 --depth 1 下載到 ~/github-sandbox/，先不要執行 pip 或 npm install；請先跑 github_radar_audit.py audit --strict 檢查遠端執行管線、憑證路徑與 lifecycle scripts，把報告給我看。",
+          "expected_outcome": "在任何安裝動作發生前抓出高風險腳本，遇到 BLOCK 立即中止。"
+        },
+        {
+          "id": "package-personal-skill",
+          "badge": "04 封裝",
+          "title": "把驗證過的流程做成個人 AI Skill",
+          "prompt": "剛才這個處理流程已經實測跑通，請幫我把步驟、獨立環境路徑、檢查指令與踩坑紀錄整理成一份乾淨的 SKILL.md，並確認沒有寫入任何本機密碼或 Token。",
+          "expected_outcome": "將一次性的成功對話沉澱為跨對話可重複呼叫的個人工具資產。"
+        },
+        {
+          "id": "git-save-restore",
+          "badge": "05 時間門",
+          "title": "無損存檔與回到上一版",
+          "prompt": "請先確認 .gitignore 已排除 .env 與大檔，幫這個資料夾存一版；如果等一下改壞了，請只用 git restore --source= 還原並另外存一筆紀錄，不要用 git reset --hard。",
+          "expected_outcome": "完整保留每一筆修改軌跡，任何實驗都能安全撤回。"
+        },
+        {
+          "id": "private-repo-pr",
+          "badge": "06 任意門",
+          "title": "建立私有儲存庫並走 PR 審查",
+          "prompt": "幫我確認資料夾內沒有金鑰與敏感檔案後，建立一個 GitHub 私有儲存庫（--private）並推送；未來我每次讓你大改時，請先開新分支並建立 Pull Request，等我看過差異再合併。",
+          "expected_outcome": "建立跨裝置雲端備份與多 Agent 單一寫入者審查流程。"
+        }
+      ],
+      "skill": {
+        "name": "github-ai-workbench",
+        "version": "1.0.0",
+        "programming_language": "Python",
+        "license_url": "https://opensource.org/licenses/MIT",
+        "repo_url": "https://github.com/tbpfs/learning/tree/main/skills/github-ai-workbench",
+        "summary": "紫楓原創 MIT 授權 AI 技能，內含 3 份精簡實戰分冊與零依賴 Python 3.10+ 腳本 github_radar_audit.py，將「尋寶雷達」與「安裝前靜態供應鏈審計」統一封裝給 Antigravity、Claude Code 與 Codex 使用。",
+        "install_prompts": [
+          {
+            "platform": "Antigravity",
+            "prompt": "請檢視 https://github.com/tbpfs/learning/tree/main/skills/github-ai-workbench 的 SKILL.md 與腳本內容，確認安全無誤後安裝到 ~/.gemini/config/skills/github-ai-workbench/。"
+          },
+          {
+            "platform": "Claude Code",
+            "prompt": "請唯讀檢視 https://github.com/tbpfs/learning/tree/main/skills/github-ai-workbench，說明每個檔案的用途，等我確認後再複製到 ~/.claude/skills/github-ai-workbench/。"
+          },
+          {
+            "platform": "Codex",
+            "prompt": "請下載並審查 https://github.com/tbpfs/learning/tree/main/skills/github-ai-workbench 的內容，確認無遠端下載執行或憑證讀取後，安裝到 ~/.codex/skills/github-ai-workbench/。"
+          }
+        ],
+        "safety_diff_summary": "為什麼採用「可審計 GitHub 公開儲存庫」而不是「拖入活體 PDF 直接啟動」？",
+        "safety_diff_points": [
+          "避免養成間接提示詞注入習慣：把操作指令藏進外部 PDF 小字讓高權限 Agent 盲跑，一旦被惡意仿造便可能觸發零點擊資料外洩；公開 GitHub 儲存庫則能讓你在安裝前先看 Diff 與歷史紀錄。",
+          "誠實標示沙盒邊界：一般工作資料夾（如 ~/github-sandbox/）僅防止誤改正式文件，並不能阻止惡意 postinstall 或 setup.py 讀取同一帳號權限下的 SSH 金鑰與 Token，因此必須搭配前置靜態審計與容器隔離。",
+          "零爬蟲依賴雷達：改用 gh CLI 與官方 GitHub Search REST API 取得結構化欄位，消除 Trending HTML 改版就壞掉的維護問題。"
+        ]
+      },
+      "faqs": [
+        {
+          "question": "完全不會寫程式，也能使用這個 GitHub 專區嗎？",
+          "answer": "可以。主流程已整理成 6 張可一鍵複製的自然語言指令卡，日常操作不需要背誦任何 Git 指令；需要進階保障時，也能直接展開安全細節與零依賴 Python 腳本檢查。"
+        },
+        {
+          "question": "把陌生專案放進 ~/github-sandbox/ 就一定安全嗎？",
+          "answer": "不夠。同一個使用者帳號底下的資料夾只防誤刪或誤改正式檔案，不具備作業系統級隔離；執行 pip install 或 npm install 仍會觸發安裝腳本。建議先跑 github_radar_audit.py audit --strict，遇到高風險專案則改在容器或虛擬機內測試。"
+        },
+        {
+          "question": "為什麼沒有提供「拖進對話框就能自動建檔的活體 PDF」？",
+          "answer": "將外部指令封裝於 PDF 文字層並要求 Agent 自動寫檔執行，與間接提示詞注入的攻擊模型高度重疊。改用公開 MIT GitHub 儲存庫分發，任何人都能在授權前逐行審查 SKILL.md 與 Python 程式碼。"
+        },
+        {
+          "question": "這套工作流支援哪些 AI 工具一起協作？",
+          "answer": "Skill 結構採標準 YAML frontmatter 與 Markdown 分冊，可直接裝進 Antigravity、Claude Code 與 Codex；跨工具協作時遵循獨立分支與 Pull Request 審查，就能避免彼此覆蓋進度。"
+        }
+      ],
+      "next_tracks_note": "本專區為紫楓 /learn/「AI 實戰工具專區」首發軌道，後續將依相同結構擴充 Obsidian 知識庫自動化、地端 LLM 工具鏈與工作流評測等實戰專區。"
+    },
+    "zh-CN": {
+      "status": "published",
+      "badge": "AI 实战工具专区 01",
+      "seo_title": "AI 时代的 GitHub 实战专区：寻宝、版本控制与协作｜紫枫",
+      "title": "AI 时代的 GitHub 实战专区：一句话指挥 AI 寻宝、存档与跨机协作",
+      "short_title": "GitHub AI 实战专区",
+      "description": "从零把 GitHub 变成你的 AI 工作台：涵盖开源寻宝 6 维度体检、安装前静态供应链审计、Git 无损回溯与多 Agent PR 审查，附 MIT 开源技能与实测示例。",
+      "subtitle": "零门槛一句话操作 × 工程级供应链安全底线。把「藏宝图、时间门、任意门」三大能力直接装进 Antigravity、Claude Code 与 Codex。",
+      "aeo_capsule": "本专区将 GitHub 拆解为寻宝体检、Git 无损存档与私有仓库 PR 审批三大流程，附零依赖 MIT 技能。",
+      "date_published": "2026-12-24",
+      "date_modified": "2026-12-24",
+      "audience": "想用自然语言驾驭开源工具的创作者、一人公司实践者，以及需要引入 AI PR 审查与供应链安全门禁的软件工程师",
+      "keywords": [
+        "GitHub AI 工作台",
+        "AI Agent Skill",
+        "开源工具体检",
+        "Git 无损回溯",
+        "供应链静态审计",
+        "Claude Code",
+        "Codex",
+        "Antigravity"
+      ],
+      "pillars": [
+        {
+          "step": "01",
+          "title": "藏宝图｜开源寻宝与 6 维度体检",
+          "subtitle": "找到好工具，先验真再试跑",
+          "description": "用自然语言让 AI 搜索近 7 天新项目或高星工具，优先通过 gh CLI 与公开 GitHub REST API 抓取，自动标记许可证缺失、异常涨星、长期停更与高风险标签，不再依赖脆弱的网页正则爬虫。",
+          "safety_note": "安全底线：安装前强制执行静态供应链扫描，命中远程管道执行或敏感凭据路径立即 BLOCK。"
+        },
+        {
+          "step": "02",
+          "title": "时间门｜Git 无损存档与平行分支",
+          "subtitle": "放手让 AI 改写，随时回得来",
+          "description": "在文稿、笔记与代码文件夹建立 Git 版本历史，要求 AI 在大型改动前后留下清晰中文存档说明。若结果不理想，改用 git restore --source= 无损恢复并保留完整历史，或先开平行分支做实验。",
+          "safety_note": "安全底线：禁用 git reset --hard 覆盖历史；先配置 .gitignore 排除 .env、密钥与大型视频缓存。"
+        },
+        {
+          "step": "03",
+          "title": "任意门｜私有仓库与跨 AI PR 审批",
+          "subtitle": "不同设备与 Agent 共用一张协作桌",
+          "description": "以私有仓库串联家里电脑、公司笔记本与 Antigravity、Claude Code、Codex。采用单一写入者分支分工，重大修改统一发起 Pull Request，让你像主编审稿一样查看红绿差异后再点击合并。",
+          "safety_note": "安全底线：默认创建 --private 仓库；GitHub Actions 第三方组件必须固定 40 位 Commit SHA。"
+        }
+      ],
+      "prompt_cards": [
+        {
+          "id": "connect-github",
+          "badge": "01 连线",
+          "title": "连上 GitHub 与配置隐私邮箱",
+          "prompt": "帮我检查这台电脑有没有安装 git 和 gh，缺少的先告诉我要装什么并等我同意；再用浏览器设备码带我登录 GitHub，并设置 GitHub noreply 隐私邮箱。",
+          "expected_outcome": "完成环境检查与 OAuth 设备授权，所有提交历史不再暴露个人真实邮箱。"
+        },
+        {
+          "id": "search-and-audit-oss",
+          "badge": "02 寻宝",
+          "title": "搜索并做 6 维度开源项目体检",
+          "prompt": "帮我在 GitHub 找「把 PDF 转成 Markdown」好用的开源工具，并用 6 维度检查星数与 Fork 比例、最近更新日、Issues 售后、许可证、文档完整度与异常涨星风险，最多推荐 3 个。",
+          "expected_outcome": "获取过滤后的候选列表，每项附用途说明、许可结论与风险提醒。"
+        },
+        {
+          "id": "preinstall-security-scan",
+          "badge": "03 审计",
+          "title": "下载到隔离区并执行安装前扫描",
+          "prompt": "把这个 GitHub 链接用 --depth 1 下载到 ~/github-sandbox/，先不要执行 pip 或 npm install；请先运行 github_radar_audit.py audit --strict 检查远程执行管道、凭据路径与生命周期脚本，把报告给我看。",
+          "expected_outcome": "在任何安装动作发生前拦截高风险脚本，遇到 BLOCK 立即中止。"
+        },
+        {
+          "id": "package-personal-skill",
+          "badge": "04 封装",
+          "title": "把验证过的流程做成个人 AI Skill",
+          "prompt": "刚才这个处理流程已经实测跑通，请帮我把步骤、独立环境路径、检查命令与踩坑记录整理成一份干净的 SKILL.md，并确认没有写入任何本地密码或 Token。",
+          "expected_outcome": "将一次性成功对话沉淀为跨会话可复用的个人工具资产。"
+        },
+        {
+          "id": "git-save-restore",
+          "badge": "05 时间门",
+          "title": "无损存档与回到上一版",
+          "prompt": "请先确认 .gitignore 已排除 .env 与大文件，帮这个文件夹存一版；如果等会儿改坏了，请只用 git restore --source= 恢复并另外存一条记录，不要用 git reset --hard。",
+          "expected_outcome": "完整保留每一笔修改轨迹，任何实验都能安全撤回。"
+        },
+        {
+          "id": "private-repo-pr",
+          "badge": "06 任意门",
+          "title": "创建私有仓库并走 PR 审查",
+          "prompt": "帮我确认文件夹内没有密钥与敏感文件后，创建一个 GitHub 私有仓库（--private）并推送；以后每次大改前请先开新分支并创建 Pull Request，等我看完差异再合并。",
+          "expected_outcome": "建立跨设备云端备份与多 Agent 单一写入者审查流程。"
+        }
+      ],
+      "skill": {
+        "name": "github-ai-workbench",
+        "version": "1.0.0",
+        "programming_language": "Python",
+        "license_url": "https://opensource.org/licenses/MIT",
+        "repo_url": "https://github.com/tbpfs/learning/tree/main/skills/github-ai-workbench",
+        "summary": "紫枫原创 MIT 许可 AI 技能，内含 3 份精简实战分册与零依赖 Python 3.10+ 脚本 github_radar_audit.py，将「寻宝雷达」与「安装前静态供应链审计」统一封装给 Antigravity、Claude Code 与 Codex 使用。",
+        "install_prompts": [
+          {
+            "platform": "Antigravity",
+            "prompt": "请查看 https://github.com/tbpfs/learning/tree/main/skills/github-ai-workbench 的 SKILL.md 与脚本内容，确认安全无误后安装到 ~/.gemini/config/skills/github-ai-workbench/。"
+          },
+          {
+            "platform": "Claude Code",
+            "prompt": "请只读查看 https://github.com/tbpfs/learning/tree/main/skills/github-ai-workbench，说明每个文件的用途，等我确认后再复制到 ~/.claude/skills/github-ai-workbench/。"
+          },
+          {
+            "platform": "Codex",
+            "prompt": "请下载并审查 https://github.com/tbpfs/learning/tree/main/skills/github-ai-workbench 的内容，确认无远程下载执行或凭据读取后，安装到 ~/.codex/skills/github-ai-workbench/。"
+          }
+        ],
+        "safety_diff_summary": "为什么采用「可审计 GitHub 公开仓库」而不是「拖入活体 PDF 直接启动」？",
+        "safety_diff_points": [
+          "避免养成间接提示词注入习惯：把操作指令藏进外部 PDF 小字让高权限 Agent 盲跑，一旦被恶意仿造就可能造成零点击数据泄露；公开 GitHub 仓库则让你在安装前先看 Diff 与历史记录。",
+          "诚实标明沙盒边界：普通工作文件夹（如 ~/github-sandbox/）只防止误改正式文档，并不能阻止恶意 postinstall 或 setup.py 读取同一账号权限下的 SSH 密钥与 Token，因此必须配合前置静态审计与容器隔离。",
+          "零爬虫依赖雷达：改用 gh CLI 与官方 GitHub Search REST API 获取结构化字段，消除 Trending HTML 改版就失效的维护问题。"
+        ]
+      },
+      "faqs": [
+        {
+          "question": "完全不会写代码，也能使用这个 GitHub 专区吗？",
+          "answer": "可以。主流程已整理成 6 张支持快速复制的自然语言指令卡，日常操作不需要背诵 Git 命令；需要更高保障时，也可以展开安全细节并运行零依赖 Python 脚本检查。"
+        },
+        {
+          "question": "把陌生项目放进 ~/github-sandbox/ 就一定安全吗？",
+          "answer": "不够。同一系统用户下的文件夹只防误删或误改正式文件，不具备操作系统级隔离；执行 pip install 或 npm install 仍会运行安装脚本。建议先运行 github_radar_audit.py audit --strict，遇到高风险项目改用容器或虚拟机测试。"
+        },
+        {
+          "question": "为什么没有提供「拖进对话框就能自动建档的活体 PDF」？",
+          "answer": "把外部指令塞进 PDF 文本层并要求 Agent 自动写文件执行，与间接提示词注入的攻击模型高度相似。改用公开 MIT GitHub 仓库分发，任何人都可以在授权前逐行检查 SKILL.md 与 Python 代码。"
+        },
+        {
+          "question": "这套工作流支持哪些 AI 工具一起协作？",
+          "answer": "技能结构采用标准 YAML frontmatter 与 Markdown 分册，可直接装进 Antigravity、Claude Code 与 Codex；跨工具协作时遵守独立分支与 Pull Request 审查，就能避免彼此覆盖进度。"
+        }
+      ],
+      "next_tracks_note": "本专区是紫枫 /learn/「AI 实战工具专区」首发专题，后续会沿相同结构扩展 Obsidian 知识库自动化、本地大模型工具链与工作流评测等实战专区。"
+    },
+    "en": {
+      "status": "published",
+      "badge": "AI WORKBENCH 01",
+      "seo_title": "GitHub for the AI Era: Agent Workbench | Purple Maple",
+      "title": "GitHub AI Workbench Track: Discover, Audit, Save & Ship with Agents",
+      "short_title": "GitHub AI Workbench",
+      "description": "Turn GitHub into a safe AI workbench with 6-dimension OSS audits, pre-install supply-chain scans, lossless Git rollbacks, and multi-agent PR reviews.",
+      "subtitle": "Plain-language one-sentence prompts on the surface, engineering-grade supply-chain security underneath. Ready for Antigravity, Claude Code, and Codex.",
+      "aeo_capsule": "This track reframes GitHub into three safe agent workflows: Treasure Map (API-based discovery and 6-dimension audits), Time Door (lossless Git snapshots), and Anywhere Door (private repos with PR review gates), backed by the MIT <code>github-ai-workbench</code> skill.",
+      "date_published": "2026-12-24",
+      "date_modified": "2026-12-24",
+      "audience": "Solo builders, creators, and software engineers who want plain-language AI workflows on GitHub without sacrificing supply-chain security",
+      "keywords": [
+        "GitHub AI Workbench",
+        "AI Agent Skill",
+        "Open Source Security Audit",
+        "Git Lossless Rollback",
+        "Supply Chain Scanner",
+        "Claude Code",
+        "Codex",
+        "Antigravity"
+      ],
+      "pillars": [
+        {
+          "step": "01",
+          "title": "Treasure Map | Discovery & 6-Dim Health Audit",
+          "subtitle": "Verify before you install",
+          "description": "Ask your agent to search new or high-star GitHub repositories via gh CLI with automatic fallback to the public GitHub Search REST API. Automatically flag missing licenses, sudden star spikes, stale maintenance, and risky categories without brittle HTML scraping.",
+          "safety_note": "Security floor: run static supply-chain scanning before any install command and abort immediately on BLOCK findings."
+        },
+        {
+          "step": "02",
+          "title": "Time Door | Lossless Git Snapshots & Branches",
+          "subtitle": "Let agents move fast without losing work",
+          "description": "Put notes, drafts, and code under Git version control with clear commits before and after major edits. Restore prior revisions non-destructively via git restore --source= so full history remains recoverable, and isolate risky rewrites on branches.",
+          "safety_note": "Security floor: avoid destructive git reset --hard and exclude .env, keys, and large temporary media in .gitignore first."
+        },
+        {
+          "step": "03",
+          "title": "Anywhere Door | Private Repos & Multi-Agent PRs",
+          "subtitle": "One shared review table across devices and agents",
+          "description": "Sync across laptops and Antigravity, Claude Code, and Codex through a private repository. Keep one writer per branch and submit Pull Requests so you review a clear diff before merging to main.",
+          "safety_note": "Security floor: default to --private repositories and pin third-party GitHub Actions to full 40-char commit SHAs."
+        }
+      ],
+      "prompt_cards": [
+        {
+          "id": "connect-github",
+          "badge": "01 CONNECT",
+          "title": "Connect GitHub with Privacy Email",
+          "prompt": "Check whether git and gh are installed on this machine, tell me what is missing before installing, guide me through browser device OAuth login, and configure my GitHub noreply commit email.",
+          "expected_outcome": "Clean local tooling and OAuth authorization without exposing your personal email in Git history."
+        },
+        {
+          "id": "search-and-audit-oss",
+          "badge": "02 DISCOVER",
+          "title": "Search & 6-Dim Repository Audit",
+          "prompt": "Find top open-source GitHub tools for converting PDF to Markdown and audit each across 6 checks: star-to-fork ratio, last push date, open issues, SPDX license, README clarity, and star-spike anomalies. Recommend up to 3.",
+          "expected_outcome": "Shortlist of credible open-source projects with clear license status and risk caveats."
+        },
+        {
+          "id": "preinstall-security-scan",
+          "badge": "03 AUDIT",
+          "title": "Shallow Clone & Pre-Install Scan",
+          "prompt": "Shallow-clone this GitHub URL with --depth 1 into ~/github-sandbox/ without running pip or npm install yet. Run github_radar_audit.py audit --strict and show me any remote-pipe execution, credential paths, or lifecycle hooks.",
+          "expected_outcome": "Catches risky install hooks and credential access patterns before untrusted code runs."
+        },
+        {
+          "id": "package-personal-skill",
+          "badge": "04 PACKAGE",
+          "title": "Turn a Proven Workflow into a Skill",
+          "prompt": "That workflow passed our end-to-end test. Package the verified steps, isolated environment path, checks, and known pitfalls into a clean SKILL.md with zero hardcoded secrets or personal paths.",
+          "expected_outcome": "Reusable agent skill you can invoke in future sessions without repeating setup instructions."
+        },
+        {
+          "id": "git-save-restore",
+          "badge": "05 TIME DOOR",
+          "title": "Snapshot & Lossless Rollback",
+          "prompt": "Confirm .gitignore excludes .env and large artifacts, commit a baseline snapshot, and if a change goes wrong restore only via git restore --source= followed by a new commit instead of git reset --hard.",
+          "expected_outcome": "Every experiment stays reversible with zero lost commit history."
+        },
+        {
+          "id": "private-repo-pr",
+          "badge": "06 PR GATE",
+          "title": "Private Sync & Pull Request Review",
+          "prompt": "Verify no secrets exist in this folder, create a private GitHub repository (--private), and push. For all future major edits, work on a separate branch and open a Pull Request for my review before merging.",
+          "expected_outcome": "Cross-device backup and clean human-in-the-loop review across multiple coding agents."
+        }
+      ],
+      "skill": {
+        "name": "github-ai-workbench",
+        "version": "1.0.0",
+        "programming_language": "Python",
+        "license_url": "https://opensource.org/licenses/MIT",
+        "repo_url": "https://github.com/tbpfs/learning/tree/main/skills/github-ai-workbench",
+        "summary": "Purple Maple's MIT-licensed skill bundling 3 concise reference guides and the zero-dependency Python 3.10+ scanner github_radar_audit.py for Antigravity, Claude Code, and Codex.",
+        "install_prompts": [
+          {
+            "platform": "Antigravity",
+            "prompt": "Inspect SKILL.md and scripts inside https://github.com/tbpfs/learning/tree/main/skills/github-ai-workbench, confirm safety, then install it into ~/.gemini/config/skills/github-ai-workbench/."
+          },
+          {
+            "platform": "Claude Code",
+            "prompt": "Review https://github.com/tbpfs/learning/tree/main/skills/github-ai-workbench read-only, summarize each file, and wait for my approval before copying it into ~/.claude/skills/github-ai-workbench/."
+          },
+          {
+            "platform": "Codex",
+            "prompt": "Download and audit https://github.com/tbpfs/learning/tree/main/skills/github-ai-workbench, verify there is no remote shell pipe or credential access, then install into ~/.codex/skills/github-ai-workbench/."
+          }
+        ],
+        "safety_diff_summary": "Why an auditable GitHub repo instead of drag-and-drop 'Living PDF' payloads?",
+        "safety_diff_points": [
+          "Avoid normalizing indirect prompt injection: hiding executable instructions inside PDF fine print trains users to run untrusted payloads inside high-privilege agents. Public GitHub repos expose readable diffs and commit history first.",
+          "Honest sandbox boundaries: a plain folder like ~/github-sandbox/ prevents accidental edits to work files, not malicious postinstall or setup.py reads against user credentials. Pair it with static pre-install auditing and containers for risky code.",
+          "Zero brittle HTML scraping: uses gh CLI with fallback to the official GitHub Search REST API instead of regex-scraping the Trending page."
+        ]
+      },
+      "faqs": [
+        {
+          "question": "Can I use this track if I do not write code?",
+          "answer": "Yes. The 6 prompt cards cover setup, discovery, auditing, skill packaging, Git snapshots, and private PR reviews in plain language so you do not need to memorize commands."
+        },
+        {
+          "question": "Is a plain sandbox folder enough to keep untrusted repos safe?",
+          "answer": "No. A folder under your normal user account only protects against accidental file edits. Malicious npm postinstall or Python setup.py scripts can still read local credentials. Run github_radar_audit.py audit --strict first and use containers or VMs for high-risk repos."
+        },
+        {
+          "question": "Why not distribute this skill as an auto-executing 'Living PDF'?",
+          "answer": "Embedding agent instructions and source code inside PDF text layers closely mirrors indirect prompt injection. Publishing an MIT GitHub repository lets everyone inspect every line before granting write or shell permissions."
+        },
+        {
+          "question": "Which AI coding agents work with this workflow?",
+          "answer": "The skill uses standard YAML frontmatter and Markdown references compatible with Antigravity, Claude Code, and Codex. Keeping each agent on its own branch with Pull Request reviews prevents overwrites."
+        }
+      ],
+      "next_tracks_note": "This is the opening track of the Purple Maple /learn/ AI Workbench section. Future tracks will follow the same structure for Obsidian automation, local LLM pipelines, and agent evaluation."
+    }
+  }
+}

@@ -38,8 +38,11 @@ from book_models import (  # noqa: E402
     GuideData,
     LoadedBook,
     LoadedGuide,
+    LoadedTrack,
+    TrackHubEdition,
     discover_books,
     discover_guides,
+    discover_tracks,
     validate_aeo_capsule_safe,
     validate_safe_url,
     validate_svg_safe,
@@ -66,7 +69,7 @@ ADSENSE_CLIENT_ID = f"ca-{ADSENSE_PUBLISHER_ID}"
 ADSENSE_IN_ARTICLE_SLOT_ID = "1673180799"
 ENABLE_MANUAL_AD_SLOTS = False  # Pre-approval SEO/UX hygiene: keep <head> verification script + ads.txt, hide empty dashed <ins> boxes until approved
 INDEXNOW_KEY = "7f4e9c2a8b1d6035e4a92c7f1b8d3e60"
-SITE_LASTMOD = "2026-12-08"
+SITE_LASTMOD = "2026-12-24"
 DSA_DATE_PUBLISHED = "2026-03-01"
 _TZ_TAIPEI = timezone(timedelta(hours=8))
 
@@ -558,6 +561,34 @@ UI_ZH_TW: dict[str, Any] = {
     "learn_eeat_env_algo_traps": "Python 3.12 · AST 掃描與 Big-O 實測",
     "learn_eeat_env_claude_certs": "官方考綱校對＋Python 實機工具驗證與快取基準（無題庫外洩）",
     "learn_eeat_env_interview": "Python 實機範例與終端基準輸出 · unittest 驗證",
+    "learn_eeat_env_github_workbench": "Python 3.12 · 6 維度體檢與靜態供應鏈審計實測",
+    "tracks_section_heading": "AI 實戰工具專區",
+    "tracks_section_intro": "以自然語言一句話操作搭配工程級安全底線；首發 GitHub 工作台專區，附 MIT 開源技能與實機審計範例。",
+    "track_cta_open": "進入專區與複製指令卡 →",
+    "track_cta_playbook": "閱讀完整實戰手冊 →",
+    "track_prompt_copy_btn": "複製指令",
+    "track_pillars_heading": "三大核心工作流（藏寶圖 · 時間門 · 任意門）",
+    "track_prompts_heading": "常用一句話 AI 指令卡",
+    "track_skill_heading": "配套 MIT 開源技能：先審閱再安裝",
+    "track_playbooks_heading": "專區深度實戰手冊",
+    "track_faq_heading": "專區常見問答（FAQ）",
+    "track_back_to_learn": "← 返回紫楓 AI 實戰教學網首頁",
+    "track_back_to_hub_tpl": "← 返回 {short}",
+    "track_breadcrumb_group": "AI 實戰工具專區",
+    "track_safety_boundary_label": "安全底線：",
+    "track_expected_outcome_label": "預期結果：",
+    "track_skill_cta": "前往 GitHub 審閱原始碼 ↗",
+    "track_hub_eyebrow_note": "MIT 開源技能 · 零依賴審計",
+    "track_install_platform_label": "適用工具：",
+    "track_install_copy_label": "複製安裝指令",
+    "track_hub_nav_aria": "專區快速導覽",
+    "track_hub_nav_label": "快速跳轉：",
+    "track_nav_pillars": "三大工作流",
+    "track_nav_prompts": "指令卡",
+    "track_nav_skill": "開源技能",
+    "track_nav_playbooks": "實戰手冊",
+    "track_nav_faq": "常見 FAQ",
+    "track_pager_aria": "專區導覽",
     "learn_eeat_scope_note": "實作程式碼與輸出皆依本章指定版本實測或參考一手文件校對；適用邊界與限制請併閱各節說明。",
     "learn_follow_html": (
         '下一章、新影片和新曲會先發在 <a href="https://www.youtube.com/@PurpleMapleAI?sub_confirmation=1" target="_blank" rel="noopener noreferrer">YouTube（訂閱）</a> 與 <a href="https://www.facebook.com/tbpfs2/" target="_blank" rel="noopener noreferrer">Facebook 粉專</a>。'
@@ -1163,6 +1194,7 @@ LEARN_TO_PORTFOLIO_ARTICLE_LINKS: dict[str, list[dict[str, str]]] = {
     "llm-rag-agent-system-design-interview": [_ART_CLOUDRUN, _ART_GCS_CAS],
     "code-review-ai-debugging-interview": [_ART_BUILD_PUBLIC],
     "big-tech-swe-interview-roadmap": [_ART_BUILD_PUBLIC],
+    "github/ai-agent-playbook": [_ART_CLOUDRUN, _ART_BUILD_PUBLIC],
 }
 
 
@@ -3243,6 +3275,131 @@ def render_shared_styles() -> str:
       line-height: 1.72;
       color: var(--muted);
     }
+    .track-pillar-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+    .track-pillar-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--accent);
+      border-radius: 4px;
+      padding: 1.15rem 1.15rem 1.05rem;
+    }
+    .track-pillar-card h3 {
+      margin: 0.45rem 0 0.25rem;
+      font-size: 1.04rem;
+      line-height: 1.38;
+      color: var(--text);
+    }
+    .track-pillar-sub {
+      margin: 0 0 0.55rem;
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--accent-strong);
+    }
+    .track-pillar-card p {
+      margin: 0 0 0.65rem;
+      font-size: 0.92rem;
+      line-height: 1.68;
+      color: var(--text);
+    }
+    .track-pillar-safety {
+      margin: 0;
+      padding-top: 0.55rem;
+      border-top: 1px solid var(--border);
+      font-size: 0.82rem;
+      line-height: 1.55;
+      color: var(--muted);
+    }
+    .prompt-card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+    .prompt-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 1rem 1.05rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+    .prompt-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+    .prompt-card h3 {
+      margin: 0;
+      font-size: 0.98rem;
+      line-height: 1.38;
+      color: var(--text);
+    }
+    .prompt-pre {
+      margin: 0;
+      padding: 0.78rem 0.85rem;
+      border-radius: 4px;
+      background: var(--code-bg);
+      color: var(--code-text);
+      border: 1px solid var(--code-border);
+      font-family: var(--font-sans);
+      font-size: 0.88rem;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+    .prompt-outcome {
+      margin: 0;
+      font-size: 0.84rem;
+      line-height: 1.55;
+      color: var(--muted);
+    }
+    .track-install-list {
+      display: grid;
+      gap: 0.85rem;
+      margin: 1rem 0;
+    }
+    .track-install-item {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 0.85rem 0.95rem;
+    }
+    .track-install-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.45rem;
+      flex-wrap: wrap;
+      font-size: 0.88rem;
+      color: var(--text);
+    }
+    .prompt-card-head .copy-btn,
+    .track-install-head .copy-btn {
+      background: var(--surface-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      padding: 0.3rem 0.65rem;
+      min-height: 36px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .prompt-card-head .copy-btn:hover,
+    .track-install-head .copy-btn:hover {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent-strong);
+    }
   </style>"""
 
 
@@ -3713,6 +3870,395 @@ def render_copy_script(ui: dict[str, Any], *, include_cms_fetch: bool, locale_co
   </script>"""
 
 
+def render_workbench_tracks_section(
+    locale_code: str,
+    ui: dict[str, Any],
+    tracks: Sequence[LoadedTrack],
+) -> str:
+    """Render the reusable AI Workbench Tracks showcase at the top of /learn/."""
+    if not tracks:
+        return ""
+    cards: list[str] = []
+    for tr in tracks:
+        ed = tr.hub_editions[locale_code]
+        hub_href = html.escape(page_root_href(locale_code, f"{tr.track_id}/"))
+        pillar_items = "\n".join(
+            f"              <li><strong>{html.escape(p.step)}</strong> {html.escape(p.title)}</li>"
+            for p in ed.pillars
+        )
+        playbook_cta = ""
+        if tr.playbooks:
+            first_pb = tr.playbooks[0].editions[locale_code]
+            pb_href = html.escape(page_root_href(locale_code, f"{tr.track_id}/{first_pb.slug}.html"))
+            playbook_cta = f'\n                <a class="btn btn-secondary" href="{pb_href}">{html.escape(ui["track_cta_playbook"])}</a>'
+        cards.append(
+            f"""          <section class="guide-feature-item">
+            <div class="guide-feature-meta">
+              <span class="book-pill">{html.escape(ed.badge)}</span>
+              <span>{html.escape(ui["track_hub_eyebrow_note"])}</span>
+              <span><time datetime="{html.escape(ed.date_published)}">{html.escape(ed.date_published)}</time></span>
+            </div>
+            <h3><a href="{hub_href}" style="color: inherit;">{html.escape(ed.title)}</a></h3>
+            <p>{html.escape(ed.description)}</p>
+            <ul class="guide-feature-points">
+{pillar_items}
+            </ul>
+            <div class="book-card-actions">
+              <a class="btn btn-primary" href="{hub_href}">{html.escape(ui["track_cta_open"])}</a>{playbook_cta}
+            </div>
+          </section>"""
+        )
+    joined = "\n".join(cards)
+    return f"""
+      <section class="bookshelf-section" id="ai-workbench-tracks" aria-labelledby="aiWorkbenchTracksHeading">
+        <h2 id="aiWorkbenchTracksHeading">{html.escape(ui["tracks_section_heading"])}</h2>
+        <p class="bookshelf-intro">{html.escape(ui["tracks_section_intro"])}</p>
+        <div class="guide-feature-list">
+{joined}
+        </div>
+      </section>"""
+
+
+def build_track_hub_json_ld(
+    locale_code: str,
+    ui: dict[str, Any],
+    track: LoadedTrack,
+) -> dict[str, Any]:
+    """Build Schema.org @graph (CollectionPage + SoftwareSourceCode + FAQPage + BreadcrumbList) for a Track Hub."""
+    loc = LOCALE_BY_CODE[locale_code]
+    ed = track.hub_editions[locale_code]
+    home_url = page_canonical_url(locale_code, None)
+    hub_url = page_canonical_url(locale_code, f"{track.track_id}/")
+    creator_ref = {
+        "@type": "Person",
+        "@id": "https://ai-purplemaple.com/#creator",
+        "name": ui["brand_creator_name"],
+        "url": "https://ai-purplemaple.com/",
+        "sameAs": CREATOR_SAME_AS,
+    }
+    sk = ed.skill
+    sw_id_ref = f"{hub_url}#software"
+    has_part = [
+        {
+            "@type": "TechArticle",
+            "name": pb.editions[locale_code].title,
+            "url": page_canonical_url(locale_code, f"{track.track_id}/{pb.slug}.html"),
+        }
+        for pb in track.playbooks
+    ]
+    collection_node: dict[str, Any] = {
+        "@type": "CollectionPage",
+        "@id": f"{hub_url}#collection",
+        "name": ed.title,
+        "description": ed.description,
+        "url": hub_url,
+        "inLanguage": loc.jsonld_lang,
+        "datePublished": ed.date_published,
+        "dateModified": ed.date_modified,
+        "keywords": ", ".join(ed.keywords),
+        "author": creator_ref,
+        "publisher": creator_ref,
+        "mentions": [{"@id": sw_id_ref}],
+        "hasPart": has_part,
+        "isPartOf": {
+            "@type": "Course",
+            "@id": f"{home_url}#course",
+            "name": ui["course_name"],
+            "url": home_url,
+        },
+    }
+    graph: list[dict[str, Any]] = [
+        collection_node,
+        {
+            "@type": "SoftwareSourceCode",
+            "@id": sw_id_ref,
+            "name": sk.name,
+            "description": sk.summary,
+            "codeRepository": sk.repo_url,
+            "programmingLanguage": sk.programming_language,
+            "license": sk.license_url,
+            "version": sk.version,
+            "author": {"@id": "https://ai-purplemaple.com/#creator"},
+            "creator": {"@id": "https://ai-purplemaple.com/#creator"},
+        },
+        {
+            "@type": "FAQPage",
+            "@id": f"{hub_url}#faq",
+            "mainEntity": [
+                {
+                    "@type": "Question",
+                    "name": faq.question,
+                    "acceptedAnswer": {"@type": "Answer", "text": faq.answer},
+                }
+                for faq in ed.faqs
+            ],
+        },
+        {
+            "@type": "BreadcrumbList",
+            "@id": f"{hub_url}#breadcrumb",
+            "itemListElement": [
+                {"@type": "ListItem", "position": 1, "name": ui["breadcrumb_home_name"], "item": home_url},
+                {"@type": "ListItem", "position": 2, "name": ui["track_breadcrumb_group"], "item": f"{home_url}#ai-workbench-tracks"},
+                {"@type": "ListItem", "position": 3, "name": ed.short_title, "item": hub_url},
+            ],
+        },
+    ]
+    return {"@context": "https://schema.org", "@graph": graph}
+
+
+def render_track_hub_page(
+    locale_code: str,
+    ui: dict[str, Any],
+    track: LoadedTrack,
+) -> str:
+    """Render a reusable trilingual AI Workbench Track Hub (strictly 0 <article> tags)."""
+    ed: TrackHubEdition = track.hub_editions[locale_code]
+    aeo_errors = validate_aeo_capsule_safe(ed.aeo_capsule)
+    if aeo_errors:
+        raise ValueError(f"Invalid aeo_capsule in track/{track.track_id}/{locale_code}: {aeo_errors}")
+    sk = ed.skill
+    if not sk.repo_url.lower().startswith("https://") or not validate_safe_url(sk.repo_url):
+        raise ValueError(f"Unsafe skill.repo_url in track/{track.track_id}/{locale_code}: {sk.repo_url!r}")
+    if not sk.license_url.lower().startswith("https://") or not validate_safe_url(sk.license_url):
+        raise ValueError(f"Unsafe skill.license_url in track/{track.track_id}/{locale_code}: {sk.license_url!r}")
+
+    loc = LOCALE_BY_CODE[locale_code]
+    rel_path = f"{track.track_id}/"
+    hub_url = page_canonical_url(locale_code, rel_path)
+    home_href = page_root_href(locale_code, None)
+    og_img = asset_canonical_url("/assets/cover-ai-engineering.webp")
+
+    pillars_html = "\n".join(
+        f"""          <section class="track-pillar-card">
+            <span class="book-pill">{html.escape(p.step)}</span>
+            <h3>{html.escape(p.title)}</h3>
+            <p class="track-pillar-sub">{html.escape(p.subtitle)}</p>
+            <p>{html.escape(p.description)}</p>
+            <p class="track-pillar-safety"><strong>{html.escape(ui["track_safety_boundary_label"])}</strong>{html.escape(p.safety_note)}</p>
+          </section>"""
+        for p in ed.pillars
+    )
+
+    prompt_cards_html: list[str] = []
+    for card in ed.prompt_cards:
+        dom_id = f"prompt-{track.track_id}-{card.id}"
+        prompt_cards_html.append(
+            f"""          <section class="prompt-card" id="{html.escape(dom_id)}-card">
+            <div class="prompt-card-head">
+              <span class="book-pill">{html.escape(card.badge)}</span>
+              <button type="button" class="copy-btn" data-target="{html.escape(dom_id)}">{html.escape(ui["track_prompt_copy_btn"])}</button>
+            </div>
+            <h3>{html.escape(card.title)}</h3>
+            <pre class="prompt-pre"><code id="{html.escape(dom_id)}">{html.escape(card.prompt)}</code></pre>
+            <p class="prompt-outcome"><strong>{html.escape(ui["track_expected_outcome_label"])}</strong>{html.escape(card.expected_outcome)}</p>
+          </section>"""
+        )
+    prompts_joined = "\n".join(prompt_cards_html)
+
+    install_blocks: list[str] = []
+    for idx, (platform, install_prompt) in enumerate(sk.install_prompts, start=1):
+        inst_id = f"skill-install-{track.track_id}-{idx}"
+        install_blocks.append(
+            f"""          <div class="track-install-item">
+            <div class="track-install-head">
+              <span><strong>{html.escape(ui["track_install_platform_label"])}</strong>{html.escape(platform)}</span>
+              <button type="button" class="copy-btn" data-target="{html.escape(inst_id)}">{html.escape(ui["track_install_copy_label"])}</button>
+            </div>
+            <pre class="prompt-pre"><code id="{html.escape(inst_id)}">{html.escape(install_prompt)}</code></pre>
+          </div>"""
+        )
+    install_joined = "\n".join(install_blocks)
+    safety_diff_items = "\n".join(
+        f"              <li>{html.escape(pt)}</li>" for pt in sk.safety_diff_points
+    )
+
+    playbooks_html: list[str] = []
+    first_pb_href = ""
+    for pb in track.playbooks:
+        gd = pb.editions[locale_code]
+        pb_href = html.escape(page_root_href(locale_code, f"{track.track_id}/{gd.slug}.html"))
+        if not first_pb_href:
+            first_pb_href = pb_href
+        pts = "\n".join(f"              <li>{html.escape(tk)}</li>" for tk in gd.takeaways[:3])
+        playbooks_html.append(
+            f"""          <section class="guide-feature-item">
+            <div class="guide-feature-meta">
+              <span class="book-pill">{html.escape(gd.badge)}</span>
+              <span>{html.escape(gd.category_label)}</span>
+              <span><time datetime="{html.escape(gd.date_published)}">{html.escape(gd.date_published)}</time></span>
+              <span>{html.escape(ui["book_reading_time_tpl"].format(mins=gd.reading_minutes))}</span>
+            </div>
+            <h3><a href="{pb_href}" style="color: inherit;">{html.escape(gd.title)}</a></h3>
+            <p>{html.escape(gd.summary)}</p>
+            <ul class="guide-feature-points">
+{pts}
+            </ul>
+            <div class="book-card-actions">
+              <a class="btn btn-primary" href="{pb_href}">{html.escape(ui["track_cta_playbook"])}</a>
+            </div>
+          </section>"""
+        )
+    playbooks_joined = "\n".join(playbooks_html)
+
+    faq_items = "\n".join(
+        f"""          <details class="faq-item"{' open' if idx == 0 else ''}>
+            <summary>Q. {html.escape(faq.question)}</summary>
+            <div class="faq-answer"><p>{html.escape(faq.answer)}</p></div>
+          </details>"""
+        for idx, faq in enumerate(ed.faqs)
+    )
+    hero_primary_cta = (
+        f'<a class="btn btn-primary" href="{first_pb_href}">{html.escape(ui["track_cta_playbook"])}</a>'
+        if first_pb_href
+        else f'<a class="btn btn-primary" href="#prompt-cards">{html.escape(ui["track_nav_prompts"])}</a>'
+    )
+    fb_cta = (
+        f'\n        <a class="btn btn-secondary" href="{FB_GROUP_URL}" target="_blank" rel="noopener noreferrer">{html.escape(ui["cta_fb_group"])}</a>'
+        if locale_code in ("zh-TW", "zh-CN")
+        else f'\n        <a class="btn btn-secondary" href="{GITHUB_ISSUES_URL}" target="_blank" rel="noopener noreferrer">GitHub Issues</a>'
+    )
+    next_note = (
+        f'\n        <p class="bookshelf-intro" style="margin-top: 1rem;">{html.escape(ed.next_tracks_note)}</p>'
+        if ed.next_tracks_note
+        else ""
+    )
+    json_ld_block = render_json_ld_script(build_track_hub_json_ld(locale_code, ui, track))
+
+    return f"""<!DOCTYPE html>
+<html lang="{loc.html_lang}">
+<head>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WNSFQT5V"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){{dataLayer.push(arguments);}}
+    gtag('js', new Date());
+    gtag('config', 'G-B24GXZ32MW');
+  </script>
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-B24GXZ32MW"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <title>{html.escape(ed.seo_title)}</title>
+  <meta name="description" content="{html.escape(ed.description)}">
+  <meta name="keywords" content="{html.escape(', '.join(ed.keywords))}">
+  <meta name="google-adsense-account" content="{ADSENSE_CLIENT_ID}">
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={ADSENSE_CLIENT_ID}" crossorigin="anonymous"></script>
+  <link rel="canonical" href="{hub_url}">
+{render_hreflang_and_og_locale(locale_code, rel_path)}
+{render_rss_alternate_link(locale_code)}
+  <meta property="og:site_name" content="{html.escape(ui["site_name"])}">
+  <meta property="og:url" content="{hub_url}">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="{html.escape(ed.seo_title)}">
+  <meta property="og:description" content="{html.escape(ed.description)}">
+  <meta property="og:image" content="{og_img}">
+  <meta property="og:image:alt" content="{html.escape(ui["og_image_alt"])}">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@tbpfs1">
+  <meta name="twitter:creator" content="@tbpfs1">
+  <meta name="twitter:title" content="{html.escape(ed.seo_title)}">
+  <meta name="twitter:description" content="{html.escape(ed.description)}">
+  <meta name="twitter:image" content="{og_img}">
+  <meta name="twitter:image:alt" content="{html.escape(ui["og_image_alt"])}">
+{json_ld_block}
+{render_shared_styles()}
+</head>
+<body>
+  <a class="skip-link" href="#main-content">{html.escape(ui["skip_to_content"])}</a>
+  <div class="container">
+    <header class="hero">
+{render_lang_switcher(locale_code, rel_path)}
+      <span class="hero-eyebrow">{html.escape(ed.badge)} · {html.escape(ui["track_hub_eyebrow_note"])}</span>
+      <h1>{html.escape(ed.title)}</h1>
+      <p><a href="{home_href}">{html.escape(ui["track_back_to_learn"])}</a></p>
+      <p>{html.escape(ed.subtitle)}</p>
+      <div class="meta-bar" style="margin-top: 0.9rem; margin-bottom: 0;">
+        <span><strong>{html.escape(ui["book_audience_label"])}</strong>{html.escape(ed.audience)}</span>
+        {render_dates_meta_html(locale_code, ed.date_published, ed.date_modified)}
+      </div>
+      <div class="cta-group">
+        {hero_primary_cta}
+        <a class="btn btn-secondary" href="#prompt-cards">{html.escape(ui["track_nav_prompts"])}</a>
+        <a class="btn btn-secondary" href="#companion-skill">{html.escape(ui["track_nav_skill"])}</a>{fb_cta}
+      </div>
+    </header>
+
+    <nav class="section-subnav" aria-label="{html.escape(ui["track_hub_nav_aria"])}">
+      <span>{html.escape(ui["track_hub_nav_label"])}</span>
+      <a href="#pillars">{html.escape(ui["track_nav_pillars"])}</a>
+      <a href="#prompt-cards">{html.escape(ui["track_nav_prompts"])}</a>
+      <a href="#companion-skill">{html.escape(ui["track_nav_skill"])}</a>
+      <a href="#playbooks">{html.escape(ui["track_nav_playbooks"])}</a>
+      <a href="#faq">{html.escape(ui["track_nav_faq"])}</a>
+    </nav>
+
+    <main id="main-content">
+      <p class="aeo-capsule">{ed.aeo_capsule}</p>
+
+      <section class="chapter-card" id="pillars">
+        <h2>{html.escape(ui["track_pillars_heading"])}</h2>
+        <div class="track-pillar-grid">
+{pillars_html}
+        </div>
+      </section>
+
+      <section class="chapter-card" id="prompt-cards">
+        <h2>{html.escape(ui["track_prompts_heading"])}</h2>
+        <div class="prompt-card-grid">
+{prompts_joined}
+        </div>
+      </section>
+
+      <section class="chapter-card" id="companion-skill">
+        <h2>{html.escape(ui["track_skill_heading"])}</h2>
+        <aside class="editorial-callout">
+          <strong>{html.escape(sk.name)} v{html.escape(sk.version)} · {html.escape(sk.programming_language)} · MIT</strong>
+          <p style="margin: 0;">{html.escape(sk.summary)}</p>
+        </aside>
+        <div class="track-install-list">
+{install_joined}
+        </div>
+        <details class="study-guide-accordion">
+          <summary class="study-guide-summary">{html.escape(sk.safety_diff_summary)}</summary>
+          <ul>
+{safety_diff_items}
+          </ul>
+        </details>
+        <div class="cta-group" style="margin-top: 1rem;">
+          <a class="btn btn-primary" href="{html.escape(sk.repo_url)}" target="_blank" rel="noopener noreferrer">{html.escape(ui["track_skill_cta"])}</a>
+        </div>
+      </section>
+
+      <section class="bookshelf-section" id="playbooks">
+        <h2>{html.escape(ui["track_playbooks_heading"])}</h2>
+        <div class="guide-feature-list">
+{playbooks_joined}
+        </div>{next_note}
+      </section>
+
+      <section class="chapter-card" id="faq">
+        <h2>{html.escape(ui["track_faq_heading"])}</h2>
+        <div class="faq-list">
+{faq_items}
+        </div>
+      </section>
+
+      {render_article_eeat_footer(ui)}
+
+      <nav class="chapter-pager" aria-label="{html.escape(ui["track_pager_aria"])}">
+        <a class="pager-link" href="{home_href}">{html.escape(ui["track_back_to_learn"])}</a>
+        {f'<a class="pager-link" href="{first_pb_href}">{html.escape(ui["track_cta_playbook"])}</a>' if first_pb_href else ''}
+      </nav>
+    </main>
+
+{render_footer(ui)}
+  </div>
+{render_copy_script(ui, include_cms_fetch=False, locale_code=locale_code)}
+</body>
+</html>
+"""
+
+
 def render_ai_guides_section(
     locale_code: str,
     ui: dict[str, Any],
@@ -3761,12 +4307,22 @@ def build_guide_json_ld(
     locale_code: str,
     ui: dict[str, Any],
     guide: GuideData,
+    *,
+    route_prefix: str = "guides",
+    parent_hub_rel: str | None = None,
+    parent_hub_label: str | None = None,
 ) -> dict[str, Any]:
-    """Build Schema.org @graph (TechArticle + FAQPage + BreadcrumbList) for a standalone AI guide."""
+    """Build Schema.org @graph (TechArticle + FAQPage + BreadcrumbList) for a standalone guide or track playbook."""
     loc = LOCALE_BY_CODE[locale_code]
     home_url = page_canonical_url(locale_code, None)
-    rel_path = f"guides/{guide.slug}.html"
+    rel_path = f"{route_prefix}/{guide.slug}.html"
     guide_url = page_canonical_url(locale_code, rel_path)
+    parent_item_url = (
+        page_canonical_url(locale_code, parent_hub_rel)
+        if parent_hub_rel
+        else f"{home_url}#ai-guides"
+    )
+    parent_item_name = parent_hub_label or ui["guide_breadcrumb_group"]
     og_asset = guide.og_image or "/assets/cover-ai-engineering.webp"
     creator_ref = {
         "@type": "Person",
@@ -3865,7 +4421,7 @@ def build_guide_json_ld(
                 "@id": f"{guide_url}#breadcrumb",
                 "itemListElement": [
                     {"@type": "ListItem", "position": 1, "name": ui["breadcrumb_home_name"], "item": home_url},
-                    {"@type": "ListItem", "position": 2, "name": ui["guide_breadcrumb_group"], "item": f"{home_url}#ai-guides"},
+                    {"@type": "ListItem", "position": 2, "name": parent_item_name, "item": parent_item_url},
                     {"@type": "ListItem", "position": 3, "name": guide.short_title, "item": guide_url},
                 ],
             },
@@ -3906,8 +4462,11 @@ def render_guide_page(
     *,
     prev_guide: GuideData | None = None,
     next_guide: GuideData | None = None,
+    route_prefix: str = "guides",
+    parent_hub_rel: str | None = None,
+    parent_hub_label: str | None = None,
 ) -> str:
-    """Render a standalone trilingual AI guide page with diagram, matrices, pitfalls, quiz & FAQ."""
+    """Render a standalone trilingual AI guide or track playbook page with diagram, matrices, pitfalls, quiz & FAQ."""
     svg_errors = validate_svg_safe(guide.diagram_svg)
     if svg_errors:
         raise ValueError(f"Invalid diagram_svg in guide/{guide.slug}/{locale_code}: {svg_errors}")
@@ -3931,9 +4490,15 @@ def render_guide_page(
             )
 
     loc = LOCALE_BY_CODE[locale_code]
-    rel_path = f"guides/{guide.slug}.html"
+    rel_path = f"{route_prefix}/{guide.slug}.html"
     guide_url = page_canonical_url(locale_code, rel_path)
     home_href = page_root_href(locale_code, None)
+    parent_href = page_root_href(locale_code, parent_hub_rel) if parent_hub_rel else home_href
+    parent_back_label = (
+        ui["track_back_to_hub_tpl"].format(short=parent_hub_label)
+        if parent_hub_rel and parent_hub_label
+        else ui["guide_back_to_hub"]
+    )
     ai_book_href = page_root_href(locale_code, "books/ai-engineering/")
     og_asset = guide.og_image or "/assets/cover-ai-engineering.webp"
     og_img = asset_canonical_url(og_asset)
@@ -4050,12 +4615,12 @@ def render_guide_page(
 
     pager_links: list[str] = []
     if prev_guide is not None:
-        p_href = html.escape(page_root_href(locale_code, f"guides/{prev_guide.slug}.html"))
+        p_href = html.escape(page_root_href(locale_code, f"{route_prefix}/{prev_guide.slug}.html"))
         p_lbl = html.escape(ui["guide_pager_prev_tpl"].format(short=prev_guide.short_title))
         pager_links.append(f'        <a class="pager-link" href="{p_href}">{p_lbl}</a>')
-    pager_links.append(f'        <a class="pager-link" href="{home_href}">{html.escape(ui["guide_back_to_hub"])}</a>')
+    pager_links.append(f'        <a class="pager-link" href="{html.escape(parent_href)}">{html.escape(parent_back_label)}</a>')
     if next_guide is not None:
-        n_href = html.escape(page_root_href(locale_code, f"guides/{next_guide.slug}.html"))
+        n_href = html.escape(page_root_href(locale_code, f"{route_prefix}/{next_guide.slug}.html"))
         n_lbl = html.escape(ui["guide_pager_next_tpl"].format(short=next_guide.short_title))
         pager_links.append(f'        <a class="pager-link" href="{n_href}">{n_lbl}</a>')
     else:
@@ -4083,7 +4648,16 @@ def render_guide_page(
         </div>
       </section>"""
 
-    json_ld_block = render_json_ld_script(build_guide_json_ld(locale_code, ui, guide))
+    json_ld_block = render_json_ld_script(
+        build_guide_json_ld(
+            locale_code,
+            ui,
+            guide,
+            route_prefix=route_prefix,
+            parent_hub_rel=parent_hub_rel,
+            parent_hub_label=parent_hub_label,
+        )
+    )
     reading_lbl = html.escape(ui["book_reading_time_tpl"].format(mins=guide.reading_minutes))
     prose_sections_joined = "\n".join(prose_sections_html)
     quiz_blocks_joined = "\n".join(quiz_blocks)
@@ -4129,6 +4703,7 @@ def render_guide_page(
     guide_env_key = {
         "ai-coding-algorithm-traps": "learn_eeat_env_algo_traps",
         "claude-certifications-30-day-guide": "learn_eeat_env_claude_certs",
+        "ai-agent-playbook": "learn_eeat_env_github_workbench",
     }.get(guide.slug, "learn_eeat_env_interview")
     guide_eeat_head = render_article_eeat_header(
         locale_code,
@@ -4137,7 +4712,8 @@ def render_guide_page(
         date_published=guide.date_published,
         date_modified=guide.date_modified,
     )
-    guide_related = render_related_engineering_articles(guide.slug, locale_code, ui)
+    related_key = f"{route_prefix}/{guide.slug}" if route_prefix != "guides" else guide.slug
+    guide_related = render_related_engineering_articles(related_key, locale_code, ui)
     guide_eeat_foot = render_article_eeat_footer(ui)
 
     return f"""<!DOCTYPE html>
@@ -4187,7 +4763,7 @@ def render_guide_page(
 {render_lang_switcher(locale_code, rel_path)}
       <span class="hero-eyebrow">{html.escape(guide.badge)} · {html.escape(guide.category_label)}</span>
       <h1>{html.escape(guide.title)}</h1>
-      <p><a href="{home_href}">{html.escape(ui["guide_back_to_hub"])}</a></p>
+      <p><a href="{html.escape(parent_href)}">{html.escape(parent_back_label)}</a></p>
       <p>{html.escape(guide.summary)}</p>
       <div class="meta-bar" style="margin-top: 1rem; margin-bottom: 0;">
         <span>{reading_lbl}</span>
@@ -5425,6 +6001,7 @@ def render_index_page(
     resources: Sequence[AffiliateResource],
     books: Sequence[LoadedBook] = (),
     guides: Sequence[LoadedGuide] = (),
+    tracks: Sequence[LoadedTrack] = (),
 ) -> str:
     """Render a localized Course Hub index.html (summary cards + progressive disclosure code sandbox)."""
     loc = LOCALE_BY_CODE[locale_code]
@@ -5503,6 +6080,7 @@ def render_index_page(
         else ""
     )
     cms_div = '\n      <div id="cms-tutorials-container"></div>' if locale_code == "zh-TW" else ""
+    tracks_html = render_workbench_tracks_section(locale_code, ui, tracks) if tracks else ""
     guides_html = render_ai_guides_section(locale_code, ui, guides) if guides else ""
     bookshelf_html = render_bookshelf_section(locale_code, ui, books) if books else ""
     showcase_html = render_ai_coding_showcase(locale_code)
@@ -5587,7 +6165,7 @@ def render_index_page(
     </header>
 
     <main id="main-content">
-      <p class="aeo-capsule">{ui["index_aeo_capsule"]}</p>{guides_html}{bookshelf_html}{showcase_html}{cms_div}{dsa_header_html}
+      <p class="aeo-capsule">{ui["index_aeo_capsule"]}</p>{tracks_html}{guides_html}{bookshelf_html}{showcase_html}{cms_div}{dsa_header_html}
       <nav class="toc" aria-label="{html.escape(ui["toc_aria"])}">
 {toc_block}
       </nav>
@@ -5882,7 +6460,12 @@ def format_markdown_table(table: ComparisonTable) -> str:
     return "\n".join([f"#### {table.caption}", header_line, sep_line, *row_lines])
 
 
-def build_site(out_dir: Path, *, guides_dir: Path | None = None) -> Path:
+def build_site(
+    out_dir: Path,
+    *,
+    guides_dir: Path | None = None,
+    tracks_dir: Path | None = None,
+) -> Path:
     out_dir.mkdir(parents=True, exist_ok=True)
     # Remove stale generated guides directories across locales to prevent orphan HTML on unpublish/rename
     for stale_gdir in (out_dir / "guides", out_dir / "zh-cn" / "guides", out_dir / "en" / "guides"):
@@ -5928,6 +6511,16 @@ def build_site(out_dir: Path, *, guides_dir: Path | None = None) -> Path:
 
     books = discover_books(REPO_ROOT / "books")
     guides = discover_guides(guides_dir if guides_dir is not None else (REPO_ROOT / "guides"))
+    effective_tracks_dir = tracks_dir if tracks_dir is not None else (REPO_ROOT / "tracks")
+    tracks = discover_tracks(effective_tracks_dir)
+    if effective_tracks_dir.is_dir():
+        from book_models import RESERVED_TRACK_IDS, TRACK_ID_RE
+        for child in effective_tracks_dir.iterdir():
+            tid = child.name
+            if child.is_dir() and TRACK_ID_RE.match(tid) and tid not in RESERVED_TRACK_IDS:
+                for stale_tdir in (out_dir / tid, out_dir / "zh-cn" / tid, out_dir / "en" / tid):
+                    if stale_tdir.is_dir():
+                        shutil.rmtree(stale_tdir)
     book_exec_cache: dict[tuple[str, str], tuple[str, str]] = {}
     for book in books:
         for cid in book.published_chapter_ids:
@@ -5949,6 +6542,73 @@ def build_site(out_dir: Path, *, guides_dir: Path | None = None) -> Path:
 
     # 1. Build Traditional Chinese (root) + full corpus
     sitemap_urls.append((page_canonical_url("zh-TW", None), "1.0", SITE_LASTMOD))
+
+    # 1t. Build AI Workbench Tracks (zh-TW)
+    for tr in tracks:
+        t_ed = tr.hub_editions["zh-TW"]
+        tdir = out_dir / tr.track_id
+        tdir.mkdir(parents=True, exist_ok=True)
+        t_url = page_canonical_url("zh-TW", f"{tr.track_id}/")
+        sitemap_urls.append((t_url, "0.95", t_ed.date_modified))
+        llms_chapter_lines.append(
+            f"- [{t_ed.badge}：{t_ed.title}]({t_url}): {t_ed.short_title}（{t_ed.date_modified}）"
+        )
+        (tdir / "index.html").write_text(
+            render_track_hub_page("zh-TW", UI_ZH_TW, tr),
+            encoding="utf-8",
+        )
+        pillar_md = "\n".join(f"- **{p.step} {p.title}**：{p.description}" for p in t_ed.pillars)
+        prompt_md = "\n".join(f"- **{c.badge} {c.title}**：`{c.prompt}`" for c in t_ed.prompt_cards)
+        llms_full_sections.append(
+            f"## {t_ed.badge} {t_ed.title}\n"
+            f"- **專區網址**：{t_url}\n"
+            f"- **發布／更新日期**：{t_ed.date_published} / {t_ed.date_modified}\n"
+            f"- **配套開源技能**：{t_ed.skill.name} ({t_ed.skill.repo_url})\n\n"
+            f"### 三大核心工作流\n{pillar_md}\n\n"
+            f"### 一句話 AI 指令卡\n{prompt_md}"
+        )
+        for p_idx, pb in enumerate(tr.playbooks):
+            pd = pb.editions["zh-TW"]
+            prev_pd = tr.playbooks[p_idx - 1].editions["zh-TW"] if p_idx > 0 else None
+            next_pd = tr.playbooks[p_idx + 1].editions["zh-TW"] if p_idx + 1 < len(tr.playbooks) else None
+            pb_url = page_canonical_url("zh-TW", f"{tr.track_id}/{pd.slug}.html")
+            sitemap_urls.append((pb_url, "0.95", pd.date_modified))
+            rss_items_by_locale["zh-TW"].append(
+                {
+                    "title": f"{pd.badge} {pd.title}",
+                    "link": pb_url,
+                    "summary": pd.summary,
+                    "pub_date": pd.date_published,
+                    "mod_date": pd.date_modified,
+                    "sort_key": f"4-track-{tr.track_id}-{pd.slug}",
+                }
+            )
+            llms_chapter_lines.append(
+                f"- [{pd.badge}：{pd.title}]({pb_url}): {pd.category_label}（{pd.date_modified}）"
+            )
+            (tdir / f"{pd.slug}.html").write_text(
+                render_guide_page(
+                    "zh-TW",
+                    UI_ZH_TW,
+                    pd,
+                    prev_guide=prev_pd,
+                    next_guide=next_pd,
+                    route_prefix=tr.track_id,
+                    parent_hub_rel=f"{tr.track_id}/",
+                    parent_hub_label=t_ed.short_title,
+                ),
+                encoding="utf-8",
+            )
+            pb_sec_md = "\n\n".join(
+                f"### {sec.heading}\n" + "\n\n".join(sec.paragraphs) for sec in pd.sections
+            )
+            llms_full_sections.append(
+                f"## {pd.badge} {pd.title}\n"
+                f"- **手冊網址**：{pb_url}\n"
+                f"- **發布／更新日期**：{pd.date_published} / {pd.date_modified}\n"
+                f"- **摘要**：{pd.summary}\n\n"
+                f"{pb_sec_md}"
+            )
 
     # 1a. Build standalone AI guides (zh-TW) — consistent order (guides -> DSA -> books) across all locales
     for g_idx, g in enumerate(guides):
@@ -6080,6 +6740,7 @@ def build_site(out_dir: Path, *, guides_dir: Path | None = None) -> Path:
         get_learning_resources(),
         books=books,
         guides=guides,
+        tracks=tracks,
     )
     index_path = out_dir / "index.html"
     index_path.write_text(index_html, encoding="utf-8")
@@ -6180,10 +6841,57 @@ def build_site(out_dir: Path, *, guides_dir: Path | None = None) -> Path:
             loc_resources,
             books=books,
             guides=guides,
+            tracks=tracks,
         )
         (loc_dir / "index.html").write_text(loc_index_html, encoding="utf-8")
 
         target_llms_list = llms_zh_cn_lines if loc_code == "zh-CN" else llms_en_lines
+        # 2t. Build AI Workbench Tracks for zh-CN / en
+        for tr in tracks:
+            t_ed = tr.hub_editions[loc_code]
+            tdir = loc_dir / tr.track_id
+            tdir.mkdir(parents=True, exist_ok=True)
+            t_url = page_canonical_url(loc_code, f"{tr.track_id}/")
+            sitemap_urls.append((t_url, "0.95", t_ed.date_modified))
+            target_llms_list.append(
+                f"- [{t_ed.badge} {t_ed.title}]({t_url}): {t_ed.short_title} ({t_ed.date_modified})"
+            )
+            (tdir / "index.html").write_text(
+                render_track_hub_page(loc_code, loc_ui, tr),
+                encoding="utf-8",
+            )
+            for p_idx, pb in enumerate(tr.playbooks):
+                pd = pb.editions[loc_code]
+                prev_pd = tr.playbooks[p_idx - 1].editions[loc_code] if p_idx > 0 else None
+                next_pd = tr.playbooks[p_idx + 1].editions[loc_code] if p_idx + 1 < len(tr.playbooks) else None
+                pb_url = page_canonical_url(loc_code, f"{tr.track_id}/{pd.slug}.html")
+                sitemap_urls.append((pb_url, "0.95", pd.date_modified))
+                rss_items_by_locale[loc_code].append(
+                    {
+                        "title": f"{pd.badge} {pd.title}",
+                        "link": pb_url,
+                        "summary": pd.summary,
+                        "pub_date": pd.date_published,
+                        "mod_date": pd.date_modified,
+                        "sort_key": f"4-track-{tr.track_id}-{pd.slug}",
+                    }
+                )
+                target_llms_list.append(
+                    f"- [{pd.badge} {pd.title}]({pb_url}): {pd.category_label} ({pd.date_modified})"
+                )
+                (tdir / f"{pd.slug}.html").write_text(
+                    render_guide_page(
+                        loc_code,
+                        loc_ui,
+                        pd,
+                        prev_guide=prev_pd,
+                        next_guide=next_pd,
+                        route_prefix=tr.track_id,
+                        parent_hub_rel=f"{tr.track_id}/",
+                        parent_hub_label=t_ed.short_title,
+                    ),
+                    encoding="utf-8",
+                )
         # 2a. Build standalone AI guides for zh-CN / en
         for g_idx, g in enumerate(guides):
             gd = g.editions[loc_code]

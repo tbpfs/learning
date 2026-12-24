@@ -387,15 +387,17 @@ class TestLearningExamples(unittest.TestCase):
                 self.assertTrue(ap.is_file(), f"Missing copied asset {asset_name}")
                 self.assertLess(ap.stat().st_size, 100_000, f"Asset {asset_name} exceeds 100 KB")
 
-            # 1) Exact 72 canonical HTML URLs in sitemap.xml (24 legacy + 15 guides + 3 Book 1 covers + 30 Book 1 Ch.01-10)
+            # 1) Exact 78 canonical HTML URLs in sitemap.xml (24 legacy + 15 guides + 6 GitHub track + 3 Book 1 covers + 30 Book 1 Ch.01-10)
             sitemap = (root / "sitemap.xml").read_text(encoding="utf-8")
             locs = re.findall(r"<loc>(.*?)</loc>", sitemap)
-            self.assertEqual(len(locs), 72, f"Expected 72 URLs in sitemap.xml, got {len(locs)}")
-            self.assertEqual(len(set(locs)), 72)
+            self.assertEqual(len(locs), 78, f"Expected 78 URLs in sitemap.xml, got {len(locs)}")
+            self.assertEqual(len(set(locs)), 78)
 
             ch_ids = ("ch01", "ch02", "ch03", "ch04", "ch05", "ch06", "ch07")
             all_pages: tuple[str | None, ...] = (
                 None,
+                "github/",
+                "github/ai-agent-playbook.html",
                 "guides/ai-coding-algorithm-traps.html",
                 "guides/llm-rag-agent-system-design-interview.html",
                 "guides/code-review-ai-debugging-interview.html",
@@ -589,13 +591,13 @@ class TestLearningExamples(unittest.TestCase):
                             prose = re.sub(r"<svg\b[^>]*>.*?</svg>", "", prose, flags=re.DOTALL)
                             prose = re.sub(r"<[^>]+>", " ", prose)
                             en_words = re.findall(r"[A-Za-z][A-Za-z0-9'-]*", prose)
-                            min_words = 1200 if (page_fn.startswith("books/") or page_fn.startswith("guides/")) else 600
+                            min_words = 1200 if (page_fn.startswith("books/") or page_fn.startswith("guides/") or page_fn.startswith("github/")) else 600
                             self.assertGreaterEqual(
                                 len(en_words),
                                 min_words,
                                 f"en/{page_fn} prose word count {len(en_words)} < {min_words}",
                             )
-                            if not page_fn.startswith("books/") and not page_fn.startswith("guides/"):
+                            if not page_fn.startswith("books/") and not page_fn.startswith("guides/") and not page_fn.startswith("github/"):
                                 self.assertIn('href="/learn/en/"', raw_html)
                                 ld_m = re.search(
                                     r'<script type="application/ld\+json">\s*(\{.*?\})\s*</script>',
@@ -633,7 +635,7 @@ class TestLearningExamples(unittest.TestCase):
                             prose = re.sub(r"<svg\b[^>]*>.*?</svg>", "", prose, flags=re.DOTALL)
                             prose = re.sub(r"<[^>]+>", "", prose)
                             cjk_cnt = len(re.findall(r"[\u4e00-\u9fff]", prose))
-                            min_cjk = 2500 if (page_fn.startswith("books/") or page_fn.startswith("guides/")) else 1200
+                            min_cjk = 2500 if (page_fn.startswith("books/") or page_fn.startswith("guides/") or page_fn.startswith("github/")) else 1200
                             self.assertGreaterEqual(
                                 cjk_cnt,
                                 min_cjk,
@@ -642,6 +644,7 @@ class TestLearningExamples(unittest.TestCase):
 
                     elif loc_code == "zh-TW" and page_fn and (
                         page_fn.startswith("guides/")
+                        or page_fn == "github/ai-agent-playbook.html"
                         or page_fn in (
                             "books/ai-engineering/ch01.html",
                             "books/ai-engineering/ch02.html",
@@ -668,6 +671,12 @@ class TestLearningExamples(unittest.TestCase):
             for url_marker in (
                 "https://ai-purplemaple.com/learn/zh-cn/",
                 "https://ai-purplemaple.com/learn/en/",
+                "https://ai-purplemaple.com/learn/github/",
+                "https://ai-purplemaple.com/learn/zh-cn/github/",
+                "https://ai-purplemaple.com/learn/en/github/",
+                "https://ai-purplemaple.com/learn/github/ai-agent-playbook.html",
+                "https://ai-purplemaple.com/learn/zh-cn/github/ai-agent-playbook.html",
+                "https://ai-purplemaple.com/learn/en/github/ai-agent-playbook.html",
                 "https://ai-purplemaple.com/learn/guides/ai-coding-algorithm-traps.html",
                 "https://ai-purplemaple.com/learn/zh-cn/guides/ai-coding-algorithm-traps.html",
                 "https://ai-purplemaple.com/learn/en/guides/ai-coding-algorithm-traps.html",
@@ -699,12 +708,12 @@ class TestLearningExamples(unittest.TestCase):
             ):
                 self.assertIn(url_marker, llms_txt)
 
-            # 4) Verify .github/workflows/pages.yml IndexNow JSON payload matches sitemap.xml EXACTLY (72 HTML URLs)
+            # 4) Verify .github/workflows/pages.yml IndexNow JSON payload matches sitemap.xml EXACTLY (78 HTML URLs)
             wf_text = (REPO_ROOT / ".github" / "workflows" / "pages.yml").read_text(encoding="utf-8")
             m_json = re.search(r"-d\s*'(\{.*?\})'", wf_text, flags=re.DOTALL)
             self.assertIsNotNone(m_json, "IndexNow JSON payload missing in pages.yml")
             idx_payload = json.loads(m_json.group(1))
-            self.assertEqual(len(idx_payload["urlList"]), 72)
+            self.assertEqual(len(idx_payload["urlList"]), 78)
             self.assertEqual(set(idx_payload["urlList"]), set(locs))
 
 
@@ -1012,7 +1021,7 @@ class TestGuideModelsAndSafetyGates(unittest.TestCase):
         self.assertLessEqual(len(en_ex), 40)
         self.assertTrue(en_ex.endswith("word…"))
 
-        # Empty guides_dir builds cleanly with 57 pages, zero broken Book 1 guide links, primary CTA preserved, stale guides purged
+        # Empty guides_dir builds cleanly with 63 pages (57 base + 6 GitHub track), zero broken Book 1 guide links, primary CTA preserved, stale guides purged
         with tempfile.TemporaryDirectory() as tmpdir:
             out = Path(tmpdir) / "_site"
             stale_file = out / "guides" / "stale-old-guide.html"
@@ -1024,7 +1033,7 @@ class TestGuideModelsAndSafetyGates(unittest.TestCase):
             build_site(out, guides_dir=empty_guides)
             self.assertFalse(stale_file.exists(), "Stale orphan guide HTML was not cleaned on rebuild")
             sm = (out / "sitemap.xml").read_text(encoding="utf-8")
-            self.assertEqual(sm.count("<loc>"), 57)
+            self.assertEqual(sm.count("<loc>"), 63)
             home_html = (out / "index.html").read_text(encoding="utf-8")
             self.assertNotIn('id="ai-guides"', home_html)
             self.assertIn('class="btn btn-primary"', home_html)
@@ -1427,8 +1436,9 @@ class TestGuideModelsAndSafetyGates(unittest.TestCase):
                     single_article_rels.append(f"{pfx}books/ai-engineering/ch{n:02d}.html")
                 for g in guide_slugs:
                     single_article_rels.append(f"{pfx}guides/{g}.html")
+                single_article_rels.append(f"{pfx}github/ai-agent-playbook.html")
 
-            self.assertEqual(len(single_article_rels), 66)
+            self.assertEqual(len(single_article_rels), 69)
             for rel in single_article_rels:
                 raw_html = (out_dir / rel).read_text(encoding="utf-8")
                 parser = _ArticleMetricsParser()
@@ -1444,7 +1454,7 @@ class TestGuideModelsAndSafetyGates(unittest.TestCase):
                 self.assertIn("https://ai-purplemaple.com/contact.html", parser.art_hrefs, f"{rel} missing /contact.html in <article>")
                 for key, expected_items in LEARN_TO_PORTFOLIO_ARTICLE_LINKS.items():
                     if "/" in key:
-                        matched = rel.endswith(f"books/{key}.html")
+                        matched = rel.endswith(f"books/{key}.html") or rel.endswith(f"{key}.html")
                     elif key.startswith("ch") and len(key) == 4:
                         matched = rel in (f"{key}.html", f"zh-cn/{key}.html", f"en/{key}.html")
                     else:
@@ -1453,14 +1463,94 @@ class TestGuideModelsAndSafetyGates(unittest.TestCase):
                         for item in expected_items:
                             self.assertIn(item["url"], parser.art_hrefs, f"{rel} missing cross-link {item['url']}")
 
-            hub_rels = [f"{pfx}index.html" for pfx in prefixes] + [f"{pfx}books/ai-engineering/index.html" for pfx in prefixes]
-            self.assertEqual(len(hub_rels), 6)
+            hub_rels = (
+                [f"{pfx}index.html" for pfx in prefixes]
+                + [f"{pfx}books/ai-engineering/index.html" for pfx in prefixes]
+                + [f"{pfx}github/index.html" for pfx in prefixes]
+            )
+            self.assertEqual(len(hub_rels), 9)
             for rel in hub_rels:
                 raw_html = (out_dir / rel).read_text(encoding="utf-8")
                 parser = _ArticleMetricsParser()
                 parser.feed(raw_html)
                 parser.close()
                 self.assertEqual(parser.article_count, 0, f"Hub page {rel} must have 0 <article>, got {parser.article_count}")
+
+    def test_github_workbench_track_hub_playbook_and_skill_gates(self) -> None:
+        from book_models import ZH_TW_BANNED_MAINLAND_TERMS
+        from build_site import build_site, sync_to_portfolio
+
+        skill_url = "https://github.com/tbpfs/learning/tree/main/skills/github-ai-workbench"
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td) / "site"
+            build_site(root)
+
+            # 1) Hub pages across all 3 locales
+            for subdir in ("", "zh-cn", "en"):
+                hub_path = (root / subdir / "github" / "index.html") if subdir else (root / "github" / "index.html")
+                hub_html = hub_path.read_text(encoding="utf-8")
+                self.assertEqual(hub_html.count('class="track-pillar-card"'), 3)
+                self.assertEqual(hub_html.count('class="prompt-card"'), 6)
+                self.assertGreaterEqual(hub_html.count('class="copy-btn"'), 9)
+                self.assertIn('id="companion-skill"', hub_html)
+                self.assertIn(skill_url, hub_html)
+                self.assertNotIn("<article", hub_html)
+                m_ld = re.search(r'<script type="application/ld\+json">\s*(\{.*?\})\s*</script>', hub_html, re.S)
+                self.assertIsNotNone(m_ld)
+                graph = json.loads(m_ld.group(1))["@graph"]
+                ids = [n["@id"] for n in graph if "@id" in n]
+                self.assertEqual(len(ids), len(set(ids)))
+                by_type = {n.get("@type"): n for n in graph}
+                self.assertIn("CollectionPage", by_type)
+                self.assertIn("SoftwareSourceCode", by_type)
+                self.assertIn("FAQPage", by_type)
+                self.assertIn("BreadcrumbList", by_type)
+                self.assertEqual(by_type["SoftwareSourceCode"]["codeRepository"], skill_url)
+
+                # Playbook pages across all 3 locales
+                pb_path = (root / subdir / "github" / "ai-agent-playbook.html") if subdir else (root / "github" / "ai-agent-playbook.html")
+                pb_html = pb_path.read_text(encoding="utf-8")
+                self.assertIn('id="companion-tool"', pb_html)
+                self.assertIn(skill_url, pb_html)
+                self.assertEqual(pb_html.count('class="quiz-card"'), 5)
+                self.assertIn("<svg ", pb_html)
+                m_pb_ld = re.search(r'<script type="application/ld\+json">\s*(\{.*?\})\s*</script>', pb_html, re.S)
+                self.assertIsNotNone(m_pb_ld)
+                pb_graph = json.loads(m_pb_ld.group(1))["@graph"]
+                pb_by_type = {n.get("@type"): n for n in pb_graph}
+                self.assertIn("TechArticle", pb_by_type)
+                self.assertIn("SoftwareSourceCode", pb_by_type)
+                self.assertEqual(pb_by_type["SoftwareSourceCode"]["codeRepository"], skill_url)
+
+                # Strict title & description caps on both Hub & Playbook
+                max_t = 60 if subdir == "en" else 36
+                max_d = 155 if subdir == "en" else 120
+                for page_lbl, doc in (("hub", hub_html), ("playbook", pb_html)):
+                    mt = re.search(r"<title>(.*?)</title>", doc, re.S)
+                    md = re.search(r'<meta name="description" content="([^"]*)"', doc)
+                    self.assertIsNotNone(mt)
+                    self.assertIsNotNone(md)
+                    self.assertLessEqual(len(mt.group(1).strip()), max_t, f"{subdir}/{page_lbl} title too long")
+                    self.assertLessEqual(len(md.group(1).strip()), max_d, f"{subdir}/{page_lbl} desc too long")
+
+            # 2) Strict zh-TW lexical purity on generated Hub and Playbook
+            for rel in ("github/index.html", "github/ai-agent-playbook.html"):
+                raw_tw = (root / rel).read_text(encoding="utf-8")
+                no_sw = re.sub(r'<nav class="lang-switcher"[^>]*>.*?</nav>', "", raw_tw, flags=re.S)
+                for bad in ZH_TW_BANNED_MAINLAND_TERMS:
+                    self.assertNotIn(bad, no_sw, f"{rel} leaked Mainland term {bad!r}")
+                self.assertIsNone(re.search(r"(?<!演)算法", no_sw), f"{rel} leaked standalone '算法'")
+                self.assertIsNone(re.search(r"(?<!計)數組", no_sw), f"{rel} leaked Mainland '數組'")
+
+            # 3) Zero raw .py / .md / skills/ leak into _site/ or portfolio/learn/
+            self.assertFalse((root / "skills").exists())
+            self.assertEqual(list(root.rglob("*.py")), [])
+            self.assertEqual(list(root.rglob("*.md")), [])
+            dst_learn = Path(td) / "portfolio" / "learn"
+            sync_to_portfolio(root, dst_learn)
+            self.assertFalse((dst_learn / "skills").exists())
+            self.assertEqual(list(dst_learn.rglob("*.py")), [])
+            self.assertEqual(list(dst_learn.rglob("*.md")), [])
 
 
 if __name__ == "__main__":

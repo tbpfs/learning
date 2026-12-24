@@ -1139,3 +1139,311 @@ def discover_guides(guides_dir: Path) -> list[LoadedGuide]:
                 result.append(loaded)
     result.sort(key=lambda g: (g.editions["zh-TW"].date_published, g.slug), reverse=True)
     return result
+
+
+# ---------------------------------------------------------------------------
+# AI Workbench Tracks (`tracks/<track_id>/track.json` + `playbooks/<slug>/`)
+# ---------------------------------------------------------------------------
+
+TRACK_ID_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,40}$")
+RESERVED_TRACK_IDS: frozenset[str] = frozenset({"books", "guides", "assets", "zh-cn", "en"})
+ZH_TW_BANNED_MAINLAND_TERMS: tuple[str, ...] = (
+    "内存", "內存", "线程池", "線程池", "异步", "異步", "简历", "簡歷",
+    "代码", "代碼", "并发", "数组", "链表", "鏈表", "缓存", "緩存",
+    "视频", "視頻", "默认", "默認", "调用", "調用", "响应", "響應",
+    "创建", "創建", "信息", "文件夹", "仓库", "倉庫",
+)
+_ZH_TW_STANDALONE_SUANFA_RE = re.compile(r"(?<!演)算法")
+_ZH_TW_SHUZU_RE = re.compile(r"(?<!計)數組")
+
+
+@dataclass(frozen=True)
+class TrackPillar:
+    step: str
+    title: str
+    subtitle: str
+    description: str
+    safety_note: str
+
+
+@dataclass(frozen=True)
+class TrackPromptCard:
+    id: str
+    badge: str
+    title: str
+    prompt: str
+    expected_outcome: str
+
+
+@dataclass(frozen=True)
+class TrackSkillSpec:
+    name: str
+    version: str
+    programming_language: str
+    license_url: str
+    repo_url: str
+    summary: str
+    install_prompts: tuple[tuple[str, str], ...]
+    safety_diff_summary: str
+    safety_diff_points: tuple[str, ...]
+
+
+@dataclass(frozen=True)
+class TrackHubEdition:
+    track_id: str
+    locale: str
+    status: str
+    badge: str
+    seo_title: str
+    title: str
+    short_title: str
+    description: str
+    subtitle: str
+    aeo_capsule: str
+    date_published: str
+    date_modified: str
+    audience: str
+    keywords: tuple[str, ...]
+    pillars: tuple[TrackPillar, ...]
+    prompt_cards: tuple[TrackPromptCard, ...]
+    skill: TrackSkillSpec
+    faqs: tuple[BookFAQ, ...]
+    next_tracks_note: str
+
+
+@dataclass(frozen=True)
+class LoadedTrack:
+    track_id: str
+    hub_editions: dict[str, TrackHubEdition]
+    playbooks: tuple[LoadedGuide, ...]
+
+
+def parse_track_hub_json(track_id: str, locale: str, raw: dict[str, Any]) -> TrackHubEdition:
+    """Parse one locale edition inside `tracks/<track_id>/track.json`."""
+    pillars = tuple(
+        TrackPillar(
+            step=str(p["step"]),
+            title=str(p["title"]),
+            subtitle=str(p["subtitle"]),
+            description=str(p["description"]),
+            safety_note=str(p["safety_note"]),
+        )
+        for p in raw["pillars"]
+    )
+    prompt_cards = tuple(
+        TrackPromptCard(
+            id=str(c["id"]),
+            badge=str(c["badge"]),
+            title=str(c["title"]),
+            prompt=str(c["prompt"]),
+            expected_outcome=str(c["expected_outcome"]),
+        )
+        for c in raw["prompt_cards"]
+    )
+    sk = raw["skill"]
+    install_prompts = tuple(
+        (str(item["platform"]), str(item["prompt"]))
+        for item in sk["install_prompts"]
+    )
+    skill = TrackSkillSpec(
+        name=str(sk["name"]),
+        version=str(sk["version"]),
+        programming_language=str(sk["programming_language"]),
+        license_url=str(sk["license_url"]),
+        repo_url=str(sk["repo_url"]),
+        summary=str(sk["summary"]),
+        install_prompts=install_prompts,
+        safety_diff_summary=str(sk["safety_diff_summary"]),
+        safety_diff_points=tuple(str(pt) for pt in sk["safety_diff_points"]),
+    )
+    faqs = tuple(
+        BookFAQ(question=str(f["question"]), answer=str(f["answer"]))
+        for f in raw["faqs"]
+    )
+    return TrackHubEdition(
+        track_id=track_id,
+        locale=locale,
+        status=str(raw["status"]),
+        badge=str(raw["badge"]),
+        seo_title=str(raw["seo_title"]),
+        title=str(raw["title"]),
+        short_title=str(raw["short_title"]),
+        description=str(raw["description"]),
+        subtitle=str(raw["subtitle"]),
+        aeo_capsule=str(raw["aeo_capsule"]),
+        date_published=str(raw["date_published"]),
+        date_modified=str(raw["date_modified"]),
+        audience=str(raw["audience"]),
+        keywords=tuple(str(k) for k in raw["keywords"]),
+        pillars=pillars,
+        prompt_cards=prompt_cards,
+        skill=skill,
+        faqs=faqs,
+        next_tracks_note=str(raw.get("next_tracks_note", "")),
+    )
+
+
+def audit_track_hub_quality(ed: TrackHubEdition) -> list[str]:
+    """Run mechanical SEO, security, anti-slop, and lexical-purity QA on a Track Hub edition."""
+    issues: list[str] = []
+    if not TRACK_ID_RE.match(ed.track_id) or ed.track_id in RESERVED_TRACK_IDS:
+        issues.append(f"invalid or reserved track_id: {ed.track_id!r}")
+    if ed.status not in VALID_GUIDE_STATUSES:
+        issues.append(f"invalid track status: {ed.status!r}")
+    if not _validate_iso_date(ed.date_published):
+        issues.append(f"invalid date_published: {ed.date_published!r}")
+    if not _validate_iso_date(ed.date_modified):
+        issues.append(f"invalid date_modified: {ed.date_modified!r}")
+    elif _validate_iso_date(ed.date_published) and ed.date_modified < ed.date_published:
+        issues.append(f"date_modified ({ed.date_modified}) < date_published ({ed.date_published})")
+
+    max_title = 60 if ed.locale == "en" else 36
+    if len(ed.seo_title) > max_title:
+        issues.append(f"seo_title length {len(ed.seo_title)} > {max_title} SERP cap")
+    max_desc = 155 if ed.locale == "en" else 120
+    if len(ed.description) > max_desc:
+        issues.append(f"description length {len(ed.description)} > {max_desc} SERP cap")
+
+    issues.extend(validate_aeo_capsule_safe(ed.aeo_capsule))
+
+    if len(ed.pillars) < 3:
+        issues.append(f"pillars count {len(ed.pillars)} < 3")
+    if len(ed.prompt_cards) < 4:
+        issues.append(f"prompt_cards count {len(ed.prompt_cards)} < 4")
+    if len(ed.faqs) < 3:
+        issues.append(f"faqs count {len(ed.faqs)} < 3")
+
+    seen_card_ids: set[str] = set()
+    for card in ed.prompt_cards:
+        if not GUIDE_SLUG_RE.match(card.id):
+            issues.append(f"invalid prompt card id: {card.id!r}")
+        if card.id in seen_card_ids:
+            issues.append(f"duplicate prompt card id: {card.id!r}")
+        seen_card_ids.add(card.id)
+        if not card.prompt.strip() or not card.title.strip():
+            issues.append(f"prompt card {card.id!r} missing title or prompt")
+
+    sk = ed.skill
+    if not sk.name.strip() or not sk.summary.strip():
+        issues.append("skill name and summary must not be empty")
+    if not sk.repo_url.lower().startswith("https://") or not validate_safe_url(sk.repo_url):
+        issues.append(f"skill.repo_url must be valid https:// URL: {sk.repo_url!r}")
+    if not sk.license_url.lower().startswith("https://") or not validate_safe_url(sk.license_url):
+        issues.append(f"skill.license_url must be valid https:// URL: {sk.license_url!r}")
+    if len(sk.install_prompts) < 1:
+        issues.append("skill.install_prompts must not be empty")
+
+    all_visible = json.dumps(
+        {
+            "badge": ed.badge,
+            "seo_title": ed.seo_title,
+            "title": ed.title,
+            "short_title": ed.short_title,
+            "description": ed.description,
+            "subtitle": ed.subtitle,
+            "aeo_capsule": ed.aeo_capsule,
+            "audience": ed.audience,
+            "keywords": ed.keywords,
+            "pillars": [(p.step, p.title, p.subtitle, p.description, p.safety_note) for p in ed.pillars],
+            "prompt_cards": [(c.badge, c.title, c.prompt, c.expected_outcome) for c in ed.prompt_cards],
+            "skill": (
+                sk.name,
+                sk.version,
+                sk.programming_language,
+                sk.summary,
+                sk.install_prompts,
+                sk.safety_diff_summary,
+                sk.safety_diff_points,
+            ),
+            "faqs": [(f.question, f.answer) for f in ed.faqs],
+            "next_tracks_note": ed.next_tracks_note,
+        },
+        ensure_ascii=False,
+    )
+    all_visible_lower = all_visible.lower()
+    for slop in GUIDE_ANTISLOP_TERMS:
+        if slop.lower() in all_visible_lower:
+            issues.append(f"track hub contains banned anti-slop phrase: {slop!r}")
+
+    if ed.locale == "en":
+        leaks = _CJK_RE.findall(all_visible)
+        if leaks:
+            issues.append(f"English track hub leaked CJK chars: {leaks[:8]}")
+    elif ed.locale == "zh-CN":
+        for bad in ZH_CN_BANNED_TERMS:
+            if bad in all_visible:
+                issues.append(f"zh-CN track hub leaked Taiwan term: {bad!r}")
+        trad = sorted({c for c in all_visible if c in ZH_CN_BANNED_TRAD_CHARS})
+        if trad:
+            issues.append(f"zh-CN track hub leaked Traditional chars: {trad[:10]}")
+    elif ed.locale == "zh-TW":
+        for bad in ZH_TW_BANNED_MAINLAND_TERMS:
+            if bad in all_visible:
+                issues.append(f"zh-TW track hub leaked Mainland term: {bad!r}")
+        if _ZH_TW_STANDALONE_SUANFA_RE.search(all_visible):
+            issues.append("zh-TW track hub leaked standalone '算法'")
+        if _ZH_TW_SHUZU_RE.search(all_visible):
+            issues.append("zh-TW track hub leaked Mainland '數組'")
+
+    return issues
+
+
+def load_track(tracks_dir: Path, track_id: str) -> LoadedTrack | None:
+    """Load one trilingual AI Workbench Track and its published playbooks atomically."""
+    if not TRACK_ID_RE.match(track_id) or track_id in RESERVED_TRACK_IDS:
+        raise ValueError(f"Invalid or reserved track directory id: {track_id!r}")
+    tpath = tracks_dir / track_id / "track.json"
+    if not tpath.is_file():
+        return None
+    raw = json.loads(tpath.read_text(encoding="utf-8"))
+    if raw.get("track_id") != track_id:
+        raise ValueError(f"Track id mismatch in {tpath}: expected {track_id!r}, got {raw.get('track_id')!r}")
+    editions_raw = raw.get("editions")
+    if not isinstance(editions_raw, dict):
+        raise ValueError(f"Missing 'editions' mapping in {tpath}")
+
+    editions: dict[str, TrackHubEdition] = {}
+    statuses: dict[str, str | None] = {}
+    for loc in SUPPORTED_BOOK_LOCALES:
+        if loc not in editions_raw:
+            statuses[loc] = None
+            continue
+        ed = parse_track_hub_json(track_id, loc, editions_raw[loc])
+        statuses[loc] = ed.status
+        editions[loc] = ed
+
+    pub_locales = [loc for loc, st in statuses.items() if st == "published"]
+    if 0 < len(pub_locales) < len(SUPPORTED_BOOK_LOCALES):
+        raise ValueError(
+            f"Trilingual Atomic Publication Gate violation for track/{track_id}: statuses={statuses}"
+        )
+    if len(pub_locales) != len(SUPPORTED_BOOK_LOCALES):
+        return None
+
+    pub_dates = {editions[loc].date_published for loc in SUPPORTED_BOOK_LOCALES}
+    if len(pub_dates) != 1:
+        raise ValueError(
+            f"Trilingual date_published mismatch for track/{track_id}: "
+            f"{ {loc: editions[loc].date_published for loc in SUPPORTED_BOOK_LOCALES} }"
+        )
+    for loc in SUPPORTED_BOOK_LOCALES:
+        qa_issues = audit_track_hub_quality(editions[loc])
+        if qa_issues:
+            raise ValueError(f"Track hub QA failed for {track_id}/{loc}: {qa_issues}")
+
+    playbooks = tuple(discover_guides(tracks_dir / track_id / "playbooks"))
+    return LoadedTrack(track_id=track_id, hub_editions=editions, playbooks=playbooks)
+
+
+def discover_tracks(tracks_dir: Path) -> list[LoadedTrack]:
+    """Discover and load all published trilingual AI Workbench Tracks sorted newest-first."""
+    if not tracks_dir.is_dir():
+        return []
+    result: list[LoadedTrack] = []
+    for child in sorted(tracks_dir.iterdir()):
+        if child.is_dir() and (child / "track.json").is_file():
+            loaded = load_track(tracks_dir, child.name)
+            if loaded is not None:
+                result.append(loaded)
+    result.sort(key=lambda t: (t.hub_editions["zh-TW"].date_published, t.track_id), reverse=True)
+    return result

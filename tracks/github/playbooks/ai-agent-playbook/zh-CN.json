@@ -1,0 +1,361 @@
+{
+  "slug": "ai-agent-playbook",
+  "locale": "zh-CN",
+  "status": "published",
+  "badge": "GitHub 实战手册 01",
+  "category_label": "AI 工作台与供应链安全",
+  "seo_title": "GitHub AI 工作台实战：寻宝体检、沙盒与 PR 协作｜紫枫",
+  "title": "GitHub AI 工作台实战手册：从零连线、开源体检、真实沙盒到多 Agent PR 协作",
+  "short_title": "GitHub AI 工作台实战手册",
+  "description": "完整拆解 AI 时代的 GitHub 工作台：包含 gh 连线与隐私邮箱、6 维度开源体检与实测扫描输出、隔离区风险边界、Git 无损恢复与多 Agent PR 审查。",
+  "summary": "想用自然语言把 GitHub 变成你的 AI 工具库，又担心踩到刷星项目、执行恶意安装脚本，或者让 AI 改坏整个项目回不去？本手册以「零门槛入口 × 工程级安全底线」为主轴，带你走通连线授权、API 寻宝雷达、安装前静态供应链审计、无损 Git 时间门与多 Agent PR 审查，并附上 Python 3.12 实测输出与互动场景自测。",
+  "aeo_capsule": "安全用 GitHub 须守五步：隐私授权、六维体检、静态审计、无损恢复与多 Agent PR 审查。",
+  "date_published": "2026-12-24",
+  "date_modified": "2026-12-24",
+  "reading_minutes": 11,
+  "audience": "想安全运用开源工具的创作者、一人公司实践者，以及需要为 Antigravity、Claude Code 与 Codex 建立版本控制与 PR 安全护栏的软件工程师",
+  "quiz_intro": "以下五道场景题分别对应连线隐私、异常涨星判断、安装前静态审计、Git 无损恢复与多 Agent 协作边界，点击选项即可在本地查看解析。",
+  "section_headings": {
+    "diagram": "GitHub AI 工作台五阶段安全管线图",
+    "comparison": "开源项目 6 维度体检风险矩阵",
+    "roadmap": "30 分钟四阶段工作台启用路线",
+    "pitfalls": "实战高频踩坑与供应链避雷对策",
+    "quiz": "互动场景自测（实时核验安全直觉）",
+    "faq": "常见问答（FAQ）"
+  },
+  "nav_labels": {
+    "takeaways": "核心重点",
+    "diagram": "流程图解",
+    "matrix": "体检矩阵",
+    "roadmap": "启用路线",
+    "pitfalls": "高频避雷",
+    "quiz": "互动自测",
+    "faq": "常见 FAQ"
+  },
+  "keywords": [
+    "GitHub AI 工作台",
+    "开源项目体检",
+    "供应链安全审计",
+    "git restore 无损恢复",
+    "gh CLI 教学",
+    "AI Agent Skill",
+    "Pull Request 审查",
+    "GitHub Actions SHA 固定"
+  ],
+  "takeaways": [
+    "连线阶段优先使用 GitHub CLI（gh）配合浏览器设备码授权，并设置 noreply 隐私邮箱，避免个人真实邮箱永久留在公开提交历史中。",
+    "寻宝阶段舍弃容易因改版失效的 Trending 网页正则爬虫，改走 gh CLI 与官方 GitHub Search REST API 获取结构化星数、Fork 与许可字段。",
+    "单纯把陌生项目放进普通文件夹（例如 ~/github-sandbox/）并不等于系统级沙盒；恶意 postinstall 或 setup.py 仍可读取同账号凭据，因此必须先跑静态扫描。",
+    "实测显示，一个在星数与许可字段拿 100 分的包仍可能在 postinstall 与 setup.js 藏有敏感路径读取，证明前置静态审计不可省略。",
+    "回退历史禁用 git reset --hard；跨设备与多 Agent（Antigravity、Claude Code、Codex）协作统一走私有仓库、独立分支与 PR 人工审批。"
+  ],
+  "sections": [
+    {
+      "id": "setup-and-privacy",
+      "heading": "一、零门槛连线：git、gh 授权与 noreply 隐私邮箱",
+      "paragraphs": [
+        "过去新手被 GitHub 劝退的主要原因，是需要同时理解 SSH 密钥、终端命令与复杂的报错信息。如今只要用一句话让 AI 检查本机是否已经安装 git 与官方工具 gh，再通过浏览器设备码完成授权，就能跳过绝大多数环境配置摩擦。",
+        "不过，便利不等于交出控制权。当 AI 协助安装系统软件或打开浏览器授权页时，用户必须坚持由自己核对权限范围并亲手点击确认；同时应立即检查 git config --global user.email，把提交署名切换成 GitHub Settings 中提供的 noreply 隐私邮箱。一旦真实邮箱写进公开仓库的提交历史，日后即使修改配置，旧记录仍会停留在历史与别人克隆的副本里。",
+        "对于完全不熟悉命令的用户，可以先用自然语言请 AI 完成只读盘点：「先检查这台电脑有没有安装 git 和 gh，缺少什么列清单等我同意，不要直接安装。」这个习惯既能保护电脑环境，也能在以后操作陌生项目时建立最基本的授权边界。如果还没有注册 GitHub 账号，也建议顺手开启双重验证（2FA），降低账号被接管后遭恶意推送代码的风险。"
+      ],
+      "bullets": [
+        "macOS 建议通过 xcode-select --install 与 brew install gh 获取官方安装包；Windows 可用 winget install --id Git.Git -e 与 GitHub.cli。",
+        "授权命令采用 gh auth login --hostname github.com --git-protocol https --web，由用户亲自输入一次性验证码。",
+        "确认 user.email 设为 <id>+<name>@users.noreply.github.com，防止公开 Commit 暴露个人邮箱。",
+        "如果暂时不想注册账号，仍可以通过公开网页搜索与浏览源码评估项目，不必为了初次体验强行登录。"
+      ],
+      "callout_title": "权限最小化原则",
+      "callout_body": "不要把个人访问令牌（PAT）或密码贴进对话框让 AI 代填，也不要在未确认用途前给后台任务开启无限制完全访问权限。"
+    },
+    {
+      "id": "treasure-map-audit",
+      "heading": "二、升级版藏宝图：API 寻宝与 6 维度体检实测",
+      "paragraphs": [
+        "社区里常见的「每日 GitHub 寻宝脚本」往往直接抓取 Trending 网页 HTML 并用正则表达式切标题，只要官方改动一个样式类名就会静默返回空列表。更稳健的做法是优先调用 gh search repos，并在未登录或缺少 gh 时自动退回公开 GitHub Search REST API，直接拿到星数、Fork 数、最近推送时间、未关闭 Issue 与 SPDX 许可等结构化数据。",
+        "然而只看星数很容易踩雷。短时间爆红的项目可能夹带刷星灌水、缺少商业许可证，甚至在看起来完全合法的外表下暗藏恶意安装钩子。下面的 Python 3.12 示例来自本专区实测文件 examples/github_repo_auditor.py，直接在临时目录里模拟三种典型项目：正常 MIT 命令行工具、元数据满分却暗藏 postinstall 读取 SSH 密钥路径的可疑包，以及刚创建几天却暴涨星数且无许可的项目。",
+        "从下方实际输出可以看到关键落差：第二个样本 suspicious_postinstall_exfil 在星数、活跃度与 MIT 许可上拿到 100 分，但静态审计仍将它判定为 BLOCK，精准拦截 NPM_LIFECYCLE_SCRIPT 与 SENSITIVE_CREDENTIAL_PATH。这说明「先看口碑，再做静态扫描，最后才装依赖」三步缺一不可，尤其是在交给 AI 自动执行安装命令的工作流里。"
+      ],
+      "bullets": [
+        "维度一（真实口碑）：对比 stars 与 forks、open_issues 比例；新建两周内破两百星却几乎没有 Fork 的项目标记异常。",
+        "维度二（维护活跃度）：检查 pushed_at；超过 180 天未更新的项目可能存在未修复的兼容性或安全漏洞。",
+        "维度三（许可证）：MIT、Apache-2.0 与 BSD 商用弹性更高；missing_license 代表默认保留所有权利，不要直接塞进商业产品。",
+        "维度四至六（Issue 记录、文档完整度与安装前静态扫描）：查看是否有人报告恶意行为，并在安装前检查远程管道与生命周期脚本。"
+      ],
+      "code_title": "examples/github_repo_auditor.py（6 维度体检＋前置静态审计）",
+      "code_snippet": "from datetime import date\nfrom pathlib import Path\nimport tempfile\n# 加载 skills/github-ai-workbench/scripts/github_radar_audit.py\nfrom examples.github_repo_auditor import run_demo_suite\n\nfor item in run_demo_suite(today=date(2026, 12, 24)):\n    print(\n        f\"[{item['verdict']:5s}] {item['label']:28s} \"\n        f\"score={item['health_score']:3d} block={item['block_count']} warn={item['warn_count']}\"\n    )",
+      "code_output": "=== GitHub Repo 6-Dim Health & Pre-Install Static Audit (2026-12-24) ===\n[PASS ] clean_mit_cli                score=100 block=0 warn=0 flags=none rules=none\n[BLOCK] suspicious_postinstall_exfil score=100 block=1 warn=1 flags=none rules=NPM_LIFECYCLE_SCRIPT,SENSITIVE_CREDENTIAL_PATH\n[WARN ] star_farmed_no_license       score= 45 block=0 warn=3 flags=missing_license,star_spike_low_forks rules=SETUP_PY_SIDE_EFFECT,UNPINNED_GHA_TAG"
+    },
+    {
+      "id": "true-sandbox-vs-living-pdf",
+      "heading": "三、诚实面对安全边界：文件夹不是真沙盒，也不盲拖活体 PDF",
+      "paragraphs": [
+        "不少面向普通用户的教程会说：「只要建一个叫试验田的文件夹，所有陌生项目都在里面试跑，就不会弄坏电脑。」这句话只说对了一半。独立文件夹确实能防止 AI 不小心覆盖桌面的汇报或正式项目，但它与你的主目录位于完全相同的系统用户权限下。只要你在里面执行 npm install、pip install 或任何安装脚本，包自带的 postinstall 与 setup.py 就能直接读取 ~/.ssh、~/.aws/credentials、浏览器凭据与环境变量。",
+        "同样值得警惕的是近期流行的「活体 PDF」分发方式：把给人看的排版简报与给 AI 执行的安装指令和代码全文塞进同一份 PDF，再让用户拖进对话框说一句「启动」。即使善意作者附带了校验值与声明，这种设计在机制上仍然高度接近间接提示词注入（Indirect Prompt Injection）。一旦观众养成「把外部文件拖进高权限 Agent 直接照跑」的习惯，恶意分子只需仿造一份排版精致的免费教程 PDF，就可能诱导 Agent 在后台窃取密钥。",
+        "因此，紫枫实战专区采用三层防御设计：第一，所有 AI 技能统一改用公开且有版本历史的 GitHub MIT 仓库分发，安装前可以先看原文与提交记录；第二，试跑陌生工具前必须执行 github_radar_audit.py audit --strict，遇到 WARN 逐行查看、遇到 BLOCK 立即停手；第三，Node.js 可先加 --ignore-scripts，而真正来源不明或需要高权限的项目，则放进 Docker 容器、devcontainer 或一次性虚拟机里验证。"
+      ],
+      "bullets": [
+        "心理隔离与系统隔离：~/github-sandbox/ 只防止误改正式文件，不防恶意安装脚本读取凭据。",
+        "防御第一线：浅克隆（--depth 1）后立即跑静态扫描，未查看安装脚本前绝不执行 pip 或 npm install。",
+        "防御第二线：Python 使用项目独立 .venv 或 uv 隔离依赖；Node.js 先用 npm install --ignore-scripts 降低自动执行风险。",
+        "防御第三线：遇到可疑依赖或二进制文件，改用容器或独立虚拟机，并坚持只从官方 Releases 页面下载安装包。"
+      ],
+      "callout_title": "为什么不提供自动启动的活体 PDF？",
+      "callout_body": "方便不应该建立在削弱安全直觉之上。公开 GitHub 仓库虽然多了一次粘贴网址的动作，却换来完整的可读性、Diff 历史与可复现的审计记录。"
+    },
+    {
+      "id": "time-door-git",
+      "heading": "四、时间门升级：无损 Git 存档、差异查看与平行分支",
+      "paragraphs": [
+        "当你开始放手让 AI 一次重构几十个文件或整理整套笔记库时，版本控制就不再是工程师专利，而是最低成本的保险丝。给文件夹装上 Git 时间门的第一步不是急着 commit，而是先写好 .gitignore：把 .env、API 密钥、认证文件、.venv/、node_modules/ 以及动辄数百 MB 的原始视频缓存挡在版本历史之外。机密一旦进入 Git 对象库，即使下一次删除文件，历史里仍能翻出完整明文。",
+        "日常使用时，要求 AI 遵守「动手前先存档、验证后再存档」的双重节点，并用简短清晰的中文说明本次修改目的。如果改完觉得方向不对或 AI 删错段落，千万不要随手执行 git reset --hard；那会直接丢掉后面的实验记录，让你连「刚刚写到一半的好点子」都找不回来。正确做法是先用 git log --oneline 定位目标节点，再使用 git restore --source=<commit> -- <路径> 把文件内容拉回旧版，并立刻创建一笔新的恢复 Commit。",
+        "如果打算大胆尝试全新布局或重构，请先开一条平行实验分支（git switch -c exp-layout），在分支里反复调整与跑测试。确认满意且全部校验通过后再切回主线合并；如果实验失败，只需丢弃实验分支即可，主线文件从头到尾不受影响。查看变更时，先让 AI 用 git diff --stat 列出变动文件，再用大白话总结新增与删除重点，大幅降低阅读负担。"
+      ],
+      "bullets": [
+        "先排雷再存档：init 后立刻创建 .gitignore，确认 git status 里没有出现 .env、密钥或大型视频原文件。",
+        "无损恢复公式：git restore --source=<hash> -- <path> 后再 commit 一笔恢复记录，完整保留随时反悔的弹性。",
+        "平行实验保护主线：超过 3 个文件的重构统一先开新分支，避免半成品污染随时要发布的 main 分支。",
+        "白话差异摘要：让 AI 先概括每个文件改动的目的与风险，而不是整屏贴出几百行原始 diff。"
+      ]
+    },
+    {
+      "id": "anywhere-door-multi-agent",
+      "heading": "五、任意门与工程收敛：私有仓库、PR 审查与 CI 固定",
+      "paragraphs": [
+        "把本地时间门推上 GitHub 私有仓库（gh repo create --private --source . --push）之后，它就同时扮演云端备份与多设备协作桌的角色。在家里的台式机写到一半、出门换笔记本继续、甚至用手机派发云端任务，只要遵守「开工先 git pull --ff-only、收工再 commit 与 push」，就能彻底告别「最终版_v2_真的最终版」的文件混乱。",
+        "当你同时使用 Antigravity、Claude Code 与 Codex 等多个 AI 工具协作同一个项目时，最常见的问题是两个 Agent 同时改写 main 分支导致冲突或彼此覆盖。正确解法是落实单一写入者纪律：每个任务开一条独立分支，完成并跑过测试后统一创建 Pull Request（gh pr create --fill），交由人类像主编审稿一样查看红绿差异与自动化验证结果，确认无误再点击合并。这样一来，AI 负责高效产出候选版本，最终拍板权始终留在你手上。",
+        "最后，只要仓库开始引入 GitHub Actions 自动化构建或部署，就必须补上供应链最后一块拼图：所有第三方 Action 一律固定完整的 40 位 Commit SHA（后面注释版本号便于识别），避免上游维护者账号被盗或移动标签遭替换；同时明确声明最小 permissions（例如 contents: read）与 timeout-minutes 上限。当这些工程习惯与自然语言入口结合，你就能兼顾一句话启动的轻松与正式团队级的稳定性。"
+      ],
+      "bullets": [
+        "默认私有：除非明确决定开源并确认已清除敏感信息，统一用 --private 创建远程仓库。",
+        "多 Agent 单一写入者：禁止多个 AI 同时直推 main；以独立分支配合 PR 作为唯一合并入口。",
+        "CI 供应链锁定：uses: actions/checkout@<40-char-sha> # v7.0.1，并限制 permissions 与 timeout-minutes。",
+        "遇冲突必停手：两边同时修改同一段文字时，必须列出两侧差异由用户裁决，禁止 AI 静默覆盖。"
+      ],
+      "callout_title": "从工具使用者走向系统拥有者",
+      "callout_body": "好的工作台不靠记忆力撑住，而靠默认值、静态检查与自动化测试把错误挡在合并之前。"
+    }
+  ],
+  "diagram_caption": "图 1：GitHub AI 工作台五阶段安全管线——先用 API 与 6 维度过滤开源项目，经前置静态审计与隔离试跑确认无误后，再通过 Git 无损存档与多 Agent PR 审查收敛。",
+  "diagram_svg": "<svg viewBox=\"0 0 760 285\" role=\"img\" aria-label=\"GitHub AI 工作台五阶段安全管线图：依次为连线授权、6 维度寻宝、静态审计与隔离试跑、Git 无损时间门、私有仓库与多 Agent PR 审查\">\n  <rect x=\"0\" y=\"0\" width=\"760\" height=\"285\" rx=\"8\" fill=\"#f6f4ef\" stroke=\"#dcd5c7\" stroke-width=\"1.5\"/>\n  <text x=\"28\" y=\"34\" font-size=\"15\" font-weight=\"700\" fill=\"#1c1917\">GitHub AI 工作台：五阶段安全管线（零门槛入口 × 工程级护栏）</text>\n  <text x=\"28\" y=\"54\" font-size=\"11\" fill=\"#57534e\">每个阶段都先确认权限边界，通过检查才进入下一步，杜绝盲装依赖与历史损坏</text>\n  <g font-family=\"sans-serif\">\n    <rect x=\"24\" y=\"78\" width=\"128\" height=\"118\" rx=\"6\" fill=\"#ffffff\" stroke=\"#146c35\" stroke-width=\"1.5\"/>\n    <text x=\"36\" y=\"100\" font-size=\"11\" font-weight=\"700\" fill=\"#146c35\">01 连线授权</text>\n    <text x=\"36\" y=\"122\" font-size=\"12\" font-weight=\"700\" fill=\"#1c1917\">git + gh CLI</text>\n    <text x=\"36\" y=\"143\" font-size=\"10.5\" fill=\"#57534e\">浏览器设备码登录</text>\n    <text x=\"36\" y=\"161\" font-size=\"10.5\" fill=\"#57534e\">noreply 隐私邮箱</text>\n    <text x=\"36\" y=\"179\" font-size=\"10.5\" fill=\"#57534e\">开启账号 2FA</text>\n    <line x1=\"152\" y1=\"137\" x2=\"168\" y2=\"137\" stroke=\"#146c35\" stroke-width=\"2\"/>\n    <polygon points=\"168,132 177,137 168,142\" fill=\"#146c35\"/>\n    <rect x=\"177\" y=\"78\" width=\"128\" height=\"118\" rx=\"6\" fill=\"#ffffff\" stroke=\"#146c35\" stroke-width=\"1.5\"/>\n    <text x=\"189\" y=\"100\" font-size=\"11\" font-weight=\"700\" fill=\"#146c35\">02 API 寻宝</text>\n    <text x=\"189\" y=\"122\" font-size=\"12\" font-weight=\"700\" fill=\"#1c1917\">6 维度体检</text>\n    <text x=\"189\" y=\"143\" font-size=\"10.5\" fill=\"#57534e\">REST API 免爬虫</text>\n    <text x=\"189\" y=\"161\" font-size=\"10.5\" fill=\"#57534e\">Fork/星数异常比</text>\n    <text x=\"189\" y=\"179\" font-size=\"10.5\" fill=\"#57534e\">许可与停更检查</text>\n    <line x1=\"305\" y1=\"137\" x2=\"321\" y2=\"137\" stroke=\"#b45309\" stroke-width=\"2\"/>\n    <polygon points=\"321,132 330,137 321,142\" fill=\"#b45309\"/>\n    <rect x=\"330\" y=\"78\" width=\"136\" height=\"118\" rx=\"6\" fill=\"#fff7ed\" stroke=\"#b45309\" stroke-width=\"2\"/>\n    <text x=\"342\" y=\"100\" font-size=\"11\" font-weight=\"700\" fill=\"#b45309\">03 前置静态审计</text>\n    <text x=\"342\" y=\"122\" font-size=\"12\" font-weight=\"700\" fill=\"#1c1917\">Audit Before Run</text>\n    <text x=\"342\" y=\"143\" font-size=\"10.5\" fill=\"#57534e\">拦截 curl 管道直跑</text>\n    <text x=\"342\" y=\"161\" font-size=\"10.5\" fill=\"#57534e\">拦截敏感凭据路径</text>\n    <text x=\"342\" y=\"179\" font-size=\"10.5\" fill=\"#b91c1c\">BLOCK 即刻中止</text>\n    <line x1=\"466\" y1=\"137\" x2=\"482\" y2=\"137\" stroke=\"#146c35\" stroke-width=\"2\"/>\n    <polygon points=\"482,132 491,137 482,142\" fill=\"#146c35\"/>\n    <rect x=\"491\" y=\"78\" width=\"120\" height=\"118\" rx=\"6\" fill=\"#ffffff\" stroke=\"#146c35\" stroke-width=\"1.5\"/>\n    <text x=\"503\" y=\"100\" font-size=\"11\" font-weight=\"700\" fill=\"#146c35\">04 时间门</text>\n    <text x=\"503\" y=\"122\" font-size=\"12\" font-weight=\"700\" fill=\"#1c1917\">无损 Git 存档</text>\n    <text x=\"503\" y=\"143\" font-size=\"10.5\" fill=\"#57534e\">.gitignore 挡机密</text>\n    <text x=\"503\" y=\"161\" font-size=\"10.5\" fill=\"#57534e\">restore --source=</text>\n    <text x=\"503\" y=\"179\" font-size=\"10.5\" fill=\"#57534e\">平行分支做实验</text>\n    <line x1=\"611\" y1=\"137\" x2=\"625\" y2=\"137\" stroke=\"#146c35\" stroke-width=\"2\"/>\n    <polygon points=\"625,132 634,137 625,142\" fill=\"#146c35\"/>\n    <rect x=\"634\" y=\"78\" width=\"104\" height=\"118\" rx=\"6\" fill=\"#eef8f1\" stroke=\"#166534\" stroke-width=\"1.5\"/>\n    <text x=\"644\" y=\"100\" font-size=\"11\" font-weight=\"700\" fill=\"#166534\">05 任意门</text>\n    <text x=\"644\" y=\"122\" font-size=\"12\" font-weight=\"700\" fill=\"#1c1917\">私有仓 PR</text>\n    <text x=\"644\" y=\"143\" font-size=\"10.5\" fill=\"#57534e\">单一写入者分支</text>\n    <text x=\"644\" y=\"161\" font-size=\"10.5\" fill=\"#57534e\">人工审批差异</text>\n    <text x=\"644\" y=\"179\" font-size=\"10.5\" fill=\"#57534e\">CI 固定 40 位</text>\n    <rect x=\"24\" y=\"214\" width=\"714\" height=\"48\" rx=\"5\" fill=\"#161922\"/>\n    <text x=\"42\" y=\"243\" font-size=\"11.5\" font-weight=\"600\" fill=\"#e6edf3\">安全底线：普通文件夹 ≠ 容器沙盒 ｜ 高风险依赖进 Docker/VM ｜ 拒绝盲拖外部活体 PDF 直接执行</text>\n  </g>\n</svg>",
+  "comparison_table": {
+    "caption": "表 1：开源项目 6 维度体检与前置静态审计判断标准",
+    "headers": [
+      "检查维度",
+      "安全信号（PASS）",
+      "警示信号（WARN / 人工复核）",
+      "高风险信号（BLOCK / 停止）"
+    ],
+    "rows": [
+      [
+        "星数与 Fork 比例",
+        "星数与 Fork/Issue 互动自然增长",
+        "新建两周内破 200 星但 Fork 比低于 1.5%",
+        "明显刷星灌水且 README 空洞无实测"
+      ],
+      [
+        "维护活跃度",
+        "最近 180 天内有实质修复与发版",
+        "超过 180 天未更新，需检查兼容性",
+        "长期停更且存在未修复高危 CVE"
+      ],
+      [
+        "许可证（SPDX）",
+        "MIT、Apache-2.0、BSD 等明确宽松许可",
+        "GPL / AGPL 需留意传染性商用义务",
+        "无许可却要打包进商业产品或付费服务"
+      ],
+      [
+        "安装脚本与依赖",
+        "纯标准库或透明锁定版本且无自动钩子",
+        "含 postinstall / setup.py 调用子进程",
+        "curl/wget 管道直跑 Shell 或解码 eval"
+      ],
+      [
+        "凭据与数据流向",
+        "离线运行，或清楚说明官方 API 端点",
+        "要求填写第三方密钥且缺乏数据说明",
+        "硬编码读取 ~/.ssh、.aws、.gemini 或 .npmrc"
+      ],
+      [
+        "CI 与供应链",
+        "GitHub Actions 固定 40 位 SHA 与最小权限",
+        "使用 mutable tag（如 @v4 / @main）",
+        "以高权限 Token 执行未审查外部脚本"
+      ]
+    ]
+  },
+  "roadmap_table": {
+    "caption": "表 2：30 分钟建立个人 GitHub AI 工作台四阶段路线",
+    "headers": [
+      "阶段",
+      "时间预算",
+      "完成动作",
+      "验收门槛"
+    ],
+    "rows": [
+      [
+        "第 1 阶段：连线",
+        "5 分钟",
+        "安装 git / gh、浏览器设备码登录、设 noreply 邮箱与 2FA",
+        "gh auth status 显示已登录且邮箱不含真实私邮"
+      ],
+      [
+        "第 2 阶段：寻宝与审计",
+        "10 分钟",
+        "安装 github-ai-workbench 技能，跑 radar 并对候选跑 audit",
+        "能读懂 PASS / WARN / BLOCK 报告并拒绝高风险项目"
+      ],
+      [
+        "第 3 阶段：装时间门",
+        "8 分钟",
+        "给笔记或工具文件夹补 .gitignore、初始化 Git 与首次存档",
+        "实际练习一次 git restore --source= 无损恢复并保留历史"
+      ],
+      [
+        "第 4 阶段：开任意门",
+        "7 分钟",
+        "创建 --private 仓库并完成首笔独立分支 Pull Request",
+        "在 GitHub 查看红绿差异后成功合并，CI 通过且无泄密"
+      ]
+    ]
+  },
+  "pitfalls": [
+    {
+      "title": "陷阱 1：以为建了试验田文件夹就不会泄露密钥",
+      "symptom": "在 ~/github-sandbox/ 直接执行陌生项目的 npm install，以为跟正式项目分开就很安全。",
+      "root_cause_and_fix": "同一系统用户下的文件夹没有 OS 权限隔离，恶意安装钩子仍能读取 ~/.ssh 与环境变量。正确做法是先跑静态扫描并配合 --ignore-scripts，高风险项目改用容器或虚拟机。"
+    },
+    {
+      "title": "陷阱 2：盲目把外部活体 PDF 拖进 Agent 说「启动」",
+      "symptom": "看到网上流传「单份 PDF 拖进对话框自动安装全套工具」，直接交给拥有写文件与终端权限的 Agent 执行。",
+      "root_cause_and_fix": "把指令埋入 PDF 小字并要求自动写文件执行，与间接提示词注入如出一辙。应改从可逐行审查的公开 GitHub 仓库下载，并由人工确认每个安装动作。"
+    },
+    {
+      "title": "陷阱 3：用 git reset --hard 撤销 AI 修改",
+      "symptom": "觉得 AI 这次改得不好，直接下 git reset --hard HEAD~3，结果把前两次写好的有效草稿一起清空。",
+      "root_cause_and_fix": "硬重置会丢掉可回退的分支指针。应先用 git log 确认目标版本，改以 git restore --source=<hash> -- <path> 拉回内容，再另外创建一笔恢复 Commit 保存完整历史。"
+    },
+    {
+      "title": "陷阱 4：多个 AI Agent 同时直接推送到 main",
+      "symptom": "一边用 Claude Code 改功能，一边用 Codex 调排版，收工推上远程时频频冲突甚至互盖修改。",
+      "root_cause_and_fix": "严格落实单一写入者原则：每个任务与 Agent 各自使用独立分支，完成后统一通过 Pull Request 查看差异与测试结果，再由用户决定合并顺序。"
+    }
+  ],
+  "quiz": [
+    {
+      "question": "某个开源工具在 GitHub 上有 4,000 颗星、MIT 许可且昨天刚更新，但执行 github_radar_audit.py audit 时报告 BLOCK（发现 postinstall 与 ~/.ssh/id_rsa），正确做法是什么？",
+      "options": [
+        "星数很高应该只是误报，直接照装到 ~/github-sandbox/ 试跑",
+        "立即中止安装，先查看对应文件与行号确认风险，绝不交给同权限环境自动执行",
+        "先关闭杀毒软件再重跑安装脚本，避免拦截"
+      ],
+      "answer_index": 1,
+      "explanation": "正如本手册实测案例 suspicious_postinstall_exfil 所示，高星数与 MIT 许可无法保证安装钩子安全；命中敏感凭据路径必须立即中止并人工核查。"
+    },
+    {
+      "question": "为什么在设置 GitHub 公开提交署名时，建议使用 noreply 隐私邮箱？",
+      "options": [
+        "noreply 邮箱能加快 git push 上传速度",
+        "避免个人真实邮箱被永久写进公开 Commit 历史，降低钓鱼与信息泄露风险",
+        "没有设置 noreply 邮箱就不能创建私有仓库"
+      ],
+      "answer_index": 1,
+      "explanation": "Git 历史属于永久记录，一旦公开推送，真实邮箱就可能被爬虫长期收集；使用 GitHub noreply 邮箱可保留贡献归属同时隐藏个人邮址。"
+    },
+    {
+      "question": "当你想退回昨天下午某一版文稿，又不想失去今天做的其他实验记录，应该要求 AI 使用哪种方式？",
+      "options": [
+        "执行 git reset --hard 直接把历史砍回昨天",
+        "直接删除整个文件夹并重新建立空项目",
+        "使用 git restore --source=<昨天 commit> -- <文件> 恢复内容，并另存一笔新 Commit"
+      ],
+      "answer_index": 2,
+      "explanation": "git restore --source= 配合新 Commit 能让文件恢复旧版，同时完整保留所有历史记录，以后想反悔也找得回来。"
+    },
+    {
+      "question": "关于把外部「活体 PDF」直接拖进具备本地读写与终端权限的 AI Agent，下列哪项判断最正确？",
+      "options": [
+        "PDF 属于纯文档格式，完全不会影响 AI Agent 的行为",
+        "把隐藏指令与代码塞入外部 PDF 诱导 Agent 执行，高度近似间接提示词注入风险，应优先改读公开 GitHub 仓库",
+        "只要文件排版精致且附有感谢信，就不需要检查安全性"
+      ],
+      "answer_index": 1,
+      "explanation": "对具备工具执行能力的 Agent 来说，PDF 文本层也是不可信输入；改用可逐行审查且带版本历史的公开仓库才能守住供应链安全。"
+    },
+    {
+      "question": "在 GitHub Actions 自动化工作流中引用第三方 Action 时，下列哪种写法最符合供应链安全规范？",
+      "options": [
+        "uses: actions/checkout@main（随时追踪最新版）",
+        "uses: actions/checkout@v4（只写主版本号）",
+        "uses: actions/checkout@<完整 40 位 Commit SHA> # v7.0.1（搭配最小 permissions）"
+      ],
+      "answer_index": 2,
+      "explanation": "分支名与版本标签可以被上游重新指向恶意代码；唯有完整 40 位 Commit SHA 能确保每次构建执行的内容不可篡改。"
+    }
+  ],
+  "faqs": [
+    {
+      "question": "一定要会写 Python 才能用这套 GitHub 工作台吗？",
+      "answer": "不用。日常操作全部都能用 /learn/zh-cn/github/ 上的自然语言指令卡驱动；附带的 Python 脚本只用标准库，只在你需要自动化寻宝与安装前扫描时提供客观证据。"
+    },
+    {
+      "question": "为什么没有直接用网页爬虫抓 GitHub Trending 当作寻宝雷达？",
+      "answer": "GitHub Trending 没有正式公开 API，用正则表达式硬切 HTML 只要改版就会失效，而且缺乏明确的许可与 Fork 字段。改用 gh CLI 与官方 Search REST API 更加稳定。"
+    },
+    {
+      "question": "如果 audit 报告返回 WARN，是不是代表绝对不能装？",
+      "answer": "不一定。WARN 代表检测到需要人工复核的结构（比如正常的 npm prepare 构建脚本或未固定 SHA 的 CI 文件）。打开对应文件与行号确认行为合理后，再决定是否继续。"
+    },
+    {
+      "question": "这套流程可以同时配合 Antigravity、Claude Code 与 Codex 吗？",
+      "answer": "可以。本专区提供的 github-ai-workbench 技能采用通用 YAML frontmatter 与 Markdown 分册，三个工具都能直接读取；只要落实独立分支与 PR 审查，就能稳定协作。"
+    },
+    {
+      "question": "未来 AI 实战工具专区还会新增什么主题？",
+      "answer": "GitHub 专区是 /learn/ 的首发专题，接下来会根据实际踩坑与读者需求，沿用同样「一句自然语言入口＋工程级安全底线」结构推出 Obsidian 知识库、本地模型与自动化工作流专区。"
+    }
+  ],
+  "further_reading": [
+    {
+      "title": "返回 GitHub AI 实战专区总览（/learn/zh-cn/github/）",
+      "url": "https://ai-purplemaple.com/learn/zh-cn/github/",
+      "note": "直接复制 6 张自然语言指令卡与三平台 Skill 安装语句"
+    },
+    {
+      "title": "github-ai-workbench MIT 开源技能源码",
+      "url": "https://github.com/tbpfs/learning/tree/main/skills/github-ai-workbench",
+      "note": "逐行审查 SKILL.md、3 份实战分册与 github_radar_audit.py"
+    },
+    {
+      "title": "AI 工程师实战指南 Ch.07：Prompt Injection 与 HITL 防御",
+      "url": "https://ai-purplemaple.com/learn/zh-cn/books/ai-engineering/ch07.html",
+      "note": "深入理解间接提示词注入、权限最小化与人工审批设计"
+    },
+    {
+      "title": "AI 工程师实战指南 Ch.09：规格驱动开发与自动化门禁",
+      "url": "https://ai-purplemaple.com/learn/zh-cn/books/ai-engineering/ch09.html",
+      "note": "把人工叮嘱转成可复现的 CI 验证与合并门槛"
+    },
+    {
+      "title": "AI 生成代码审查与多文件调试面试实战（EP.03）",
+      "url": "https://ai-purplemaple.com/learn/zh-cn/guides/code-review-ai-debugging-interview.html",
+      "note": "延伸学习如何高效审查 AI 提交的 Pull Request 隐蔽漏洞"
+    },
+    {
+      "title": "主站工程专栏：Cloud Run .dockerignore 与缓存治理复盘",
+      "url": "https://ai-purplemaple.com/articles/cloud-run-dockerignore-cloudflare-caching.html",
+      "note": "实战案例展示如何阻挡机密与非部署文件进入正式镜像"
+    }
+  ],
+  "software_tool": {
+    "name": "github-ai-workbench",
+    "description": "紫枫原创 MIT 许可 AI 技能：支持 Antigravity、Claude Code 与 Codex，内含 3 份精简分册与零依赖 Python 3.10+ 寻宝雷达与前置静态供应链审计脚本 github_radar_audit.py。",
+    "code_repository": "https://github.com/tbpfs/learning/tree/main/skills/github-ai-workbench",
+    "programming_language": "Python",
+    "license_url": "https://opensource.org/licenses/MIT",
+    "version": "1.0.0",
+    "install_command": "python3 skills/github-ai-workbench/scripts/github_radar_audit.py audit ~/github-sandbox/<repo> --strict",
+    "heading": "配套 MIT 开源技能：github-ai-workbench（寻宝雷达 × 前置静态审计）",
+    "cta_label": "前往 GitHub 审查源码与安装说明 ↗"
+  }
+}

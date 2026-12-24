@@ -1,0 +1,362 @@
+{
+  "slug": "ai-agent-playbook",
+  "locale": "en",
+  "status": "published",
+  "badge": "GitHub Playbook 01",
+  "category_label": "AI Workbench & Supply-Chain Safety",
+  "seo_title": "GitHub AI Agent Playbook: Audit, Git & PR Safety | PM",
+  "title": "GitHub AI Workbench Playbook: Setup, OSS Audits, Real Sandboxes & Multi-Agent PRs",
+  "short_title": "GitHub AI Workbench Playbook",
+  "description": "Build a safe GitHub workbench for Antigravity, Claude Code, and Codex: gh OAuth privacy, 6-dim repo audits, pre-install scans, lossless Git, and PR gates.",
+  "subtitle": "",
+  "summary": "Want to drive GitHub in plain language with AI agents without falling for star-farmed repos, malicious install hooks, or destructive rewrites? This playbook pairs a zero-jargon one-sentence entry flow with engineering-grade supply-chain hygiene: privacy-safe gh setup, API-based repo discovery, pre-install static auditing, non-destructive Git rollbacks, and multi-agent Pull Request reviews backed by verified Python 3.12 test fixtures.",
+  "aeo_capsule": "A safe AI-era GitHub workbench follows five gates: authenticate via gh CLI with a noreply email, score candidates across six API fields, run static supply-chain audits before installing code, roll back non-destructively with git restore --source=, and coordinate agents through private repos and Pull Requests.",
+  "date_published": "2026-12-24",
+  "date_modified": "2026-12-24",
+  "reading_minutes": 11,
+  "audience": "Creators, solo builders, and software engineers using Antigravity, Claude Code, or Codex who want approachable GitHub workflows backed by verifiable security gates",
+  "quiz_intro": "These five scenario questions test privacy setup, star-spike detection, pre-install static auditing, lossless Git recovery, and CI pinning. Click any option to reveal the explanation locally.",
+  "section_headings": {
+    "diagram": "Five-Stage GitHub AI Workbench Safety Pipeline",
+    "comparison": "Six-Dimension Open-Source Audit Risk Matrix",
+    "roadmap": "30-Minute Four-Stage Workbench Rollout",
+    "pitfalls": "Common Failure Modes & Supply-Chain Safeguards",
+    "quiz": "Interactive Scenario Check",
+    "faq": "Frequently Asked Questions"
+  },
+  "nav_labels": {
+    "takeaways": "Key Points",
+    "diagram": "Pipeline",
+    "matrix": "Risk Matrix",
+    "roadmap": "Rollout",
+    "pitfalls": "Pitfalls",
+    "quiz": "Self-Check",
+    "faq": "FAQ"
+  },
+  "keywords": [
+    "GitHub AI Workbench",
+    "Open Source Security Audit",
+    "Supply Chain Scanner",
+    "git restore rollback",
+    "gh CLI setup",
+    "AI Agent Skill",
+    "Pull Request Review",
+    "GitHub Actions SHA Pinning"
+  ],
+  "takeaways": [
+    "Authenticate with GitHub CLI (gh) device OAuth and configure a noreply email so your personal address never enters immutable Git history.",
+    "Replace brittle HTML scraping of the Trending page with gh search repos and automatic fallback to the public GitHub Search REST API.",
+    "A plain folder such as ~/github-sandbox/ prevents accidental edits to work documents, not OS-level credential theft from postinstall or setup.py hooks.",
+    "Live fixtures prove a repository with a perfect 100/100 metadata score can still trigger BLOCK in pre-install static scanning when touching sensitive credential paths.",
+    "Avoid destructive git reset --hard; coordinate Antigravity, Claude Code, and Codex through private repos, single-writer branches, and human-reviewed Pull Requests."
+  ],
+  "sections": [
+    {
+      "id": "setup-and-privacy",
+      "heading": "1. Zero-Friction Setup: git, gh OAuth, and noreply Email Privacy",
+      "paragraphs": [
+        "Historically, beginners bounced off GitHub because getting started required juggling SSH keys, cryptic terminal errors, and unfamiliar Git terminology. Today you can ask an AI agent in plain English to inspect whether git and the official gh CLI are already installed, explain any missing packages, and guide you through browser-based device authorization.",
+        "Convenience should never mean surrendering consent. Whenever an agent proposes installing system tooling or opening an OAuth dialog, read the requested scopes and click approve yourself. Immediately check git config --global user.email and switch to the noreply privacy email provided in your GitHub Settings. Once a personal email is pushed to a public commit, it lives permanently inside Git history and third-party mirrors.",
+        "Start with a read-only prompt: ask the agent to check git and gh versions without installing anything yet, then report what is missing. Turning on two-factor authentication (2FA) at the same time protects your account from unauthorized pushes that could poison repositories or CI workflows. Even before registering an account, you can inspect public repositories and audit their source code read-only."
+      ],
+      "bullets": [
+        "On macOS install git with xcode-select --install and gh via brew install gh; on Windows use winget install --id Git.Git -e and GitHub.cli.",
+        "Authenticate through gh auth login --hostname github.com --git-protocol https --web so you enter the one-time code in your own browser.",
+        "Set git user.email to <id>+<name>@users.noreply.github.com to avoid publishing your private mailbox in commits.",
+        "Never paste personal access tokens (PATs) or passwords into chat prompts for an agent to store or forward."
+      ],
+      "callout_title": "Least-Privilege Consent",
+      "callout_body": "Keep scheduled tasks and coding agents in default sandboxed scopes. Never grant unrestricted host access for a routine repository check or daily summary."
+    },
+    {
+      "id": "treasure-map-audit",
+      "heading": "2. Upgraded Treasure Map: API Discovery & Live 6-Dim Audit Benchmark",
+      "paragraphs": [
+        "Many starter discovery scripts scrape the HTML markup of github.com/trending using fragile regular expressions. Whenever GitHub adjusts a single CSS class, the scraper silently returns empty results. A far sturdier approach queries gh search repos first and falls back to the public GitHub Search REST API when gh is absent, returning structured fields for stars, forks, open issues, push dates, and SPDX license keys without an API key.",
+        "Stars alone are easy to game and blind to supply-chain attacks. The Python 3.12 fixture below mirrors examples/github_repo_auditor.py, evaluating three offline repositories inside a temporary directory: a healthy MIT CLI tool, a repository with spotless metadata hiding a postinstall hook and an SSH key reference, and a four-day-old repo with 3,200 stars, 6 forks, and no license.",
+        "Look closely at the verified stdout below. The suspicious_postinstall_exfil fixture scores 100 on metadata because it carries an MIT license, recent push timestamp, and plausible star ratio, yet the pre-install static audit returns BLOCK on NPM_LIFECYCLE_SCRIPT and SENSITIVE_CREDENTIAL_PATH. That gap proves metadata screening and static pre-install auditing are both mandatory before handing any repository to an install command."
+      ],
+      "bullets": [
+        "Reputation & anomalies: compare stars against forks and open issues; rapid star spikes with under 1.5% fork ratio trigger star_spike_low_forks.",
+        "Maintenance freshness: inspect pushed_at; repositories untouched for over 180 days are flagged as stale_repo for compatibility and security review.",
+        "License hygiene: MIT, Apache-2.0, and BSD are broadly permissive; missing_license defaults to all rights reserved and should never ship inside commercial software.",
+        "Pre-install code scan: check install scripts, lifecycle hooks, credential paths, and unpinned workflow actions before running package managers."
+      ],
+      "code_title": "examples/github_repo_auditor.py (6-Dim Health + Static Pre-Install Audit)",
+      "code_snippet": "from datetime import date\nfrom examples.github_repo_auditor import run_demo_suite\n\nfor item in run_demo_suite(today=date(2026, 12, 24)):\n    print(\n        f\"[{item['verdict']:5s}] {item['label']:28s} \"\n        f\"score={item['health_score']:3d} block={item['block_count']} warn={item['warn_count']}\"\n    )",
+      "code_output": "=== GitHub Repo 6-Dim Health & Pre-Install Static Audit (2026-12-24) ===\n[PASS ] clean_mit_cli                score=100 block=0 warn=0 flags=none rules=none\n[BLOCK] suspicious_postinstall_exfil score=100 block=1 warn=1 flags=none rules=NPM_LIFECYCLE_SCRIPT,SENSITIVE_CREDENTIAL_PATH\n[WARN ] star_farmed_no_license       score= 45 block=0 warn=3 flags=missing_license,star_spike_low_forks rules=SETUP_PY_SIDE_EFFECT,UNPINNED_GHA_TAG"
+    },
+    {
+      "id": "true-sandbox-vs-living-pdf",
+      "heading": "3. Honest Sandbox Boundaries: Folders Are Not Isolation, and Skip Blind Living PDFs",
+      "paragraphs": [
+        "Beginner guides often promise that cloning unfamiliar tools into a dedicated folder keeps your computer safe. That statement only solves accidental file overwrites. A folder under your regular OS user shares the exact same file permissions as your SSH keys, cloud credentials, browser sessions, and environment variables. The moment you execute npm install or pip install, a malicious postinstall script or Python setup.py can silently read those secrets.",
+        "A second growing blind spot is distributing skills as auto-executing 'Living PDF' bundles, where human-readable slides sit in front of tiny embedded instructions telling an agent to write files and run commands. Even when created in good faith with checksums, training users to drag external PDFs into high-privilege coding agents mirrors the exact mechanics of indirect prompt injection. Attackers only need to mimic the layout to turn a free tutorial into a credential-stealing lure.",
+        "That is why this track enforces three explicit layers of defense. First, distribute agent skills exclusively as readable, versioned MIT GitHub repositories so anyone can inspect diffs before installation. Second, shallow-clone (--depth 1) into ~/github-sandbox/ and run github_radar_audit.py audit --strict before any package manager executes. Third, isolate Python with project-local .venv or uv environments, pass --ignore-scripts on initial Node installs, and test truly untrusted software inside Docker containers, devcontainers, or disposable virtual machines."
+      ],
+      "bullets": [
+        "Workspace vs. boundary: ~/github-sandbox/ protects unrelated documents, not OS credentials or environment secrets.",
+        "Gate 1 (Static scan): run github_radar_audit.py audit --strict immediately after cloning and stop on any BLOCK verdict.",
+        "Gate 2 (Package hygiene): isolate Python dependencies inside .venv/uv and inspect Node lifecycle hooks with --ignore-scripts first.",
+        "Gate 3 (True isolation): use containers or VMs for opaque binaries, and download installers strictly from official GitHub Releases."
+      ],
+      "callout_title": "Why We Publish Auditable GitHub Repos Instead of Living PDFs",
+      "callout_body": "Convenience should sharpen security habits rather than erode them. Pasting a public repo URL takes one extra second and gives you full diffs, commit history, and reproducible checks."
+    },
+    {
+      "id": "time-door-git",
+      "heading": "4. Time Door Upgraded: Lossless Git Snapshots, Diffs & Experimental Branches",
+      "paragraphs": [
+        "Once agents routinely edit dozens of files in a single pass, Git stops being a programmer niche and becomes your cheapest safety net. Before creating the first commit, write a strict .gitignore covering .env files, private keys, API tokens, .venv/, node_modules/, and large temporary videos. Secrets committed into Git persist inside object history even after you delete the file in a later commit.",
+        "Adopt a commit-before-and-after cadence with clear, human-readable messages explaining intent. When an experiment misses the mark, never default to git reset --hard, which discards reachable history and can wipe out useful intermediate drafts. Locate the exact snapshot with git log --oneline, pull the previous state back using git restore --source=<commit> -- <path>, and save a fresh revert commit so both versions stay recoverable.",
+        "For ambitious layout or architectural changes, open an isolated branch via git switch -c exp-layout so your main branch remains shippable at all times. Merge only after tests pass; if the idea fails, drop the branch cleanly without touching main. When reviewing changes, start from git diff --stat and ask your agent for a concise file-by-file summary rather than reading raw walls of diff output."
+      ],
+      "bullets": [
+        "Ignore secrets first: write .gitignore before your initial commit and inspect git status for stray tokens or oversized binaries.",
+        "Lossless rollback rule: use git restore --source=<sha> -- <path> followed by a new commit instead of destructive git reset --hard.",
+        "Branch big rewrites: isolate multi-file refactors on a feature branch so main stays clean and deployable.",
+        "Summarize before deep diving: inspect git diff --stat first, then read targeted file diffs where risk is highest."
+      ]
+    },
+    {
+      "id": "anywhere-door-multi-agent",
+      "heading": "5. Anywhere Door & Engineering Rigor: Private Repos, PR Gates & SHA-Pinned CI",
+      "paragraphs": [
+        "Pushing your local repository to a private GitHub remote (gh repo create --private --source . --push) gives you instant cloud backup and a unified collaboration table. Whether you switch from a desktop to a laptop or trigger a remote cloud task from your phone, opening sessions with git pull --ff-only and closing with commit and push eliminates conflicting copies named final_v2_really_final.",
+        "Running multiple coding agents such as Antigravity, Claude Code, and Codex against the same repository fails quickly when two tools push directly to main. Enforce single-writer branch discipline: assign each agent its own branch, require automated tests to pass, and submit work via Pull Requests (gh pr create --fill). Reviewing the green-and-red diff keeps humans firmly in charge of what enters production.",
+        "Finally, whenever a repository adopts GitHub Actions for CI or deployment, pin every third-party action to its full 40-character commit SHA with a human-readable version comment rather than mutable tags like @v4 or @main. Declare explicit minimal permissions (such as contents: read) and timeout-minutes caps. Combining plain-language agent prompts with these concrete guardrails delivers both speed for solo builders and reliability for real production repositories."
+      ],
+      "bullets": [
+        "Private by default: pass --private when creating remotes unless you intentionally audited the repo for public release.",
+        "Single-writer branches: forbid concurrent direct pushes to main across multiple AI agents; route merges through Pull Requests.",
+        "Supply-chain CI pinning: use actions/checkout@<40-char-sha> # v7.0.1 alongside explicit minimal permissions and timeouts.",
+        "Escalate conflicts: when two edits collide on the same lines, present both sides for human selection instead of silently overwriting."
+      ],
+      "callout_title": "From Prompting Tools to Owning Systems",
+      "callout_body": "Reliable workbenches do not depend on remembering every rule. They encode safety directly into defaults, static scanners, and Pull Request checks."
+    }
+  ],
+  "diagram_caption": "Figure 1: Five-stage GitHub AI workbench pipeline combining plain-language setup, API-based 6-dim screening, pre-install static scanning, lossless Git snapshots, and PR-gated multi-agent collaboration.",
+  "diagram_svg": "<svg viewBox=\"0 0 760 285\" role=\"img\" aria-label=\"Five-stage GitHub AI workbench safety pipeline: Connect, API Discovery, Static Audit Gate, Lossless Git, and Private Repo PR Review\">\n  <rect x=\"0\" y=\"0\" width=\"760\" height=\"285\" rx=\"8\" fill=\"#f6f4ef\" stroke=\"#dcd5c7\" stroke-width=\"1.5\"/>\n  <text x=\"28\" y=\"34\" font-size=\"15\" font-weight=\"700\" fill=\"#1c1917\">GitHub AI Workbench: 5-Stage Safety Pipeline</text>\n  <text x=\"28\" y=\"54\" font-size=\"11\" fill=\"#57534e\">Plain-language prompts on top, enforceable supply-chain gates underneath</text>\n  <g font-family=\"sans-serif\">\n    <rect x=\"24\" y=\"78\" width=\"128\" height=\"118\" rx=\"6\" fill=\"#ffffff\" stroke=\"#146c35\" stroke-width=\"1.5\"/>\n    <text x=\"36\" y=\"100\" font-size=\"11\" font-weight=\"700\" fill=\"#146c35\">01 CONNECT</text>\n    <text x=\"36\" y=\"122\" font-size=\"12\" font-weight=\"700\" fill=\"#1c1917\">git + gh CLI</text>\n    <text x=\"36\" y=\"143\" font-size=\"10.5\" fill=\"#57534e\">Device OAuth login</text>\n    <text x=\"36\" y=\"161\" font-size=\"10.5\" fill=\"#57534e\">noreply email</text>\n    <text x=\"36\" y=\"179\" font-size=\"10.5\" fill=\"#57534e\">Enable 2FA</text>\n    <line x1=\"152\" y1=\"137\" x2=\"168\" y2=\"137\" stroke=\"#146c35\" stroke-width=\"2\"/>\n    <polygon points=\"168,132 177,137 168,142\" fill=\"#146c35\"/>\n    <rect x=\"177\" y=\"78\" width=\"128\" height=\"118\" rx=\"6\" fill=\"#ffffff\" stroke=\"#146c35\" stroke-width=\"1.5\"/>\n    <text x=\"189\" y=\"100\" font-size=\"11\" font-weight=\"700\" fill=\"#146c35\">02 DISCOVER</text>\n    <text x=\"189\" y=\"122\" font-size=\"12\" font-weight=\"700\" fill=\"#1c1917\">6-Dim Audit</text>\n    <text x=\"189\" y=\"143\" font-size=\"10.5\" fill=\"#57534e\">REST API fallback</text>\n    <text x=\"189\" y=\"161\" font-size=\"10.5\" fill=\"#57534e\">Star/fork anomalies</text>\n    <text x=\"189\" y=\"179\" font-size=\"10.5\" fill=\"#57534e\">License &amp; freshness</text>\n    <line x1=\"305\" y1=\"137\" x2=\"321\" y2=\"137\" stroke=\"#b45309\" stroke-width=\"2\"/>\n    <polygon points=\"321,132 330,137 321,142\" fill=\"#b45309\"/>\n    <rect x=\"330\" y=\"78\" width=\"136\" height=\"118\" rx=\"6\" fill=\"#fff7ed\" stroke=\"#b45309\" stroke-width=\"2\"/>\n    <text x=\"342\" y=\"100\" font-size=\"11\" font-weight=\"700\" fill=\"#b45309\">03 STATIC GATE</text>\n    <text x=\"342\" y=\"122\" font-size=\"12\" font-weight=\"700\" fill=\"#1c1917\">Audit Before Run</text>\n    <text x=\"342\" y=\"143\" font-size=\"10.5\" fill=\"#57534e\">Catch curl|sh pipes</text>\n    <text x=\"342\" y=\"161\" font-size=\"10.5\" fill=\"#57534e\">Catch key paths</text>\n    <text x=\"342\" y=\"179\" font-size=\"10.5\" fill=\"#b91c1c\">Halt on BLOCK</text>\n    <line x1=\"466\" y1=\"137\" x2=\"482\" y2=\"137\" stroke=\"#146c35\" stroke-width=\"2\"/>\n    <polygon points=\"482,132 491,137 482,142\" fill=\"#146c35\"/>\n    <rect x=\"491\" y=\"78\" width=\"120\" height=\"118\" rx=\"6\" fill=\"#ffffff\" stroke=\"#146c35\" stroke-width=\"1.5\"/>\n    <text x=\"503\" y=\"100\" font-size=\"11\" font-weight=\"700\" fill=\"#146c35\">04 TIME DOOR</text>\n    <text x=\"503\" y=\"122\" font-size=\"12\" font-weight=\"700\" fill=\"#1c1917\">Lossless Git</text>\n    <text x=\"503\" y=\"143\" font-size=\"10.5\" fill=\"#57534e\">.gitignore secrets</text>\n    <text x=\"503\" y=\"161\" font-size=\"10.5\" fill=\"#57534e\">restore --source=</text>\n    <text x=\"503\" y=\"179\" font-size=\"10.5\" fill=\"#57534e\">Feature branches</text>\n    <line x1=\"611\" y1=\"137\" x2=\"625\" y2=\"137\" stroke=\"#146c35\" stroke-width=\"2\"/>\n    <polygon points=\"625,132 634,137 625,142\" fill=\"#146c35\"/>\n    <rect x=\"634\" y=\"78\" width=\"104\" height=\"118\" rx=\"6\" fill=\"#eef8f1\" stroke=\"#166534\" stroke-width=\"1.5\"/>\n    <text x=\"644\" y=\"100\" font-size=\"11\" font-weight=\"700\" fill=\"#166534\">05 PR GATE</text>\n    <text x=\"644\" y=\"122\" font-size=\"12\" font-weight=\"700\" fill=\"#1c1917\">Private Sync</text>\n    <text x=\"644\" y=\"143\" font-size=\"10.5\" fill=\"#57534e\">Single writer</text>\n    <text x=\"644\" y=\"161\" font-size=\"10.5\" fill=\"#57534e\">Human PR diff</text>\n    <text x=\"644\" y=\"179\" font-size=\"10.5\" fill=\"#57534e\">SHA-pinned CI</text>\n    <rect x=\"24\" y=\"214\" width=\"714\" height=\"48\" rx=\"5\" fill=\"#161922\"/>\n    <text x=\"42\" y=\"243\" font-size=\"11.5\" font-weight=\"600\" fill=\"#e6edf3\">Security floor: Folder != Container | Isolate risky deps in Docker/VM | No blind Living PDF execution</text>\n  </g>\n</svg>",
+  "comparison_table": {
+    "caption": "Table 1: Six-Dimension Open-Source Health & Pre-Install Audit Criteria",
+    "headers": [
+      "Dimension",
+      "Healthy Signal (PASS)",
+      "Review Signal (WARN)",
+      "Stop Signal (BLOCK)"
+    ],
+    "rows": [
+      [
+        "Star-to-Fork Ratio",
+        "Organic stars matched by forks and issues",
+        "Over 200 stars in 14 days with fork ratio < 1.5%",
+        "Apparent star farming with empty README"
+      ],
+      [
+        "Maintenance",
+        "Substantive commits and releases within 180 days",
+        "Over 180 days since last push; verify runtime fit",
+        "Abandoned with unpatched critical CVEs"
+      ],
+      [
+        "SPDX License",
+        "MIT, Apache-2.0, or BSD permissive license",
+        "GPL/AGPL copyleft obligations to evaluate",
+        "No license when integrating into commercial code"
+      ],
+      [
+        "Install Hooks",
+        "Stdlib or pinned deps with no auto-run scripts",
+        "postinstall or setup.py invoking subprocess/network",
+        "curl/wget piped to shell or decoded eval/exec"
+      ],
+      [
+        "Credentials",
+        "Offline execution or documented official endpoints",
+        "Requests third-party keys without clear data flow",
+        "Reads ~/.ssh, .aws/credentials, .gemini, or .npmrc"
+      ],
+      [
+        "CI Supply Chain",
+        "Actions pinned to 40-char SHA with minimal scopes",
+        "Uses mutable tags such as @v4 or @main",
+        "Unreviewed external scripts with write tokens"
+      ]
+    ]
+  },
+  "roadmap_table": {
+    "caption": "Table 2: 30-Minute Four-Stage Workbench Rollout",
+    "headers": [
+      "Stage",
+      "Time",
+      "Actions",
+      "Verification Gate"
+    ],
+    "rows": [
+      [
+        "Stage 1: Connect",
+        "5 min",
+        "Install git/gh, browser OAuth login, noreply email & 2FA",
+        "gh auth status passes with privacy email configured"
+      ],
+      [
+        "Stage 2: Audit",
+        "10 min",
+        "Install github-ai-workbench, test radar and audit commands",
+        "PASS/WARN/BLOCK output reviewed before any install"
+      ],
+      [
+        "Stage 3: Time Door",
+        "8 min",
+        "Add .gitignore, run git init, create initial snapshot",
+        "Practice one git restore --source= rollback keeping history"
+      ],
+      [
+        "Stage 4: PR Gate",
+        "7 min",
+        "Create --private repo and merge one branch Pull Request",
+        "Diff reviewed on GitHub with green checks and zero secrets"
+      ]
+    ]
+  },
+  "pitfalls": [
+    {
+      "title": "Pitfall 1: Treating a Sandbox Folder as OS-Level Isolation",
+      "symptom": "Running npm install on an untrusted repo inside ~/github-sandbox/ assuming it cannot touch personal files.",
+      "root_cause_and_fix": "Folders under the same user share full read permissions to ~/.ssh and cloud credentials. Run static scanning first, add --ignore-scripts for Node, and use Docker or a VM for risky projects."
+    },
+    {
+      "title": "Pitfall 2: Dragging External 'Living PDFs' Straight into Agents",
+      "symptom": "Dropping a third-party PDF into a local agent with shell access and saying 'start' to auto-install tools.",
+      "root_cause_and_fix": "Hidden instructions inside PDF text layers mirror indirect prompt injection. Distribute and consume agent skills only via auditable, versioned GitHub repositories."
+    },
+    {
+      "title": "Pitfall 3: Rolling Back AI Changes with git reset --hard",
+      "symptom": "Using git reset --hard HEAD~3 after one bad edit and permanently losing two good intermediate drafts.",
+      "root_cause_and_fix": "Hard resets discard reachable pointers. Check git log first, restore via git restore --source=<sha> -- <path>, and commit the restoration so history stays intact."
+    },
+    {
+      "title": "Pitfall 4: Multiple Agents Pushing Directly to main",
+      "symptom": "Running Claude Code and Codex simultaneously on main, leading to frequent conflicts and overwritten work.",
+      "root_cause_and_fix": "Enforce single-writer branch discipline: assign each agent its own branch, require green tests, and merge strictly through human-reviewed Pull Requests."
+    }
+  ],
+  "quiz": [
+    {
+      "question": "A repository has 4,000 stars, an MIT license, and a fresh push yesterday, but github_radar_audit.py audit flags BLOCK for postinstall and ~/.ssh/id_rsa. What should you do?",
+      "options": [
+        "Assume high stars mean it is a false positive and install inside ~/github-sandbox/",
+        "Stop immediately, inspect the exact flagged files and lines, and refuse automatic execution under your user account",
+        "Temporarily disable antivirus software so the installer finishes cleanly"
+      ],
+      "answer_index": 1,
+      "explanation": "As demonstrated by the suspicious_postinstall_exfil fixture, clean metadata does not guarantee safe install hooks. Any credential-path finding requires halting and manual review."
+    },
+    {
+      "question": "Why should you configure a GitHub noreply email before pushing commits publicly?",
+      "options": [
+        "It speeds up git push transfers",
+        "It prevents your personal email from being permanently embedded in public Git history",
+        "GitHub forbids private repositories without a noreply email"
+      ],
+      "answer_index": 1,
+      "explanation": "Public commits remain crawlable indefinitely across mirrors. A noreply address preserves attribution while keeping your real email private."
+    },
+    {
+      "question": "Which rollback command restores yesterday's draft without destroying today's other experimental history?",
+      "options": [
+        "git reset --hard back to yesterday",
+        "Delete the directory and re-initialize Git",
+        "git restore --source=<yesterday-sha> -- <file> followed by a new commit"
+      ],
+      "answer_index": 2,
+      "explanation": "git restore --source= combined with a fresh commit brings back the older content while preserving every prior commit for recovery."
+    },
+    {
+      "question": "What is the core security concern with drag-and-drop auto-executing 'Living PDF' skill bundles?",
+      "options": [
+        "PDF files cannot contain instructions readable by AI agents",
+        "Embedding executable commands in external PDF text closely mirrors indirect prompt injection; auditable GitHub repos are safer",
+        "Well-designed cover art eliminates the need to audit embedded scripts"
+      ],
+      "answer_index": 1,
+      "explanation": "For agents with file and shell tools, PDF text layers are untrusted input. Versioned MIT repositories let you inspect every line before granting permissions."
+    },
+    {
+      "question": "Which GitHub Actions syntax best protects your workflow against supply-chain tag hijacking?",
+      "options": [
+        "uses: actions/checkout@main",
+        "uses: actions/checkout@v4",
+        "uses: actions/checkout@<full-40-char-commit-sha> # v7.0.1 with minimal permissions"
+      ],
+      "answer_index": 2,
+      "explanation": "Branch names and mutable tags can be moved to malicious commits upstream. Pinning the full 40-character SHA locks the exact reviewed revision."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Do I need to know Python to use this GitHub AI Workbench?",
+      "answer": "No. Daily tasks use the six plain-language prompt cards on the track hub. The bundled zero-dependency Python scanner simply provides objective evidence when auditing unfamiliar repositories."
+    },
+    {
+      "question": "Why not scrape GitHub Trending HTML directly for the daily radar?",
+      "answer": "Trending has no official public API, breaks whenever markup changes, and omits license and fork metadata. Querying gh search repos with a REST API fallback is reliable and structured."
+    },
+    {
+      "question": "Does a WARN verdict always mean a repository is malicious?",
+      "answer": "No. WARN highlights items needing human review, such as standard npm prepare build hooks or unpinned CI tags. Read the cited file and line before deciding whether to proceed."
+    },
+    {
+      "question": "Can I use this skill across Antigravity, Claude Code, and Codex together?",
+      "answer": "Yes. The skill uses standard YAML frontmatter and Markdown references recognized across all three tools. Keeping each agent on its own branch with Pull Request reviews prevents collisions."
+    },
+    {
+      "question": "What future topics are planned for the /learn/ AI Workbench section?",
+      "answer": "GitHub is the opening track. Upcoming tracks will reuse the same plain-language entry plus engineering safety floor for Obsidian automation, local LLM pipelines, and agent evaluation."
+    }
+  ],
+  "further_reading": [
+    {
+      "title": "Back to GitHub AI Workbench Hub (/learn/en/github/)",
+      "url": "https://ai-purplemaple.com/learn/en/github/",
+      "note": "Copy the 6 plain-language prompt cards and install prompts for 3 agents"
+    },
+    {
+      "title": "github-ai-workbench MIT Skill Source on GitHub",
+      "url": "https://github.com/tbpfs/learning/tree/main/skills/github-ai-workbench",
+      "note": "Inspect SKILL.md, 3 reference guides, and github_radar_audit.py line by line"
+    },
+    {
+      "title": "AI Engineer's Field Guide Ch.07: Prompt Injection & HITL Defense",
+      "url": "https://ai-purplemaple.com/learn/en/books/ai-engineering/ch07.html",
+      "note": "Deep dive on indirect prompt injection, least privilege, and approval gates"
+    },
+    {
+      "title": "AI Engineer's Field Guide Ch.09: Spec-Driven Engineering Gates",
+      "url": "https://ai-purplemaple.com/learn/en/books/ai-engineering/ch09.html",
+      "note": "Convert manual checklists into reproducible CI verification gates"
+    },
+    {
+      "title": "AI Code Review & Multi-File Debugging Interview Guide (EP.03)",
+      "url": "https://ai-purplemaple.com/learn/en/guides/code-review-ai-debugging-interview.html",
+      "note": "Practical framework for catching subtle bugs in AI-generated Pull Requests"
+    },
+    {
+      "title": "Engineering Note: Cloud Run .dockerignore & Caching Postmortem",
+      "url": "https://ai-purplemaple.com/articles/cloud-run-dockerignore-cloudflare-caching.html",
+      "note": "Real-world example keeping secrets and build artifacts out of images"
+    }
+  ],
+  "software_tool": {
+    "name": "github-ai-workbench",
+    "description": "Purple Maple's MIT-licensed skill for Antigravity, Claude Code, and Codex with 3 concise reference guides and the zero-dependency Python 3.10+ scanner github_radar_audit.py.",
+    "code_repository": "https://github.com/tbpfs/learning/tree/main/skills/github-ai-workbench",
+    "programming_language": "Python",
+    "license_url": "https://opensource.org/licenses/MIT",
+    "version": "1.0.0",
+    "install_command": "python3 skills/github-ai-workbench/scripts/github_radar_audit.py audit ~/github-sandbox/<repo> --strict",
+    "heading": "Companion MIT Skill: github-ai-workbench (Radar + Static Pre-Install Audit)",
+    "cta_label": "Inspect Source & Install Guide on GitHub"
+  }
+}

@@ -29,7 +29,7 @@ jobs:
 
       - name: Run unit tests & build static site
         run: |
-          python3 -m py_compile build_site.py book_models.py chapter_content.py affiliate_config.py i18n/*.py scripts/*.py examples/*.py tests/*.py
+          python3 -m py_compile build_site.py book_models.py chapter_content.py affiliate_config.py i18n/*.py scripts/*.py examples/*.py tests/*.py skills/github-ai-workbench/scripts/github_radar_audit.py
           python3 -W error -m unittest discover -s tests -v
           python3 build_site.py -o _site
 
@@ -64,6 +64,8 @@ jobs:
               "keyLocation": "https://ai-purplemaple.com/7f4e9c2a8b1d6035e4a92c7f1b8d3e60.txt",
               "urlList": [
                 "https://ai-purplemaple.com/learn/",
+                "https://ai-purplemaple.com/learn/github/",
+                "https://ai-purplemaple.com/learn/github/ai-agent-playbook.html",
                 "https://ai-purplemaple.com/learn/guides/ai-coding-algorithm-traps.html",
                 "https://ai-purplemaple.com/learn/guides/llm-rag-agent-system-design-interview.html",
                 "https://ai-purplemaple.com/learn/guides/code-review-ai-debugging-interview.html",
@@ -88,6 +90,8 @@ jobs:
                 "https://ai-purplemaple.com/learn/books/ai-engineering/ch09.html",
                 "https://ai-purplemaple.com/learn/books/ai-engineering/ch10.html",
                 "https://ai-purplemaple.com/learn/zh-cn/",
+                "https://ai-purplemaple.com/learn/zh-cn/github/",
+                "https://ai-purplemaple.com/learn/zh-cn/github/ai-agent-playbook.html",
                 "https://ai-purplemaple.com/learn/zh-cn/guides/ai-coding-algorithm-traps.html",
                 "https://ai-purplemaple.com/learn/zh-cn/guides/llm-rag-agent-system-design-interview.html",
                 "https://ai-purplemaple.com/learn/zh-cn/guides/code-review-ai-debugging-interview.html",
@@ -112,6 +116,8 @@ jobs:
                 "https://ai-purplemaple.com/learn/zh-cn/books/ai-engineering/ch09.html",
                 "https://ai-purplemaple.com/learn/zh-cn/books/ai-engineering/ch10.html",
                 "https://ai-purplemaple.com/learn/en/",
+                "https://ai-purplemaple.com/learn/en/github/",
+                "https://ai-purplemaple.com/learn/en/github/ai-agent-playbook.html",
                 "https://ai-purplemaple.com/learn/en/guides/ai-coding-algorithm-traps.html",
                 "https://ai-purplemaple.com/learn/en/guides/llm-rag-agent-system-design-interview.html",
                 "https://ai-purplemaple.com/learn/en/guides/code-review-ai-debugging-interview.html",
