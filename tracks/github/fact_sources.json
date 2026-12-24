@@ -64,6 +64,54 @@
       "value": "GitHub supports email address privacy with a noreply email address",
       "url": "https://docs.github.com/en/account-and-profile/setting-up-and-managing-your-personal-account-on-github/managing-email-preferences/setting-your-commit-email-address",
       "quote": "if you haven't enabled email address privacy, you can choose which verified email address to author changes with"
+    },
+    {
+      "id": "demolab-version-1-3-0",
+      "doc": "playbooks/gemini-demolab/zh-TW.json",
+      "doc_quote": "v1.3.0",
+      "value": "google-gemini/demolab plugin manifest version is 1.3.0 under Apache-2.0",
+      "url": "https://raw.githubusercontent.com/google-gemini/demolab/main/plugin.json",
+      "quote": "\"version\": \"1.3.0\""
+    },
+    {
+      "id": "demolab-research-visuals-benchmark",
+      "doc": "playbooks/gemini-demolab/zh-TW.json",
+      "doc_quote": "78/80（97.5%）",
+      "value": "research-visuals beat deep-research with Mermaid diagrams 78 of 80 (97.5%) across 40 topics",
+      "url": "https://raw.githubusercontent.com/google-gemini/demolab/main/README.md",
+      "quote": "in 78 of 80 directed comparisons (38-0-2 in swapped pairs, 97.5% win rate)"
+    },
+    {
+      "id": "demolab-nb3-interactions-revision",
+      "doc": "playbooks/gemini-demolab/zh-TW.json",
+      "doc_quote": "Api-Revision: 2026-05-20",
+      "value": "nb3.py targets v1beta/interactions with Api-Revision 2026-05-20",
+      "url": "https://raw.githubusercontent.com/google-gemini/demolab/main/skills/research-visuals/scripts/nb3.py",
+      "quote": "api_revision = \"2026-05-20\""
+    },
+    {
+      "id": "demolab-nb3-svg-layering",
+      "doc": "playbooks/gemini-demolab/zh-TW.json",
+      "doc_quote": "svg_layering",
+      "value": "nb3.py supports svg_layering and upscale tasks via image_config",
+      "url": "https://raw.githubusercontent.com/google-gemini/demolab/main/skills/research-visuals/scripts/nb3.py",
+      "quote": "gen_cfg[\"image_config\"] = {\"task\": \"svg_layering\"}"
+    },
+    {
+      "id": "demolab-frontend-design-benchmark",
+      "doc": "playbooks/gemini-demolab/zh-TW.json",
+      "doc_quote": "67%（對比無 Skill）與 75%（對比熱門第三方設計 Skill）",
+      "value": "gemini-frontend-design won 67% vs no skill and 75% vs third-party frontend skills",
+      "url": "https://raw.githubusercontent.com/google-gemini/demolab/main/README.md",
+      "quote": "67% of the time, and 75% of the time against popular third-party frontend design skills."
+    },
+    {
+      "id": "demolab-agy-install-cmd",
+      "doc": "playbooks/gemini-demolab/zh-TW.json",
+      "doc_quote": "agy plugin install https://github.com/google-gemini/demolab",
+      "value": "DemoLab README documents agy plugin install for Antigravity",
+      "url": "https://raw.githubusercontent.com/google-gemini/demolab/main/README.md",
+      "quote": "agy plugin install https://github.com/google-gemini/demolab"
     }
   ]
 }

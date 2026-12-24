@@ -1195,6 +1195,7 @@ LEARN_TO_PORTFOLIO_ARTICLE_LINKS: dict[str, list[dict[str, str]]] = {
     "code-review-ai-debugging-interview": [_ART_BUILD_PUBLIC],
     "big-tech-swe-interview-roadmap": [_ART_BUILD_PUBLIC],
     "github/ai-agent-playbook": [_ART_CLOUDRUN, _ART_BUILD_PUBLIC],
+    "github/gemini-demolab": [_ART_BUILD_PUBLIC, _ART_CLOUDRUN],
 }
 
 
@@ -4704,6 +4705,7 @@ def render_guide_page(
         "ai-coding-algorithm-traps": "learn_eeat_env_algo_traps",
         "claude-certifications-30-day-guide": "learn_eeat_env_claude_certs",
         "ai-agent-playbook": "learn_eeat_env_github_workbench",
+        "gemini-demolab": "learn_eeat_env_github_workbench",
     }.get(guide.slug, "learn_eeat_env_interview")
     guide_eeat_head = render_article_eeat_header(
         locale_code,

@@ -1,0 +1,343 @@
+{
+  "slug": "gemini-demolab",
+  "locale": "zh-CN",
+  "status": "published",
+  "badge": "GitHub 实战手册 02",
+  "category_label": "官方 Agent 技能与多模态管线",
+  "seo_title": "Gemini DemoLab 实战解析：四大官方技能与 NB3｜紫枫",
+  "title": "google-gemini/demolab v1.3.0 深度实战解析：四大官方技能、减法视觉与 Nano Banana 3 API",
+  "short_title": "Gemini DemoLab 四大技能实战解析",
+  "description": "深度拆解 google-gemini/demolab v1.3.0：涵盖 research-visuals 减法视觉、NB3 透明图层与分层 SVG、2.5D 视差像素对比 QA 与跨 IDE 插件封装。",
+  "summary": "Google Gemini 团队开源的 google-gemini/demolab（Apache-2.0，v1.3.0）汇集四项经过盲测验证的正式 Agent 技能：并行深度研究、前端设计、4K 2.5D 视差叙事网站，以及最新加入的减法研究可视化。本手册直接拆解源码与脚本契约，带你掌握 Nano Banana 3 原生透明抠图、分层 SVG、8K 升频与自动化 WCAG 像素对比核验，并揭露实测遇到的 24 KB 加载截断隐患与安全吸收策略。",
+  "aeo_capsule": "Gemini DemoLab v1.3.0 提供四项官方技能，结合减法视觉、NB3 原生透明层与像素对比核验。",
+  "date_published": "2026-12-24",
+  "date_modified": "2026-12-24",
+  "reading_minutes": 12,
+  "audience": "使用 Antigravity、Claude Code、Cursor 或 Codex 的开发者、技术作者与前端设计师，以及想借助 Nano Banana 3 制作专业图表与 2.5D 视觉页面的实践者",
+  "quiz_intro": "以下五道场景题检验你对 DemoLab 跨平台封装、research-visuals 视觉路由、Nano Banana 3 API 参数禁忌、24 KB 截断门槛与像素对比 QA 的掌握程度。",
+  "section_headings": {
+    "diagram": "Gemini DemoLab v1.3.0 四大技能与 NB3 管线架构图",
+    "comparison": "DemoLab 四大官方技能盲测数据与工程特性对照表",
+    "roadmap": "20 分钟安全导入与选择性吸收四阶段路线",
+    "pitfalls": "实测踩坑与 API 契约避雷清单",
+    "quiz": "互动场景自测（实时核验实战判断）",
+    "faq": "常见问答（FAQ）"
+  },
+  "nav_labels": {
+    "takeaways": "核心重点",
+    "diagram": "架构图解",
+    "matrix": "技能对照",
+    "roadmap": "导入路线",
+    "pitfalls": "实测避雷",
+    "quiz": "互动自测",
+    "faq": "常见 FAQ"
+  },
+  "keywords": [
+    "google-gemini/demolab",
+    "Gemini DemoLab",
+    "research-visuals",
+    "Nano Banana 3",
+    "nano-banana-parallax",
+    "gemini-frontend-design",
+    "deep-research",
+    "Agent Skills",
+    "WCAG 像素对比"
+  ],
+  "takeaways": [
+    "单一 Apache-2.0 仓库同时提供 Antigravity、Claude Code、Cursor、Codex 与 .agents 五套插件清单，示范了跨 IDE 技能分发的标准封装结构。",
+    "v1.3.0 新增的 research-visuals 主张「减法视觉（Subtractive Visuals）」，在 40 主题配对盲测中以 78/80（97.5%）击败传统 Mermaid 流程图。",
+    "附带的纯标准库脚本 nb3.py 揭露了 Nano Banana 3 Interactions API（Api-Revision: 2026-05-20）新契约：原生 RGBA 透明、分层可编辑 SVG（svg_layering）、8K 升频与二值掩码局部锁定。",
+    "nano-banana-parallax 内置 sharp 与 Playwright 像素级核验（layer_pipeline.mjs / qa_capture.mjs），除了去毛边与浮岛检测，还能计算文本框最差 15% 像素对比度与背景亮度标准差 bg_std。",
+    "实测运行 agy plugin validate 显示 nano-banana-parallax/SKILL.md 本体达 26,713 bytes，超过 24,000 bytes 单文件截断上限，直接盲装可能丢失尾段禁令，建议先审计再按需吸收。"
+  ],
+  "sections": [
+    {
+      "id": "architecture-and-multi-ide",
+      "heading": "一、项目全景与跨 IDE 五清单封装结构",
+      "paragraphs": [
+        "google-gemini/demolab 是由 Google Gemini 团队维护的开源技能库（Apache-2.0 许可），核心遵循 Agent Skills 轻量化原则：不把冗长规则塞进每一轮系统提示词，而是打包为按需加载的独立模块（SKILL.md 搭配 references/ 与 scripts/），在触发对应任务时才提供设计规范与验证脚本。",
+        "截至 v1.3.0，仓库共收录四项官方技能：gemini-frontend-design（前端设计）、deep-research（多代理并行研究）、nano-banana-parallax（4K 2.5D 滚动视差微站）以及 12 月最新合并的 research-visuals（减法研究可视化）。值得插件作者借鉴的是其跨平台目录布局：根目录同时维护 plugin.json（Antigravity）、.claude-plugin/、.cursor-plugin/、.codex-plugin/ 与 .agents/plugins/marketplace.json，让同一份技能库可直接通过 agy plugin install、npx skills add、npx ctx7 或各编辑器内置命令安装。",
+        "不过，跨平台开箱即用并不代表没有边界条件。我们在本机对升级至 v1.3.0 的插件执行 agy plugin validate 时，验证器明确发出警告：skills/nano-banana-parallax/SKILL.md 正文达到 26,713 bytes，仅前 24,000 bytes 会被完整加载。也就是说，文件尾部的第六节「避坑清单（Things to Avoid）」可能被截断。这提醒我们在编写或引入大型技能时，主文件应控制在 8.5 KiB 以内，细节拆入 references/ 按需读取。"
+      ],
+      "bullets": [
+        "四项技能均附明确盲测指标：deep-research >90%、gemini-frontend-design 67%–75%、research-visuals 97.5%。",
+        "五套清单共享同一份 skills/ 目录，版本号（1.3.0）同步递增，避免不同 IDE 各自维护分叉副本。",
+        "安装前建议先用 git clone --depth 1 检查文件体积与脚本权限，并用 agy plugin validate 确认是否存在截断警告。",
+        "若现有工作流已建立自有设计规范（如中文排版与 SEO 门禁），建议只挑选缺失的技能或单独吸收脚本，避免规则冲突。"
+      ],
+      "callout_title": "实测发现的 24 KB 截断警讯",
+      "callout_body": "运行 agy plugin validate 后报告 skills/nano-banana-parallax/SKILL.md 体积达 26,713 bytes（仅加载前 24,000 bytes）。长规则若未拆进 references/，尾段禁令容易悄然失效。"
+    },
+    {
+      "id": "research-visuals-subtractive",
+      "heading": "二、research-visuals（v1.3.0）：减法视觉与六类路由策略",
+      "paragraphs": [
+        "research-visuals 是 v1.3.0 最具颠覆性的新技能，专门配合 deep-research 把核验后的证据转化为出版级图解。它反对传统 AI 报表常见的「卡片框＋阴影＋渐变＋装饰胶囊＋重复副标题」噪声，改走「减法视觉（Subtractive Visuals）」：默认纯白 #FFFFFF 无缝背景、#111111 主文字、#D8DCE0 极细线与单一强调色，只保留拿掉会破坏理解的元素，并在纯文字请求下严格输出 0 张图。",
+        "在实现路由上，research-visuals 打破了「全交给生图模型」或「全画 Mermaid」的二分法，将视觉拆为六条精准路径：数据表与规格矩阵保持原生 Markdown/HTML 绝不转图；量化图表、时间轴与软件流程图手写纯单文件内联 HTML+SVG（禁用外部 URL 与 matplotlib），再用 Headless Chrome 以 2 倍分辨率（960x640 @ 2x）输出 PNG；而硬件剖面与解剖图则让 Nano Banana 3 只生成无字透明抠图（transparent cutout），再放到 HTML 画布上用极细引线添加锐利 HTML 文本，根治生图文字糊化与错字问题。",
+        "更巧妙的是双向混合管线：面对复杂空间架构图时，可先用 Nano Banana 3 低成本生成 1K 版面草稿作为参考，再以精准 HTML/SVG 重建（image -> code）；也可以先画数字与箭头 100% 准确的 HTML/SVG 初稿，再交给 Nano Banana 3 以高思考模式精修质感（code -> image）同时锁定全部文字与单位不变。官方在 40 个主题的双向盲测中，这套方案以 78 比 2（97.5% 胜率）大幅击败「研究报告＋Mermaid 图」。"
+      ],
+      "bullets": [
+        "定量数据守则：数据表原生呈现、图表采用内联 HTML+SVG、开启 tabular-nums 并用对齐小倍图（small multiples）替代双 Y 轴。",
+        "文字零噪声：严禁在不透明位图上直接叠字，改用透明抠图配开放留白区与 HTML 极细引线。",
+        "视觉复核闭环：每张成品 PNG 都须实际打开核对拼写、引线落点、刻度与单位，只允许修一次，修不好即退回 HTML/SVG 或移除。",
+        "对中文技术出版的启发：结合「无字 NB3 透明剖面图＋HTML 中文标注」可同时兼得美术细节与 100% 精准中文字体。"
+      ]
+    },
+    {
+      "id": "nb3-interactions-api",
+      "heading": "三、nb3.py 揭露的 Nano Banana 3 Interactions API 契约",
+      "paragraphs": [
+        "research-visuals 附带了一支仅 161 行、零外部依赖（纯 Python 3 标准库 urllib）的命令行工具 scripts/nb3.py，是研究 Gemini Nano Banana 3 最新 API 契约的一手资料。它调用新版端点 POST https://generativelanguage.googleapis.com/v1beta/interactions，并强制携带请求头 Api-Revision: 2026-05-20 与 300 秒超时（因为 2K 配合 high 思考模式经常超过 60 秒）。",
+        "拆解 nb3.py 与 references/nano-banana-3.md 可以确认五项高实用度能力：第一，response_format 设置 background: transparent 与 mime_type: image/png 可直接获得原生四通道 RGBA 透明 PNG（误设 image/jpeg 会返回 HTTP 400）；第二，generation_config.image_config 设为 task: svg_layering 可直接输出可编辑的分层 SVG 文件并附预览图；第三，task: upscale 支持 2K、4K 与 8K 原生升频（升 8K 须传入至少 2K 级原图且不可带文本提示词与比例参数）；第四，支持二值 PNG 硬掩码（白像素 >127 编辑、黑像素 <=127 锁定）保护密集图表区；第五，借助 previous_interaction_id 可对单个错字或边缘瑕疵做多轮微调而无需整图重抽。",
+        "下方实测验证代码直接检查本机升级后的 demolab v1.3.0 目录结构、nb3.py 支持模式与四项技能文件体积，演示引入任何第三方开源技能前应完成的客观盘点步骤。"
+      ],
+      "bullets": [
+        "五种内置模式：generate、transparent、svg（svg_layering）、restyle 与 upscale，均内置 429/500/502/503/504 指数退避重试（最多 3 次）。",
+        "合法比例白名单：1:1、3:2、16:9、9:16、21:9 等 14 种；默认 3:2 对齐 960x640 HTML 画布，传入 16:10 会返回 HTTP 400。",
+        "硬掩码（--mask）与升频（upscale）均须省略 aspect_ratio，且 --mask 仅接受 PNG 格式并同时开启 text 与 image 双模态响应。",
+        "若环境未配置 GEMINI_API_KEY，技能规范强制优雅降级为纯 HTML/SVG 绘制，保证流程不中断。"
+      ],
+      "code_title": "验证 demolab v1.3.0 技能体积与 nb3.py API 契约（Python 3.10+）",
+      "code_snippet": "from pathlib import Path\nimport json\n\nroot = Path(\"demolab\")\nmanifest = json.loads((root / \"plugin.json\").read_text(encoding=\"utf-8\"))\nprint(f\"Plugin: {manifest['name']} v{manifest['version']} ({manifest['license']})\")\nfor skill_md in sorted((root / \"skills\").glob(\"*/SKILL.md\")):\n    size = skill_md.stat().st_size\n    flag = \"WARN >24KB\" if size > 24000 else \"OK\"\n    print(f\"  - {skill_md.parent.name:24s} {size:6d} B [{flag}]\")",
+      "code_output": "Plugin: demolab v1.3.0 (Apache-2.0)\n  - deep-research              2221 B [OK]\n  - gemini-frontend-design    16227 B [OK]\n  - nano-banana-parallax      27122 B [WARN >24KB]\n  - research-visuals           4882 B [OK]"
+    },
+    {
+      "id": "parallax-rgba-pixel-qa",
+      "heading": "四、nano-banana-parallax：4K 多平面 RGBA 与像素级 WCAG QA",
+      "paragraphs": [
+        "不同于常见的单张背景图滚动视差，nano-banana-parallax 将每个章节规划为完整的三平面 4K 场景：z-scene（不透明远景主体与预留文案静音区）、z-mid（贴齐下缘或侧边的中景落地物）以及 z-near（距离镜头 0.5–2 米的近景框景，滚动速度为远景的 2–3 倍）。开场封面更采用「Z-Sandwiched 夹心标题」设计：在滚动进度 p = 0 时完全隐藏顶部导航栏，把巨大主标题夹在背景与前景剪影之间，营造电影海报般的 2.5D 立体景深。",
+        "这项技能最值得工程师研读的资产在于 scripts/layer_pipeline.mjs 与 scripts/qa_capture.mjs。针对生图模型在透明图层边缘常残留的半透明噪点与缩放白边，layer_pipeline.mjs 的 clean-rgba 实现了 2D Box-Sum 邻域滤波，清除孤立杂点后将全透明像素的 RGB 填上环境溢色（--bleed），同时提供 --split-left / --split-right 供对开门转场精准切半；inspect-alpha 则统计四边不透明像素占比，自动抓出没有贴齐画布边界的「悬空浮岛（floating island）」错误素材。",
+        "在质量把关端，qa_capture.mjs 驱动 Playwright 无头浏览器一次截取 1440x900、1366x768、390x844、prefers-reduced-motion 与每个转场边界（start-0.001 到 95%），直接从 DOM 抽取可见文本坐标与计算后色彩，交由 check-contrast 对实际渲染像素进行五重审计：中位数对比度（正文 >=4.5:1、大字 >=3.0:1）、最差 15% 像素、3x2 空间子格最低值、底部 30% 末行对比度，以及背景亮度标准差 bg_std（默认阈值 0.20，专门拦截文字跨越地平线或杂乱树线的阅读隐患）。"
+      ],
+      "bullets": [
+        "固定舞台架构：采用 position: fixed 配合滚动占位层，避开 Chromium HiDPI 下长页面 position: sticky 裁切异常。",
+        "4K 内存治理：动态剔除完全遮挡或离开视口的图层（清零 will-change 与 filter），保持任意滚动位置同时激活 <=6 张 4K 纹理。",
+        "反机械转场：禁止同侧进出（yo-yo）擦除动画，要求单向穿越或对称开门，并在 clip-path 完全覆盖后再切换场景杜绝闪烁。",
+        "高度感知排版：字号与垂直偏移同时绑定 vw 与 dvh（如 min(3.2vw, 5.2dvh)），避免 1366x768 矮屏笔记本让末行文案撞上地平线。"
+      ],
+      "callout_title": "可直接移植的两项像素核验算法",
+      "callout_body": "即便不制作 4K 视差微站，clean-rgba 的邻域去毛边＋溢色填补、inspect-alpha 的浮岛检测与 check-contrast 的 bg_std 杂乱背景检测，都非常适合移植到视频拆层或网页视觉验收管线。"
+    },
+    {
+      "id": "deep-research-and-frontend-craft",
+      "heading": "五、deep-research 与 gemini-frontend-design 的减法哲学与落地建议",
+      "paragraphs": [
+        "对比四项技能的体积，deep-research 只有短短 21 行（2,221 bytes），却在 Gemini 4 数百场盲测中拿下超过 90% 偏好率。它的精髓在于锁定多代理研究最常翻车的五个关键节点：开局先快速摸底而非盲目发散、宽题拆为 3–5 个不重叠子题（高思考模型压至 2–3 个）、每个子代理限定 8–12 步预算并强制引用一手原始数据、主动取消拖尾卡死的单个子代理（anti-straggler），最后以 2 句重点结论、可点击行内引文与独立 Unresolved 争议段落收尾。",
+        "gemini-frontend-design（16,227 bytes）则系统化矫正大模型写前端时最顽固的「AI 模板反射」：比如一见到工艺、饮食或温暖字眼就套用米白配陶土红、一律画 50/50 左文右图加底部 3–4 格假 KPI 条的 Hero、在新闻或工具站强塞 100vh 营销横幅、把段落拆出大小不一的 .lead 字号，或在标题上堆满全大写 Eyebrow、装饰胶囊与 01/02 假编号。它用「最多 2 套字体、正文严守 3 字号、每区块最多 1 个主按钮、先用真实截图跨桌面与 390x844 移动端复核」四条铁律，把用户盲测胜率拉高至 67%（对比无 Skill）与 75%（对比热门第三方设计 Skill）。",
+        "实战落地时，最常见的误区是「一次全部开启并叠加在已有个人规范上」。更稳妥的做法是按团队现状分层吸收：若你已维护独立的前端与 SEO 设计体系，应以自身规范为主体，仅吸收尚未覆盖的缺口——例如把 research-visuals 的减法视觉与 nb3.py 引入技术专书与图解产线、将 clean-rgba 与 bg_std 验收并入多媒体与 UI 测试脚本，同时保持每个自建 SKILL.md 精瘦不膨胀。"
+      ],
+      "bullets": [
+        "防膨胀守则：不要把整套外部规则硬塞进全局系统提示词，改用独立 Skill 文件并把长对照表下放至 references/。",
+        "设计系统优先级：已有品牌色板、字体（如中文 0 KB 系统字体）与 SEO 结构的线上站点，不得让外部设计 Skill 覆盖既有契约。",
+        "先试跑再整合：先在隔离目录实测 nb3.py（确认 API 额度与出图质量）与 qa_capture.mjs，验证通过再纳入正式流程。",
+        "持续监控上游：用零 Token 事实引文清单追踪官方 README 与脚本变动，避免团队文档随 API 改版漂移。"
+      ]
+    }
+  ],
+  "diagram_caption": "图 1：google-gemini/demolab v1.3.0 架构全景——单一仓库通过五套清单支持主流 AI 开发工具，串联四大官方技能与 Nano Banana 3 Interactions API 及 Playwright 像素级 QA。",
+  "diagram_svg": "<svg viewBox=\"0 0 760 300\" role=\"img\" aria-label=\"Gemini DemoLab v1.3.0 架构图：上层为五平台插件清单，中层为 deep-research、research-visuals、gemini-frontend-design 与 nano-banana-parallax 四大技能，底层为 Nano Banana 3 Interactions API 与 Playwright 像素对比 QA\">\n  <rect x=\"0\" y=\"0\" width=\"760\" height=\"300\" rx=\"8\" fill=\"#f6f4ef\" stroke=\"#dcd5c7\" stroke-width=\"1.5\"/>\n  <text x=\"26\" y=\"32\" font-size=\"15\" font-weight=\"700\" fill=\"#1c1917\">google-gemini/demolab v1.3.0：跨 IDE 技能封装 × NB3 多模态与像素 QA</text>\n  <text x=\"26\" y=\"51\" font-size=\"11\" fill=\"#57534e\">Apache-2.0 官方开源｜5 套插件清单（Antigravity / Claude Code / Cursor / Codex / .agents）共享 4 项核心技能</text>\n  <g font-family=\"sans-serif\">\n    <rect x=\"24\" y=\"68\" width=\"170\" height=\"118\" rx=\"6\" fill=\"#ffffff\" stroke=\"#146c35\" stroke-width=\"1.5\"/>\n    <text x=\"36\" y=\"90\" font-size=\"11\" font-weight=\"700\" fill=\"#146c35\">01 deep-research</text>\n    <text x=\"36\" y=\"110\" font-size=\"12\" font-weight=\"700\" fill=\"#1c1917\">并行多代理研究</text>\n    <text x=\"36\" y=\"130\" font-size=\"10.5\" fill=\"#57534e\">2.2 KB 极简 5 步</text>\n    <text x=\"36\" y=\"148\" font-size=\"10.5\" fill=\"#57534e\">8–12 步预算＋防拖尾</text>\n    <text x=\"36\" y=\"168\" font-size=\"10.5\" font-weight=\"700\" fill=\"#166534\">盲测胜率 &gt; 90%</text>\n\n    <rect x=\"204\" y=\"68\" width=\"176\" height=\"118\" rx=\"6\" fill=\"#eef8f1\" stroke=\"#146c35\" stroke-width=\"2\"/>\n    <text x=\"216\" y=\"90\" font-size=\"11\" font-weight=\"700\" fill=\"#146c35\">02 research-visuals</text>\n    <text x=\"216\" y=\"110\" font-size=\"12\" font-weight=\"700\" fill=\"#1c1917\">减法研究视觉（NEW）</text>\n    <text x=\"216\" y=\"130\" font-size=\"10.5\" fill=\"#57534e\">HTML/SVG 2x ＋ Cutout</text>\n    <text x=\"216\" y=\"148\" font-size=\"10.5\" fill=\"#57534e\">内置纯标准库 nb3.py</text>\n    <text x=\"216\" y=\"168\" font-size=\"10.5\" font-weight=\"700\" fill=\"#166534\">78/80 击败 Mermaid</text>\n\n    <rect x=\"390\" y=\"68\" width=\"170\" height=\"118\" rx=\"6\" fill=\"#ffffff\" stroke=\"#1d4ed8\" stroke-width=\"1.5\"/>\n    <text x=\"402\" y=\"90\" font-size=\"11\" font-weight=\"700\" fill=\"#1d4ed8\">03 frontend-design</text>\n    <text x=\"402\" y=\"110\" font-size=\"12\" font-weight=\"700\" fill=\"#1c1917\">反模板前端设计</text>\n    <text x=\"402\" y=\"130\" font-size=\"10.5\" fill=\"#57534e\">正文 3 字号＋反 50/50</text>\n    <text x=\"402\" y=\"148\" font-size=\"10.5\" fill=\"#57534e\">首屏分流＋实机截图查</text>\n    <text x=\"402\" y=\"168\" font-size=\"10.5\" font-weight=\"700\" fill=\"#1d4ed8\">67%–75% 盲测胜率</text>\n\n    <rect x=\"570\" y=\"68\" width=\"166\" height=\"118\" rx=\"6\" fill=\"#fff7ed\" stroke=\"#b45309\" stroke-width=\"1.5\"/>\n    <text x=\"582\" y=\"90\" font-size=\"11\" font-weight=\"700\" fill=\"#b45309\">04 nb-parallax</text>\n    <text x=\"582\" y=\"110\" font-size=\"12\" font-weight=\"700\" fill=\"#1c1917\">4K 2.5D 视差微站</text>\n    <text x=\"582\" y=\"130\" font-size=\"10.5\" fill=\"#57534e\">3 平面 RGBA＋夹心标题</text>\n    <text x=\"582\" y=\"148\" font-size=\"10.5\" fill=\"#57534e\">clean-rgba＋bg_std QA</text>\n    <text x=\"582\" y=\"168\" font-size=\"10.5\" font-weight=\"700\" fill=\"#b91c1c\">26.7 KB 留意 24 KB 截断</text>\n\n    <line x1=\"292\" y1=\"186\" x2=\"292\" y2=\"206\" stroke=\"#146c35\" stroke-width=\"2\"/>\n    <polygon points=\"287,204 292,213 297,204\" fill=\"#146c35\"/>\n    <line x1=\"653\" y1=\"186\" x2=\"653\" y2=\"206\" stroke=\"#b45309\" stroke-width=\"2\"/>\n    <polygon points=\"648,204 653,213 658,204\" fill=\"#b45309\"/>\n\n    <rect x=\"24\" y=\"214\" width=\"426\" height=\"66\" rx=\"6\" fill=\"#161922\"/>\n    <text x=\"38\" y=\"237\" font-size=\"11.5\" font-weight=\"700\" fill=\"#e6edf3\">Nano Banana 3 Interactions API（v1beta / 2026-05-20）</text>\n    <text x=\"38\" y=\"258\" font-size=\"10.5\" fill=\"#cbd5e1\">原生透明 RGBA ｜ svg_layering 分层 SVG ｜ 2K–8K 升频 ｜ 硬掩码与多轮精修</text>\n\n    <rect x=\"464\" y=\"214\" width=\"272\" height=\"66\" rx=\"6\" fill=\"#1e293b\"/>\n    <text x=\"478\" y=\"237\" font-size=\"11.5\" font-weight=\"700\" fill=\"#fef3c7\">自动化像素级 QA 门禁</text>\n    <text x=\"478\" y=\"258\" font-size=\"10.5\" fill=\"#e2e8f0\">Playwright 多视口 ＋ WCAG 最差 15% ＋ bg_std</text>\n  </g>\n</svg>",
+  "comparison_table": {
+    "caption": "表 1：google-gemini/demolab v1.3.0 四大官方技能盲测表现、核心资产与导入建议",
+    "headers": [
+      "技能名称",
+      "文件体积与核心资产",
+      "官方盲测表现",
+      "最值得吸收的工程亮点"
+    ],
+    "rows": [
+      [
+        "deep-research",
+        "SKILL.md 2.2 KB（无外部脚本）",
+        "Gemini 4 盲测偏好率 > 90%",
+        "3–5 题不重叠拆解、8–12 步预算上限、主动取消拖尾子代理与 Unresolved 专节"
+      ],
+      [
+        "research-visuals",
+        "SKILL.md 4.9 KB ＋ nano-banana-3.md ＋ nb3.py",
+        "40 主题配对 78/80（97.5%）击败 Mermaid",
+        "纯白无缝减法视觉、原生表格不转图、无字透明 Cutout 配 HTML 引线与 svg_layering"
+      ],
+      [
+        "gemini-frontend-design",
+        "SKILL.md 16.2 KB（纯规范＋交付核验表）",
+        "对无 Skill 67%；对第三方设计 Skill 75%",
+        "正文 3 字号纪律、首屏分流禁 100vh 挡内容、反 50/50 Hero 与反装饰胶囊清册"
+      ],
+      [
+        "nano-banana-parallax",
+        "SKILL.md 27.1 KB ＋ layer_pipeline.mjs ＋ qa_capture.mjs",
+        "4K 多平面一致性与自动化对比实测验证",
+        "clean-rgba 去毛边溢色、inspect-alpha 浮岛检测、check-contrast（含 bg_std 噪声检测）"
+      ]
+    ]
+  },
+  "roadmap_table": {
+    "caption": "表 2：20 分钟安全试跑与选择性吸收 DemoLab 四阶段路线",
+    "headers": [
+      "阶段",
+      "时间预算",
+      "操作动作",
+      "验收门槛"
+    ],
+    "rows": [
+      [
+        "第 1 阶段：只读盘点",
+        "4 分钟",
+        "浅层克隆 demolab 或执行 agy plugin validate 检查各 SKILL.md 体积与脚本权限",
+        "确认仅授权 Apache-2.0 且掌握 24 KB 截断提醒，未盲目运行 npm install"
+      ],
+      [
+        "第 2 阶段：单独试跑 nb3.py",
+        "6 分钟",
+        "用 GEMINI_API_KEY 实测 nb3.py transparent 与 svg 模式输出透明切面图与分层 SVG",
+        "产出无杂边 RGBA PNG 与有效 .svg，并验证失败重试与降级机制"
+      ],
+      [
+        "第 3 阶段：验证像素对比 QA",
+        "5 分钟",
+        "检查 layer_pipeline.mjs 的 clean-rgba、inspect-alpha 与 check-contrast 算法",
+        "理解 3x2 子格、底 30% 末行与 bg_std <= 0.20 判定逻辑并对齐自有测试"
+      ],
+      [
+        "第 4 阶段：选择性吸收",
+        "5 分钟",
+        "在实验分支将缺口能力整合进既有工作流 Skill，保持单文件 <= 8.5 KiB 避免膨胀",
+        "单元测试与工作流评分通过，既有的品牌字体与 SEO 契约零冲突"
+      ]
+    ]
+  },
+  "pitfalls": [
+    {
+      "title": "陷阱 1：忽略 24 KB 单文件截断上限，导致尾段避坑禁令失效",
+      "symptom": "直接安装并启用整包 demolab 后，发现 Agent 在制作视差页时仍偶尔产生旧模板元素或遗漏 Things to Avoid 规定。",
+      "root_cause_and_fix": "实测 agy plugin validate 显示 nano-banana-parallax/SKILL.md 本体为 26,713 bytes，超过 24,000 bytes 加载上限。长期使用建议将细节拆至 references/，或在自定义技能中把最关键禁令置顶。"
+    },
+    {
+      "title": "陷阱 2：调用 Nano Banana 3 透明抠图却传入 JPEG 或非法比例",
+      "symptom": "自写 API 请求开启 background: transparent 或填入 16:10 比例时直接返回 HTTP 400 错误。",
+      "root_cause_and_fix": "按 nano-banana-3.md 契约，透明背景必须搭配 mime_type: image/png（或省略），且比例仅限官方 14 种白名单（默认 3:2 对齐 960x640 画布）；此外 upscale 8K 需至少 2K 原图输入且禁带 prompt。"
+    },
+    {
+      "title": "陷阱 3：让 AI 直接在位图插画上写满密集图注与数据",
+      "symptom": "生成的架构图或硬件解剖图看起来很有氛围，但细看中文字体扭曲、数值单位错位，甚至与正文表格矛盾。",
+      "root_cause_and_fix": "遵循 research-visuals 的 image + code 分工：让 NB3 只负责无字透明主体（Cutout），所有标签、数字与引线改由 HTML/SVG 叠加于开放留白区，并落实开图人工复核。"
+    },
+    {
+      "title": "陷阱 4：将 gemini-frontend-design 无条件叠加在现有品牌设计系统上",
+      "symptom": "原本固定使用中文 0 KB 系统字体与既有色板的正式网站，被外部 Skill 擅自引入 Google Fonts 或改写页头结构。",
+      "root_cause_and_fix": "官方与自定义设计规范发生冲突时，应以项目既定设计系统与 SEO 契约为最高准则；可保持 demolab 默认停用或只单独启用特定技能，避免全局规则互相干扰。"
+    }
+  ],
+  "quiz": [
+    {
+      "question": "在 research-visuals 的六类视觉路由中，遇到「硬件剖面图或结构解剖标注」时，官方建议采用哪种做法？",
+      "options": [
+        "直接让生图模型把完整插图与全部细小中文标注一次画进不透明 PNG",
+        "先让 Nano Banana 3 生成无字透明抠图 Cutout，放到 HTML 画布上再用极细引线加上 HTML 文字",
+        "一律改用 Mermaid 流程图语法取代所有硬件结构图"
+      ],
+      "answer_index": 1,
+      "explanation": "research-visuals 明确禁止在不透明位图上直接叠字；将透明 Cutout 与 HTML 引线结合可同时保证美术精细度与文字 100% 清晰无错字。"
+    },
+    {
+      "question": "通过 nb3.py 或 Interactions API 调用 gemini-nano-banana-3 进行 8K 原生升频（upscale）时，以下哪项请求参数才合法？",
+      "options": [
+        "仅传入至少 2K 级的输入图片、省略 prompt 与 aspect_ratio，并设 image_size 为 8K",
+        "传入 1K 草图搭配详细文本提示词与 aspect_ratio: 16:10",
+        "将 mime_type 设为 image/jpeg 并同时开启 background: transparent"
+      ],
+      "answer_index": 0,
+      "explanation": "按官方 API 契约，upscale 仅接受纯图片输入（不可带 --prompt 与 aspect_ratio），且升 8K 需至少 2K 级原图；透明背景则只能配 image/png。"
+    },
+    {
+      "question": "nano-banana-parallax 的 check-contrast 除了检查中位数 WCAG 对比度外，计算背景亮度标准差 bg_std 的主要目的是什么？",
+      "options": [
+        "计算图片压缩后的 WebP 文件大小是否超过 1 MB",
+        "检测文本区域是否跨过高对比地平线、杂乱树线或锐利边缘，避免阅读体验崩坏",
+        "测量网页加载时的 JavaScript 执行毫秒数"
+      ],
+      "answer_index": 1,
+      "explanation": "即使文本框中位数对比达标，若底部最后一行刚好压到杂乱树线或地平线仍难以阅读；bg_std 超过阈值（默认 0.20）即会自动拦截。"
+    },
+    {
+      "question": "在实机运行 agy plugin validate 检查 demolab v1.3.0 时，为什么会针对 nano-banana-parallax/SKILL.md 出现警告？",
+      "options": [
+        "因为该技能使用了不兼容的 GPL 许可证",
+        "因为 SKILL.md 正文超过 24,000 bytes 加载上限（达 26,713 bytes），尾段内容会被截断",
+        "因为项目缺少 plugin.json 清单文件"
+      ],
+      "answer_index": 1,
+      "explanation": "实测验证器会截断超过 24,000 bytes 的单文件技能正文，因此编写或改编技能时应把长参考与示例拆入 references/。"
+    },
+    {
+      "question": "deep-research 仅用 21 行规范却能在盲测拿下超过 90% 胜率，其中关于「防拖尾（avoid straggler stalls）」的做法是？",
+      "options": [
+        "所有子代理一律无限重试直到全部返回为止",
+        "多数子代理已完成而单一轨道卡住时，主动取消卡住的子代理并推进汇总，必要时才补一次精准追查",
+        "完全不使用子代理，改把全部问题塞进单一长对话"
+      ],
+      "answer_index": 1,
+      "explanation": "防拖尾机制搭配每轨道 8–12 步预算限制，可避免整份研究报告被单一慢速网页或死循环拖垮。"
+    }
+  ],
+  "faqs": [
+    {
+      "question": "一定要有付费 GEMINI_API_KEY 才能使用 DemoLab 吗？",
+      "answer": "不一定。deep-research 与 gemini-frontend-design 完全不依赖额外 API 密钥；research-visuals 即使未配置 GEMINI_API_KEY，规范也会自动降级为纯 HTML/SVG 绘制流程；仅调用 nb3.py 或 nano-banana-parallax 生成 4K 图层时才需要密钥。"
+    },
+    {
+      "question": "我已经安装了旧版 demolab，该如何升级到 v1.3.0？",
+      "answer": "若通过 Git 或 agy plugin install 安装，先确认目录干净后运行 git pull --ff-only 即可快进升级至 v1.3.0，并跑 agy plugin validate 验证四项技能清单完整无误。"
+    },
+    {
+      "question": "为什么 research-visuals 强烈反对用 matplotlib 或直接把数据表转成 PNG？",
+      "answer": "原生 Markdown/HTML 表格具备可选中、可搜索与屏幕阅读器无障碍优势；而手写内联 HTML+SVG 能精准控制字体、留白、对齐与 2x 高分屏输出，避免 matplotlib 默认字体杂乱与边距裁切问题。"
+    },
+    {
+      "question": "DemoLab 里的跨 IDE 五套清单架构可以用在我自己的开源插件吗？",
+      "answer": "可以。该项目采用 Apache-2.0 许可，其根目录同时配置 plugin.json、.claude-plugin/、.cursor-plugin/、.codex-plugin/ 与 .agents/plugins/marketplace.json 的模式，是 2026 年跨 AI 开发工具分发插件的极佳范本。"
+    },
+    {
+      "question": "启用 demolab 后会不会和我原本的自建 Skills 冲突？",
+      "answer": "可能会在前端设计或视差任务上出现规则重叠（例如字体或色板偏好）。建议平时只启用真正缺失的单一技能，或将其中高价值脚本与规范精华选择性吸收进自有 Skills。"
+    }
+  ],
+  "further_reading": [
+    {
+      "title": "google-gemini/demolab 官方 GitHub 仓库（Apache-2.0）",
+      "url": "https://github.com/google-gemini/demolab",
+      "note": "查看 v1.3.0 完整源码、nb3.py、layer_pipeline.mjs 与跨 IDE 清单"
+    },
+    {
+      "title": "返回 GitHub AI 实战专区总览（/learn/zh-cn/github/）",
+      "url": "https://ai-purplemaple.com/learn/zh-cn/github/",
+      "note": "复制 6 张自然语言指令卡与三平台 MIT 技能安装语句"
+    },
+    {
+      "title": "GitHub AI 工作台实战手册：寻宝体检、沙盒与 PR 协作",
+      "url": "https://ai-purplemaple.com/learn/zh-cn/github/ai-agent-playbook.html",
+      "note": "安装任何第三方技能库前必走的 6 维度体检与静态供应链审计流程"
+    },
+    {
+      "title": "AI 工程师实战指南 Ch.07：Prompt Injection 与 HITL 防御",
+      "url": "https://ai-purplemaple.com/learn/zh-cn/books/ai-engineering/ch07.html",
+      "note": "掌握引用外部开源 Skill 时的权限最小化与人类把关边界"
+    },
+    {
+      "title": "AI 工程师实战指南 Ch.09：规格驱动开发与自动化门禁",
+      "url": "https://ai-purplemaple.com/learn/zh-cn/books/ai-engineering/ch09.html",
+      "note": "把主观设计品味转化为可复现的自动化像素与测试门槛"
+    }
+  ],
+  "software_tool": {
+    "name": "google-gemini/demolab",
+    "description": "Google Gemini 团队官方开源（Apache-2.0）Agent 技能库 v1.3.0：涵盖 deep-research、gemini-frontend-design、nano-banana-parallax 与 research-visuals，支持 Antigravity、Claude Code、Cursor 与 Codex。",
+    "code_repository": "https://github.com/google-gemini/demolab",
+    "programming_language": "Python / JavaScript",
+    "license_url": "https://www.apache.org/licenses/LICENSE-2.0",
+    "version": "1.3.0",
+    "install_command": "agy plugin install https://github.com/google-gemini/demolab",
+    "heading": "解析标的：google-gemini/demolab v1.3.0（Apache-2.0 官方技能库）",
+    "cta_label": "前往 GitHub 审阅 DemoLab 源码与最新发版 ↗"
+  }
+}

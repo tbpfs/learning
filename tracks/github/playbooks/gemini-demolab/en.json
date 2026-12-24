@@ -1,0 +1,343 @@
+{
+  "slug": "gemini-demolab",
+  "locale": "en",
+  "status": "published",
+  "badge": "GitHub Playbook 02",
+  "category_label": "Official Agent Skills & Multimodal Pipelines",
+  "seo_title": "Gemini DemoLab Guide: 4 Official Skills & NB3 API | PM",
+  "title": "google-gemini/demolab v1.3.0 Teardown: 4 Official Skills, Subtractive Visuals & Nano Banana 3 API",
+  "short_title": "Gemini DemoLab v1.3.0 Teardown",
+  "description": "Hands-on teardown of google-gemini/demolab v1.3.0: research-visuals, Nano Banana 3 RGBA and svg_layering API, 4K parallax contrast QA, and multi-IDE setup.",
+  "summary": "Maintained by the Google Gemini team under Apache-2.0, google-gemini/demolab v1.3.0 packages four blind-tested agent skills: parallel deep research, anti-template frontend design, 4K multi-plane 2.5D parallax microsites, and the newly added research-visuals pipeline. This teardown inspects the actual scripts and API contracts behind Nano Banana 3 native transparency, layered SVG export, 8K upscaling, and automated WCAG pixel-contrast auditing—plus a live 24 KB skill-truncation catch.",
+  "aeo_capsule": "Gemini DemoLab v1.3.0 ships four Apache-2.0 agent skills pairing subtractive research visuals, Nano Banana 3 native RGBA and svg_layering APIs, and automated WCAG contrast QA across five AI coding IDEs.",
+  "date_published": "2026-12-24",
+  "date_modified": "2026-12-24",
+  "reading_minutes": 12,
+  "audience": "Developers, technical writers, and frontend engineers using Antigravity, Claude Code, Cursor, or Codex who want verifiable multimodal visual and UI workflows",
+  "quiz_intro": "These five scenario questions test multi-IDE plugin packaging, research-visuals routing, Nano Banana 3 Interactions API constraints, the 24 KB truncation gate, and pixel-contrast QA.",
+  "section_headings": {
+    "diagram": "Gemini DemoLab v1.3.0 Four-Skill & NB3 Pipeline Architecture",
+    "comparison": "DemoLab Four Official Skills: Benchmarks & Engineering Highlights",
+    "roadmap": "20-Minute Safe Audit & Selective Adoption Roadmap",
+    "pitfalls": "Verified Pitfalls & API Contract Safeguards",
+    "quiz": "Interactive Scenario Check",
+    "faq": "Frequently Asked Questions"
+  },
+  "nav_labels": {
+    "takeaways": "Key Points",
+    "diagram": "Architecture",
+    "matrix": "Skill Matrix",
+    "roadmap": "Rollout",
+    "pitfalls": "Pitfalls",
+    "quiz": "Self-Check",
+    "faq": "FAQ"
+  },
+  "keywords": [
+    "google-gemini/demolab",
+    "Gemini DemoLab",
+    "research-visuals",
+    "Nano Banana 3",
+    "nano-banana-parallax",
+    "gemini-frontend-design",
+    "deep-research",
+    "Agent Skills",
+    "WCAG Pixel Contrast QA"
+  ],
+  "takeaways": [
+    "One Apache-2.0 repository ships five synchronized manifests (plugin.json, .claude-plugin, .cursor-plugin, .codex-plugin, .agents) sharing a single skills/ directory.",
+    "Added in v1.3.0, research-visuals applies subtractive visual craft and beat Mermaid-equipped deep-research reports 78 out of 80 times (97.5%) across 40 blind-evaluated topics.",
+    "The zero-dependency stdlib CLI nb3.py documents the Nano Banana 3 Interactions API (Api-Revision: 2026-05-20): native RGBA transparency, svg_layering editable SVG export, 8K upscaling, and hard binary mask editing.",
+    "nano-banana-parallax bundles sharp and Playwright scripts (layer_pipeline.mjs and qa_capture.mjs) that filter edge halos, detect floating islands, and audit worst-15% pixel contrast plus background luminance variance (bg_std).",
+    "Running agy plugin validate catches that nano-banana-parallax/SKILL.md is 26,713 bytes—above the 24,000-byte loader cap—meaning tail guardrails can be truncated unless split into references/."
+  ],
+  "sections": [
+    {
+      "id": "architecture-and-multi-ide",
+      "heading": "1. Repository Overview & Five-Manifest Multi-IDE Packaging",
+      "paragraphs": [
+        "google-gemini/demolab is the Gemini team's open-source library of agent skills licensed under Apache-2.0. Following the open Agent Skills pattern, each skill lives as a focused SKILL.md paired with optional references/ and scripts/ directories so coding agents load specialized craft and verification helpers only when relevant instead of bloating every system prompt.",
+        "As of v1.3.0, the repository ships four skills: gemini-frontend-design, deep-research, nano-banana-parallax, and the newly merged research-visuals. For plugin authors, the repo's packaging layout is a clean reference architecture: five manifests at the root—plugin.json (Antigravity), .claude-plugin/, .cursor-plugin/, .codex-plugin/, and .agents/plugins/marketplace.json—point to the same skills/ tree so users can install via agy plugin install, npx skills add, npx ctx7, or native editor commands.",
+        "Cross-IDE installation still deserves local validation. When we upgraded our local demolab clone to v1.3.0 and ran agy plugin validate, the validator passed with one concrete warning: skills/nano-banana-parallax/SKILL.md is 26,713 bytes, whereas only the first 24,000 bytes are loaded. That means Section 6 (Things to Avoid) at the tail of the file risks silent truncation. Keeping primary SKILL.md files under 8.5 KiB and moving long tables into references/ avoids this failure mode."
+      ],
+      "bullets": [
+        "All four skills report concrete evaluation results: deep-research >90%, gemini-frontend-design 67%–75%, and research-visuals 97.5%.",
+        "One shared skills/ source tree feeds five IDE manifests synchronized at version 1.3.0.",
+        "Inspect sizes and scripts with git clone --depth 1 and agy plugin validate before enabling third-party skill bundles.",
+        "If your repository already enforces strict brand typography or SEO gates, adopt individual scripts or techniques selectively rather than stacking conflicting global design skills."
+      ],
+      "callout_title": "Live Validation Catch: 24 KB Truncation Warning",
+      "callout_body": "Running agy plugin validate on v1.3.0 reports skills/nano-banana-parallax/SKILL.md at 26,713 bytes (only the first 24,000 bytes load). Always move lengthy details into references/ so tail rules never drop silently."
+    },
+    {
+      "id": "research-visuals-subtractive",
+      "heading": "2. research-visuals (v1.3.0): Subtractive Visuals & Six-Path Routing",
+      "paragraphs": [
+        "Introduced in v1.3.0, research-visuals is a companion skill to deep-research built around subtractive craft: start with one unboxed subject on a seamless #FFFFFF ground with #111111 ink, #D8DCE0 hairlines, and a single focal accent—stripping away card boxes, drop shadows, gradients, decorative pills, and redundant subtitles. On explicit text-only asks, it emits zero visuals.",
+        "Rather than forcing every diagram into Mermaid or opaque AI raster art, research-visuals routes visuals across six distinct mechanisms. Spec matrices and tables stay native Markdown or HTML—never PNGs. Quantitative charts, timelines, and software flows are authored as standalone inline HTML and SVG (no external URLs or matplotlib) and rendered at 2x via Headless Chrome at 960x640. Hardware cutaways and anatomy diagrams use an image + code split: Nano Banana 3 renders a text-free transparent RGBA cutout, which is placed unstretched on the HTML canvas with quiet hairline leader lines and crisp HTML labels in open margins.",
+        "The skill also codifies bidirectional hybrid loops for spatial layouts: generate a fast 1K Nano Banana 3 layout sketch purely as visual reference and rebuild cleanly in HTML/SVG (image -> code), or render a verified HTML/SVG draft first and pass it to Nano Banana 3 at high thinking to refine studio finish while preserving every label, unit, and arrow verbatim (code -> image). Across 40 blind-judged topics, pairing deep-research with research-visuals beat Mermaid-rendered reports 78 to 2 (97.5% win rate)."
+      ],
+      "bullets": [
+        "Quantitative discipline: native tables, inline HTML/SVG charts with tabular-nums, and aligned small multiples instead of dual Y-axes.",
+        "Never label over opaque rasters: pair transparent NB3 cutouts with unboxed HTML labels in open margins.",
+        "Mandatory visual audit: open every final PNG to verify spelling, leader-dot targets, ticks, units, and exact parity with prose; fix once, fall back to HTML/SVG, or drop.",
+        "Multilingual publishing win: separating text-free NB3 art from HTML typography eliminates garbled CJK or dense technical labels."
+      ]
+    },
+    {
+      "id": "nb3-interactions-api",
+      "heading": "3. Nano Banana 3 Interactions API Contract Inside nb3.py",
+      "paragraphs": [
+        "Bundled inside research-visuals, scripts/nb3.py is a 161-line pure Python stdlib CLI (urllib only) that serves as a crisp executable reference for Gemini Nano Banana 3. It targets POST https://generativelanguage.googleapis.com/v1beta/interactions with the required Api-Revision: 2026-05-20 header and a 300-second timeout because 2K generation at high thinking routinely exceeds 60 seconds.",
+        "Reading nb3.py alongside references/nano-banana-3.md surfaces five high-leverage capabilities: first, response_format.background: transparent paired with mime_type: image/png produces native 4-channel RGBA cutouts (image/jpeg returns HTTP 400); second, generation_config.image_config set to task: svg_layering returns an editable layered SVG alongside a flattened PNG preview; third, task: upscale supports 2K, 4K, and 8K upscaling (8K requires at least a 2K-tier input and image-only payload with no prompt or aspect_ratio); fourth, binary PNG masks (white >127 editable, black <=127 preserved) lock plotted regions during illustration edits; fifth, passing previous_interaction_id fixes a single typo or framing defect without regenerating the whole scene.",
+        "The verified Python inspection snippet below audits our local v1.3.0 plugin manifest and all four SKILL.md byte counts—a fast read-only check worth running on every newly cloned skill repository."
+      ],
+      "bullets": [
+        "Five built-in CLI modes: generate, transparent, svg (svg_layering), restyle, and upscale with exponential backoff retries on HTTP 429/500/502/503/504.",
+        "Strict aspect-ratio allowlist of 14 values (default 3:2 matching 960x640 HTML renders; 16:10 returns HTTP 400).",
+        "Both --mask editing and upscale require omitting aspect_ratio; --mask accepts PNG only and enables [text, image] response modalities.",
+        "Graceful degradation: when neither an image tool nor GEMINI_API_KEY is available, research-visuals falls back cleanly to standalone HTML/SVG."
+      ],
+      "code_title": "Inspecting demolab v1.3.0 skill sizes and loader bounds (Python 3.10+)",
+      "code_snippet": "from pathlib import Path\nimport json\n\nroot = Path(\"demolab\")\nmanifest = json.loads((root / \"plugin.json\").read_text(encoding=\"utf-8\"))\nprint(f\"Plugin: {manifest['name']} v{manifest['version']} ({manifest['license']})\")\nfor skill_md in sorted((root / \"skills\").glob(\"*/SKILL.md\")):\n    size = skill_md.stat().st_size\n    flag = \"WARN >24KB\" if size > 24000 else \"OK\"\n    print(f\"  - {skill_md.parent.name:24s} {size:6d} B [{flag}]\")",
+      "code_output": "Plugin: demolab v1.3.0 (Apache-2.0)\n  - deep-research              2221 B [OK]\n  - gemini-frontend-design    16227 B [OK]\n  - nano-banana-parallax      27122 B [WARN >24KB]\n  - research-visuals           4882 B [OK]"
+    },
+    {
+      "id": "parallax-rgba-pixel-qa",
+      "heading": "4. nano-banana-parallax: 4K Multi-Plane RGBA & Pixel-Level WCAG QA",
+      "paragraphs": [
+        "Rather than sliding a single photo slowly, nano-banana-parallax composes each story chapter as three true 4K planes: an opaque z-scene plate with an explicit uncluttered copy pocket, a grounded bottom- or edge-bled z-mid plane, and a near-lens z-near foreground drifting 2x–3x faster. On frame one (p = 0), top navigation chrome stays completely hidden so a monumental cover title can sit Z-sandwiched between z-scene and a foreground silhouette.",
+        "The standout engineering assets live in scripts/layer_pipeline.mjs and scripts/qa_capture.mjs. To eliminate translucent noise fringes and resize halos on generated RGBA PNGs, clean-rgba runs a 2D box-sum neighborhood filter to zero isolated alpha specks, fills fully transparent RGB channels with a scene bleed color (--bleed), and supports --split-left / --split-right for symmetrical parting doors. inspect-alpha measures border occupancy along all four edges and flags unanchored floating-island cutouts automatically.",
+        "For verification, qa_capture.mjs drives headless Playwright across 1440x900, 1366x768, 390x844, emulated prefers-reduced-motion, and exact transition boundaries (start-0.001 through 95%). It extracts live DOM text boxes and computed colors, then runs check-contrast directly on rendered pixels: median WCAG ratio (>=4.5:1 body, >=3.0:1 large), worst-15% pixels, 3x2 spatial sub-cell minimums, bottom-30% last-line contrast, and background luminance standard deviation bg_std (default ceiling 0.20 to catch text crossing busy horizons or treelines)."
+      ],
+      "bullets": [
+        "Fixed stage architecture: position: fixed over a scroll spacer avoids Chromium HiDPI sticky clipping on long tracks.",
+        "4K texture budget: cull occluded or offscreen layers (clearing will-change and filter) to keep <=6 active 4K textures at any scroll progress p.",
+        "One-way choreography: avoid mechanical same-edge yo-yo wipes and activate incoming scenes strictly inside opaque wipe or closed-door windows.",
+        "Height-aware typography: bind sizes to min(vw, dvh) so short 1366x768 laptop screens keep the lowest line clear of horizons and props."
+      ],
+      "callout_title": "Portable Pixel-QA Primitives",
+      "callout_body": "Even if you never build a 4K scroll microsite, clean-rgba halo suppression, inspect-alpha floating-island detection, and check-contrast bg_std checks port cleanly into video layer pipelines and UI regression tests."
+    },
+    {
+      "id": "deep-research-and-frontend-craft",
+      "heading": "5. Restraint in deep-research & gemini-frontend-design + Adoption Strategy",
+      "paragraphs": [
+        "At just 21 lines (2,221 bytes), deep-research proves that concise procedural rules outperform bloated prompts—earning a >90% preference rate in Gemini 4 blind evaluations. It nails five failure points in multi-agent research: orient quickly before fanning out, decompose broad queries into 3–5 non-overlapping tracks (2–3 on high-thinking models), cap each subagent at 8–12 steps with primary-source quotes, cancel stalled stragglers instead of hanging, and close with a 2-sentence summary, clickable inline citations, and an explicit Unresolved section.",
+        "gemini-frontend-design (16,227 bytes) systematically counters model-specific frontend reflexes: automatic beige-and-terracotta palettes, repetitive 50/50 split heroes with 3–4 bottom KPI tiles, 100vh banners blocking news or utility tools, oversized .lead paragraphs, eyebrow kickers, decorative badges, and fake 01/02 numbering. Enforcing at most 2 font families, 3 body font sizes, one primary CTA per section, and real desktop plus 390x844 mobile screenshot inspection yielded a 67% win rate over no skill and 75% over popular third-party design skills.",
+        "In production workflows, resist blindly enabling every external skill on top of an existing house style. Instead, adopt selectively: keep your own brand typography, zero-KB CJK font rules, and SEO contracts as the primary authority, pull in research-visuals and nb3.py where visual craft is missing, port clean-rgba and bg_std checks into your QA scripts, and keep every custom SKILL.md lean."
+      ],
+      "bullets": [
+        "Avoid prompt bloat: keep rules modular inside scoped skills and offload long lookup tables to references/.",
+        "Respect house authority: never let an external frontend skill override established accessibility, CJK font, or SEO invariants.",
+        "Sandbox before integrating: test nb3.py API quotas and qa_capture.mjs in a scratch directory before wiring them into daily production.",
+        "Track upstream drift: lock official facts and CLI flags with a zero-token citation guard so team docs stay synced."
+      ]
+    }
+  ],
+  "diagram_caption": "Figure 1: google-gemini/demolab v1.3.0 architecture—five IDE manifests share four official skills backed by the Nano Banana 3 Interactions API and Playwright pixel-contrast QA.",
+  "diagram_svg": "<svg viewBox=\"0 0 760 300\" role=\"img\" aria-label=\"Gemini DemoLab v1.3.0 architecture: five IDE manifests feeding deep-research, research-visuals, gemini-frontend-design, and nano-banana-parallax over the Nano Banana 3 Interactions API and Playwright pixel-contrast QA\">\n  <rect x=\"0\" y=\"0\" width=\"760\" height=\"300\" rx=\"8\" fill=\"#f6f4ef\" stroke=\"#dcd5c7\" stroke-width=\"1.5\"/>\n  <text x=\"26\" y=\"32\" font-size=\"15\" font-weight=\"700\" fill=\"#1c1917\">google-gemini/demolab v1.3.0: Multi-IDE Skills x NB3 API &amp; Pixel QA</text>\n  <text x=\"26\" y=\"51\" font-size=\"11\" fill=\"#57534e\">Apache-2.0 Official Repo | 5 IDE Manifests (Antigravity / Claude Code / Cursor / Codex / .agents) -&gt; 4 Skills</text>\n  <g font-family=\"sans-serif\">\n    <rect x=\"24\" y=\"68\" width=\"170\" height=\"118\" rx=\"6\" fill=\"#ffffff\" stroke=\"#146c35\" stroke-width=\"1.5\"/>\n    <text x=\"36\" y=\"90\" font-size=\"11\" font-weight=\"700\" fill=\"#146c35\">01 deep-research</text>\n    <text x=\"36\" y=\"110\" font-size=\"12\" font-weight=\"700\" fill=\"#1c1917\">Parallel Research</text>\n    <text x=\"36\" y=\"130\" font-size=\"10.5\" fill=\"#57534e\">2.2 KB lean 5-step flow</text>\n    <text x=\"36\" y=\"148\" font-size=\"10.5\" fill=\"#57534e\">8-12 budget + anti-stall</text>\n    <text x=\"36\" y=\"168\" font-size=\"10.5\" font-weight=\"700\" fill=\"#166534\">&gt; 90% blind preference</text>\n\n    <rect x=\"204\" y=\"68\" width=\"176\" height=\"118\" rx=\"6\" fill=\"#eef8f1\" stroke=\"#146c35\" stroke-width=\"2\"/>\n    <text x=\"216\" y=\"90\" font-size=\"11\" font-weight=\"700\" fill=\"#146c35\">02 research-visuals</text>\n    <text x=\"216\" y=\"110\" font-size=\"12\" font-weight=\"700\" fill=\"#1c1917\">Subtractive Visuals</text>\n    <text x=\"216\" y=\"130\" font-size=\"10.5\" fill=\"#57534e\">HTML/SVG 2x + Cutouts</text>\n    <text x=\"216\" y=\"148\" font-size=\"10.5\" fill=\"#57534e\">Stdlib CLI nb3.py</text>\n    <text x=\"216\" y=\"168\" font-size=\"10.5\" font-weight=\"700\" fill=\"#166534\">78/80 vs Mermaid</text>\n\n    <rect x=\"390\" y=\"68\" width=\"170\" height=\"118\" rx=\"6\" fill=\"#ffffff\" stroke=\"#1d4ed8\" stroke-width=\"1.5\"/>\n    <text x=\"402\" y=\"90\" font-size=\"11\" font-weight=\"700\" fill=\"#1d4ed8\">03 frontend-design</text>\n    <text x=\"402\" y=\"110\" font-size=\"12\" font-weight=\"700\" fill=\"#1c1917\">Anti-Slop Web Craft</text>\n    <text x=\"402\" y=\"130\" font-size=\"10.5\" fill=\"#57534e\">3-size type, no 50/50</text>\n    <text x=\"402\" y=\"148\" font-size=\"10.5\" fill=\"#57534e\">Hero routing + QA pass</text>\n    <text x=\"402\" y=\"168\" font-size=\"10.5\" font-weight=\"700\" fill=\"#1d4ed8\">67%-75% blind wins</text>\n\n    <rect x=\"570\" y=\"68\" width=\"166\" height=\"118\" rx=\"6\" fill=\"#fff7ed\" stroke=\"#b45309\" stroke-width=\"1.5\"/>\n    <text x=\"582\" y=\"90\" font-size=\"11\" font-weight=\"700\" fill=\"#b45309\">04 nb-parallax</text>\n    <text x=\"582\" y=\"110\" font-size=\"12\" font-weight=\"700\" fill=\"#1c1917\">4K 2.5D Microsites</text>\n    <text x=\"582\" y=\"130\" font-size=\"10.5\" fill=\"#57534e\">3-plane RGBA + Z-title</text>\n    <text x=\"582\" y=\"148\" font-size=\"10.5\" fill=\"#57534e\">clean-rgba + bg_std QA</text>\n    <text x=\"582\" y=\"168\" font-size=\"10.5\" font-weight=\"700\" fill=\"#b91c1c\">26.7 KB &gt; 24 KB cap</text>\n\n    <line x1=\"292\" y1=\"186\" x2=\"292\" y2=\"206\" stroke=\"#146c35\" stroke-width=\"2\"/>\n    <polygon points=\"287,204 292,213 297,204\" fill=\"#146c35\"/>\n    <line x1=\"653\" y1=\"186\" x2=\"653\" y2=\"206\" stroke=\"#b45309\" stroke-width=\"2\"/>\n    <polygon points=\"648,204 653,213 658,204\" fill=\"#b45309\"/>\n\n    <rect x=\"24\" y=\"214\" width=\"426\" height=\"66\" rx=\"6\" fill=\"#161922\"/>\n    <text x=\"38\" y=\"237\" font-size=\"11.5\" font-weight=\"700\" fill=\"#e6edf3\">Nano Banana 3 Interactions API (v1beta / 2026-05-20)</text>\n    <text x=\"38\" y=\"258\" font-size=\"10.5\" fill=\"#cbd5e1\">Native RGBA | svg_layering | 2K-8K Upscale | Binary Mask &amp; Multi-Turn Edits</text>\n\n    <rect x=\"464\" y=\"214\" width=\"272\" height=\"66\" rx=\"6\" fill=\"#1e293b\"/>\n    <text x=\"478\" y=\"237\" font-size=\"11.5\" font-weight=\"700\" fill=\"#fef3c7\">Automated Pixel-Contrast QA</text>\n    <text x=\"478\" y=\"258\" font-size=\"10.5\" fill=\"#e2e8f0\">Playwright Viewports + Worst-15% + bg_std</text>\n  </g>\n</svg>",
+  "comparison_table": {
+    "caption": "Table 1: google-gemini/demolab v1.3.0 official skills, blind evaluations, and reusable engineering assets",
+    "headers": [
+      "Skill",
+      "Footprint & Bundled Assets",
+      "Reported Evaluation",
+      "Highest-Value Engineering Takeaways"
+    ],
+    "rows": [
+      [
+        "deep-research",
+        "SKILL.md 2.2 KB (no external scripts)",
+        ">90% blind preference on Gemini 4",
+        "3-5 non-overlapping tracks, 8-12 step budget, straggler cancellation, Unresolved section"
+      ],
+      [
+        "research-visuals",
+        "SKILL.md 4.9 KB + nano-banana-3.md + nb3.py",
+        "78/80 (97.5%) vs Mermaid across 40 topics",
+        "Seamless #FFFFFF subtractive craft, native tables, text-free RGBA cutouts + HTML leaders, svg_layering"
+      ],
+      [
+        "gemini-frontend-design",
+        "SKILL.md 16.2 KB (rules + checklist)",
+        "67% vs no skill; 75% vs 3rd-party skills",
+        "3-size body scale, hero format routing, no 50/50 KPI split, zero decorative badges"
+      ],
+      [
+        "nano-banana-parallax",
+        "SKILL.md 27.1 KB + layer_pipeline.mjs + qa_capture.mjs",
+        "4K multi-plane & WCAG contrast QA verified",
+        "clean-rgba halo/bleed cleanup, inspect-alpha floating-island check, bg_std contrast auditing"
+      ]
+    ]
+  },
+  "roadmap_table": {
+    "caption": "Table 2: 20-minute safe audit and selective adoption roadmap for DemoLab v1.3.0",
+    "headers": [
+      "Stage",
+      "Time",
+      "Concrete Actions",
+      "Exit Gate"
+    ],
+    "rows": [
+      [
+        "Stage 1: Read-Only Audit",
+        "4 min",
+        "Shallow-clone demolab and run agy plugin validate to inspect sizes and scripts",
+        "Confirm Apache-2.0 license and note the 24 KB truncation warning before installing"
+      ],
+      [
+        "Stage 2: Trial nb3.py",
+        "6 min",
+        "Test nb3.py transparent and svg modes with GEMINI_API_KEY in a scratch folder",
+        "Verify clean RGBA PNG and layered SVG outputs plus fallback behavior"
+      ],
+      [
+        "Stage 3: Inspect Pixel QA",
+        "5 min",
+        "Review clean-rgba, inspect-alpha, and check-contrast inside layer_pipeline.mjs",
+        "Understand 3x2 sub-cell, bottom-30% last-line, and bg_std <= 0.20 gates"
+      ],
+      [
+        "Stage 4: Selective Absorption",
+        "5 min",
+        "Port only missing techniques into your own skills on an experimental branch (<= 8.5 KiB)",
+        "All tests pass with zero regression to house typography or SEO contracts"
+      ]
+    ]
+  },
+  "pitfalls": [
+    {
+      "title": "Pitfall 1: Missing the 24 KB Skill Loader Cap on nano-banana-parallax",
+      "symptom": "Enabling the full plugin blindly leaves agents occasionally ignoring Section 6 (Things to Avoid) rules.",
+      "root_cause_and_fix": "agy plugin validate confirms skills/nano-banana-parallax/SKILL.md is 26,713 bytes while only the first 24,000 bytes load. Offload reference tables into references/ and front-load hard guardrails."
+    },
+    {
+      "title": "Pitfall 2: Sending JPEG or Invalid Aspect Ratios to Nano Banana 3",
+      "symptom": "Custom API calls with background: transparent or aspect_ratio: 16:10 fail immediately with HTTP 400.",
+      "root_cause_and_fix": "Per nano-banana-3.md, transparent backgrounds require mime_type: image/png and ratios must come from the 14-value allowlist (default 3:2). Upscaling to 8K requires at least a 2K input and no prompt or aspect_ratio."
+    },
+    {
+      "title": "Pitfall 3: Baking Dense Labels Directly Into Opaque Raster Images",
+      "symptom": "Generated hardware or architecture visuals look polished at thumbnail scale but contain warped glyphs, wrong units, or prose mismatches.",
+      "root_cause_and_fix": "Follow the research-visuals image + code split: generate a text-free transparent NB3 cutout and place crisp HTML labels with hairline leader lines in open margins, then open every PNG for manual inspection."
+    },
+    {
+      "title": "Pitfall 4: Stacking gemini-frontend-design Over an Existing Brand System",
+      "symptom": "An existing production site with strict system fonts and SEO templates gets overwritten with extra web fonts or altered header structure.",
+      "root_cause_and_fix": "Treat your house design and SEO constitution as authoritative; keep demolab disabled by default or enable only the specific skills that fill real gaps."
+    }
+  ],
+  "quiz": [
+    {
+      "question": "In research-visuals, what is the recommended workflow for labeled hardware cutaways or anatomy diagrams?",
+      "options": [
+        "Ask the image model to bake all dense labels and leader lines directly into an opaque PNG",
+        "Generate a text-free transparent Nano Banana 3 cutout, place it on an HTML canvas, and add crisp HTML labels with hairline leader lines in open margins",
+        "Replace every hardware diagram with a Mermaid flowchart"
+      ],
+      "answer_index": 1,
+      "explanation": "research-visuals forbids labeling over opaque rasters; separating transparent NB3 cutouts from HTML typography keeps labels razor-sharp and factually exact."
+    },
+    {
+      "question": "Which payload is valid when calling gemini-nano-banana-3 in upscale mode for 8K output?",
+      "options": [
+        "Image-only input of at least 2K tier, omitting prompt and aspect_ratio, with image_size set to 8K",
+        "A 1K sketch paired with a detailed text prompt and aspect_ratio: 16:10",
+        "mime_type: image/jpeg combined with background: transparent"
+      ],
+      "answer_index": 0,
+      "explanation": "Per nb3.py and nano-banana-3.md, upscale takes image-only inputs with no prompt or aspect_ratio, and 8K requires at least a 2K-tier source."
+    },
+    {
+      "question": "Why does nano-banana-parallax's check-contrast measure background luminance variance (bg_std) in addition to median WCAG ratio?",
+      "options": [
+        "To check whether the exported WebP file exceeds 1 MB",
+        "To detect text boxes crossing high-contrast horizons, busy treelines, or sharp edges that break legibility",
+        "To benchmark JavaScript execution time during scrolling"
+      ],
+      "answer_index": 1,
+      "explanation": "Median contrast can pass while the last line sits over a noisy treeline or horizon edge; exceeding bg_std (default 0.20) flags clutter automatically."
+    },
+    {
+      "question": "Why does agy plugin validate emit a warning for skills/nano-banana-parallax/SKILL.md in v1.3.0?",
+      "options": [
+        "Because the skill uses an incompatible copyleft license",
+        "Because the SKILL.md body is 26,713 bytes, exceeding the 24,000-byte single-file loader cap",
+        "Because plugin.json is missing from the repository root"
+      ],
+      "answer_index": 1,
+      "explanation": "Only the first 24,000 bytes are loaded, so placing critical rules beyond that boundary risks silent truncation unless split into references/."
+    },
+    {
+      "question": "How does the 21-line deep-research skill prevent a single slow search track from stalling an entire report?",
+      "options": [
+        "By retrying stalled subagents indefinitely until every track finishes",
+        "By capping each subagent at 8-12 steps, canceling a stalled straggler once most tracks finish, and running at most one targeted follow-up if needed",
+        "By forbidding parallel subagents altogether"
+      ],
+      "answer_index": 1,
+      "explanation": "Step budgets paired with active straggler cancellation keep multi-agent research fast while recording remaining gaps in an Unresolved section."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Do I need a paid GEMINI_API_KEY to benefit from google-gemini/demolab?",
+      "answer": "Not for everything. deep-research and gemini-frontend-design need no extra API key, and research-visuals gracefully falls back to standalone HTML/SVG charts when GEMINI_API_KEY is unset. A key is only required for Nano Banana 3 image generation via nb3.py or layer_pipeline.mjs."
+    },
+    {
+      "question": "How do I upgrade an existing local demolab plugin from v1.2.0 to v1.3.0?",
+      "answer": "Verify the plugin directory is clean, run git pull --ff-only to fast-forward to v1.3.0 (which adds research-visuals), and run agy plugin validate to confirm all four skills validate cleanly."
+    },
+    {
+      "question": "Why does research-visuals discourage matplotlib and rasterized spec tables?",
+      "answer": "Native Markdown and HTML tables stay selectable, searchable, and screen-reader accessible, while inline HTML+SVG rendered at 2x gives exact typographic control without matplotlib margin clipping or default styling noise."
+    },
+    {
+      "question": "Can I reuse DemoLab's five-manifest layout for my own open-source agent plugin?",
+      "answer": "Yes. DemoLab is Apache-2.0 licensed, and pairing root plugin.json with .claude-plugin/, .cursor-plugin/, .codex-plugin/, and .agents/plugins/marketplace.json is a clean template for cross-IDE distribution."
+    },
+    {
+      "question": "Will enabling demolab conflict with my existing custom skills?",
+      "answer": "Frontend and parallax rules can overlap with house design systems. Enable only the specific skills you need or port standalone utilities like nb3.py, clean-rgba, and bg_std into your existing skills."
+    }
+  ],
+  "further_reading": [
+    {
+      "title": "google-gemini/demolab Official GitHub Repository (Apache-2.0)",
+      "url": "https://github.com/google-gemini/demolab",
+      "note": "Inspect v1.3.0 source code, nb3.py, layer_pipeline.mjs, and multi-IDE manifests"
+    },
+    {
+      "title": "Back to GitHub AI Workbench Track Hub (/learn/en/github/)",
+      "url": "https://ai-purplemaple.com/learn/en/github/",
+      "note": "Copy the 6 plain-English prompt cards and MIT skill installation commands"
+    },
+    {
+      "title": "GitHub AI Workbench Playbook: Setup, Audits, Sandboxes & PRs",
+      "url": "https://ai-purplemaple.com/learn/en/github/ai-agent-playbook.html",
+      "note": "Run the 6-dimension OSS audit and static supply-chain scan before installing any skill repo"
+    },
+    {
+      "title": "AI Engineering Field Guide Ch.07: Prompt Injection & HITL Defense",
+      "url": "https://ai-purplemaple.com/learn/en/books/ai-engineering/ch07.html",
+      "note": "Understand least-privilege boundaries when adopting external agent skills"
+    },
+    {
+      "title": "AI Engineering Field Guide Ch.09: Spec-Driven Development & Gates",
+      "url": "https://ai-purplemaple.com/learn/en/books/ai-engineering/ch09.html",
+      "note": "Turn subjective design reviews into reproducible pixel and CI verification gates"
+    }
+  ],
+  "software_tool": {
+    "name": "google-gemini/demolab",
+    "description": "Official Google Gemini open-source (Apache-2.0) agent skills library v1.3.0 featuring deep-research, gemini-frontend-design, nano-banana-parallax, and research-visuals for Antigravity, Claude Code, Cursor, and Codex.",
+    "code_repository": "https://github.com/google-gemini/demolab",
+    "programming_language": "Python / JavaScript",
+    "license_url": "https://www.apache.org/licenses/LICENSE-2.0",
+    "version": "1.3.0",
+    "install_command": "agy plugin install https://github.com/google-gemini/demolab",
+    "heading": "Featured Repository: google-gemini/demolab v1.3.0 (Apache-2.0)",
+    "cta_label": "Inspect DemoLab Source & Releases on GitHub ↗"
+  }
+}
