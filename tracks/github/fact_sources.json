@@ -1,0 +1,69 @@
+{
+  "description": "Zero-LLM-token official citation lock for /learn/github/ AI Agent Playbook.",
+  "facts": [
+    {
+      "id": "gh-auth-login-web-flags",
+      "doc": "playbooks/ai-agent-playbook/zh-TW.json",
+      "doc_quote": "gh auth login --hostname github.com --git-protocol https --web",
+      "value": "gh auth login supports --hostname, --git-protocol, and web-based browser flow",
+      "url": "https://cli.github.com/manual/gh_auth_login",
+      "quote": "the default hostname is github.com . this can be overridden using the --hostname flag. the default authentication mode is a web-based browser flow."
+    },
+    {
+      "id": "gh-auth-login-git-protocol",
+      "doc": "playbooks/ai-agent-playbook/zh-TW.json",
+      "doc_quote": "--git-protocol https",
+      "value": "gh auth login accepts --git-protocol",
+      "url": "https://cli.github.com/manual/gh_auth_login",
+      "quote": "can be set with --git-protocol , or during the interactive prompting."
+    },
+    {
+      "id": "gh-search-repos-command",
+      "doc": "playbooks/ai-agent-playbook/zh-TW.json",
+      "doc_quote": "gh search repos",
+      "value": "gh search repos searches repositories on GitHub",
+      "url": "https://cli.github.com/manual/gh_search_repos",
+      "quote": "search for repositories on github. the command supports constructing queries using the github search syntax"
+    },
+    {
+      "id": "gh-repo-create-private-source-push",
+      "doc": "playbooks/ai-agent-playbook/zh-TW.json",
+      "doc_quote": "gh repo create --private --source . --push",
+      "value": "gh repo create supports --private, --source, and --push",
+      "url": "https://cli.github.com/manual/gh_repo_create",
+      "quote": "specify the source directory with --source . by default, the remote repository name will be the name of the source directory. pass --push to push any local commits to the new repository."
+    },
+    {
+      "id": "gh-actions-pin-full-length-sha",
+      "doc": "playbooks/ai-agent-playbook/zh-TW.json",
+      "doc_quote": "釘選完整的 40 碼 Commit SHA",
+      "value": "GitHub Actions security guide recommends pinning actions to a full-length commit SHA",
+      "url": "https://docs.github.com/en/actions/security-for-github-actions/security-guides/security-hardening-for-github-actions",
+      "quote": "pin actions to a full-length commit sha"
+    },
+    {
+      "id": "gh-actions-minimum-permissions",
+      "doc": "playbooks/ai-agent-playbook/zh-TW.json",
+      "doc_quote": "明確宣告最小 permissions（例如 contents: read）",
+      "value": "GitHub Actions security guide recommends granting minimum required permissions",
+      "url": "https://docs.github.com/en/actions/security-for-github-actions/security-guides/security-hardening-for-github-actions",
+      "quote": "granted the minimum required permissions. it's good security practice to set the default permission for the github token to read access only"
+    },
+    {
+      "id": "gh-actions-timeout-minutes",
+      "doc": "playbooks/ai-agent-playbook/zh-TW.json",
+      "doc_quote": "timeout-minutes 上限",
+      "value": "GitHub Actions workflow syntax supports timeout-minutes (max 360)",
+      "url": "https://docs.github.com/en/actions/writing-workflows/workflow-syntax-for-github-actions",
+      "quote": "the maximum number of minutes to run the step before killing the process. maximum: 360"
+    },
+    {
+      "id": "gh-commit-email-privacy",
+      "doc": "playbooks/ai-agent-playbook/zh-TW.json",
+      "doc_quote": "noreply 隱私信箱",
+      "value": "GitHub supports email address privacy with a noreply email address",
+      "url": "https://docs.github.com/en/account-and-profile/setting-up-and-managing-your-personal-account-on-github/managing-email-preferences/setting-your-commit-email-address",
+      "quote": "if you haven't enabled email address privacy, you can choose which verified email address to author changes with"
+    }
+  ]
+}
