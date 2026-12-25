@@ -51,10 +51,7 @@ UI_ZH_CN: dict[str, Any] = {
         "紫枫（王紫枫 / Purple Maple）打造的免费开源 AI 实战教学网，涵盖 Claude 官方认证备考指南、《AI 工程师实战指南》与 Python 3.12 基础内功（{chapter_titles_short}）。"
     ),
     "index_aeo_capsule": (
-        "紫枫 AI 实战教学网（<code>ai-purplemaple.com/learn/zh-cn/</code>）由紫枫出版社免费开源维护，整理 "
-        "<strong>科技大厂 SWE 面试实战系列</strong>、<strong>2026 Claude 五张官方认证备考指南</strong>、"
-        "全 10 章完结附 Google Colab 的《AI 工程师实战指南》，"
-        "以及 7 章 Python 3.12 数据结构与算法教程（真实运行输出、复杂度对比表、CPython 底层陷阱与力扣面试详解）。"
+        "紫枫出版社免费开源 AI 教学网：收录大厂面试攻略、Claude 认证指南、AI 工程专书与 Python 算法讲义。"
     ),
     "toc_aria": "章节快速导航",
     "chapter_switcher_aria": "全课程章节切换",

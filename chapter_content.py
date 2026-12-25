@@ -425,7 +425,7 @@ CHAPTERS: tuple[ChapterSpec, ...] = (
         ),
         deep_intro=(
             "在軟體工程技術面試中，如果有一句話能幫你解開一半以上的演算法題，那就是：「當遇到 O(n²) 的重複查找瓶頸時，先想能不能用雜湊表（Hash Table）以空間換取時間！」"
-            "雜湊表透過雜湊函式 `hash(key) % bucket_count` 將任意可雜湊鍵值直接轉換為陣列索引，實現平均 O(1) 的增刪查改。"
+            "雜湊表透過雜湊函式 hash(key) % bucket_count 將任意可雜湊鍵值直接轉換為陣列索引，實現平均 O(1) 的增刪查改。"
             "然而雜湊表是「無序」的（雖然 Python 3.7+ 的 dict 保留了插入順序，但並非依鍵值大小排序），無法高效回答「大於 X 且小於 Y 的所有元素」或「排名第 K 小的元素」。"
             "這正是二元搜尋樹（Binary Search Tree, BST）登場的時刻：BST 嚴格遵守「左子樹所有值 < 根節點 < 右子樹所有值」的結構不變量，"
             "不僅支援平均 O(log n) 的動態插入與搜尋，還能透過中序走訪（In-order Traversal）天然產生遞增有序序列。"
@@ -511,7 +511,7 @@ CHAPTERS: tuple[ChapterSpec, ...] = (
         summary="以物件導向封裝鄰接串列（Adjacency List），實作廣度優先搜尋（BFS）、深度優先搜尋（DFS）與無權重圖最短路徑回溯。",
         concepts=(
             "廣度優先搜尋（BFS）vs. 深度優先搜尋（DFS）：BFS 搭配佇列（Queue / deque）由起點呈同心圓逐層向外擴散，因此第一次抵達終點時必為「最少步數最短路徑」；DFS 則利用遞迴（Call Stack）或顯式堆疊一條路走到底再回溯（Backtracking），常用於連通分量、拓樸排序與環路檢測。",
-            "物件導向封裝（OOP Encapsulation）：將內部鄰接串列 `_adj` 與訪問狀態隱藏於 `Graph[T]` 類別方法內，對外提供乾淨的 `add_edge`、`bfs`、`dfs` 與 `shortest_path_bfs` 介面，兼具型別安全與高維護性。",
+            "物件導向封裝（OOP Encapsulation）：將內部鄰接串列 _adj 與訪問狀態隱藏於 Graph[T] 類別方法內，對外提供乾淨的 add_edge、bfs、dfs 與 shortest_path_bfs 介面，兼具型別安全與高維護性。",
             "稀疏圖與稠密圖表示法：真實世界的網路（如社群好友圖、道路網、網頁連結）絕大多數屬於「稀疏圖（Sparse Graph，邊數 E 遠小於 V²）」，使用鄰接串列（Adjacency List）僅需 O(V + E) 空間，遠優於鄰接矩陣的 O(V²) 空間。",
         ),
         file="examples/ch05_graph_oop.py",
@@ -532,7 +532,7 @@ CHAPTERS: tuple[ChapterSpec, ...] = (
             "從 Google Maps 的道路導航網、社交網路的好友推薦、套件管理器的相依性解析，到迷宮尋路與遊戲 AI 決策，"
             "背後全都是由頂點（Vertex, V）與邊（Edge, E）所構成的圖。"
             "本章同時展示了中型軟體工程極為重要的「物件導向設計（Object-Oriented Programming, OOP）」精神："
-            "我們透過 Python Generic 泛型將底層鄰接串列 `_adj: dict[T, list[T]]` 封裝於 `Graph[T]` 類別內，"
+            "我們透過 Python Generic 泛型將底層鄰接串列 _adj: dict[T, list[T]] 封裝於 Graph[T] 類別內，"
             "讓呼叫端無須關心內部字典如何初始化或如何防止重複邊，只需呼叫高階語意方法即可安全完成 BFS、DFS 與最短路徑回溯。"
         ),
         comparison_table=ComparisonTable(
@@ -595,10 +595,10 @@ CHAPTERS: tuple[ChapterSpec, ...] = (
         interview_faqs=(
             InterviewFAQ(
                 question="為什麼廣度優先搜尋（BFS）的時間複雜度寫作 O(V + E)，而不是 O(V * E)？",
-                answer="因為透過 visited 集合（或 parent 字典）的保護，圖中的每一個頂點（Vertex）最多只會進入佇列一次、並從佇列彈出一次，這部分共耗時 O(V)。而當某個頂點 u 從佇列彈出時，我們只會巡覽它自己的鄰接串列 `_adj[u]`（長度為該點的度數 deg(u)）。將所有頂點的鄰接串列長度加總起來，在有向圖中正好等於總邊數 E（無向圖則為 2E），因此檢查所有邊的總次數為 O(E)。兩階段相加即為線性的 O(V + E)。",
+                answer="因為透過 visited 集合（或 parent 字典）的保護，圖中的每一個頂點（Vertex）最多只會進入佇列一次、並從佇列彈出一次，這部分共耗時 O(V)。而當某個頂點 u 從佇列彈出時，我們只會巡覽它自己的鄰接串列 _adj[u]（長度為該點的度數 deg(u)）。將所有頂點的鄰接串列長度加總起來，在有向圖中正好等於總邊數 E（無向圖則為 2E），因此檢查所有邊的總次數為 O(E)。兩階段相加即為線性的 O(V + E)。",
             ),
             InterviewFAQ(
-                question="在工程程式碼中，為什麼要把鄰接串列 `_adj` 封裝在 `Graph[T]` 類別內，而不是直接把 `dict[str, list[str]]` 裸露在外面操作？",
+                question="在工程程式碼中，為什麼要把鄰接串列 _adj 封裝在 Graph[T] 類別內，而不是直接把 dict[str, list[str]] 裸露在外面操作？",
                 answer="這體現了物件導向設計（OOP）的「封裝（Encapsulation）」與「單一職責原則（SRP）」。若將裸字典暴露在外，每個呼叫處都必須自己處理「頂點尚未存在於字典時的 KeyError」、「無向邊忘記同時寫入雙向 u->v 與 v->u」以及「重複加入相同邊」等瑣碎細節；封裝於 Graph[T] 類別後，資料不變量由 add_vertex 與 add_edge 統一把關，且 neighbors() 回傳淺拷貝 list(self._adj.get(vertex, []))，防止外部程式意外竄改圖的內部結構。",
             ),
             InterviewFAQ(
@@ -615,8 +615,8 @@ CHAPTERS: tuple[ChapterSpec, ...] = (
         summary="破除暴力遞迴 O(2^n) 指數級爆炸瓶頸，掌握重疊子問題、最優子結構、一維滾動陣列狀態壓縮與二分優化 LIS。",
         concepts=(
             "動態規劃兩大核心條件：「重疊子問題（Overlapping Subproblems）」與「最優子結構（Optimal Substructure）」。透過記錄已算過的子問題答案，避免像暴力遞迴一樣重複計算成千上萬次相同的分支。",
-            "Top-Down 記憶化搜尋 vs. Bottom-Up 狀態轉移表：由上而下（Top-Down）直接在遞迴函式加上快取（如 Python `@functools.cache`）；由下而上（Bottom-Up）則從基底狀態 `dp[0]` 依序往後填表，且常能進一步利用「滾動變數／一維陣列」將空間複雜度壓縮至 O(1) 或 O(W)。",
-            "0/1 背包一維逆序更新關鍵：當將二維 `dp[i][w]` 壓縮為一維 `dp[w]` 時，內層容量迴圈必須「由大到小（capacity -> weight）逆序走訪」，才能確保每件物品在讀取 `dp[cap - w]` 時拿到的是「上一輪尚未放入當前物品」的舊狀態。",
+            "Top-Down 記憶化搜尋 vs. Bottom-Up 狀態轉移表：由上而下（Top-Down）直接在遞迴函式加上快取（如 Python @functools.cache）；由下而上（Bottom-Up）則從基底狀態 dp[0] 依序往後填表，且常能進一步利用「滾動變數／一維陣列」將空間複雜度壓縮至 O(1) 或 O(W)。",
+            "0/1 背包一維逆序更新關鍵：當將二維 dp[i][w] 壓縮為一維 dp[w] 時，內層容量迴圈必須「由大到小（capacity -> weight）逆序走訪」，才能確保每件物品在讀取 dp[cap - w] 時拿到的是「上一輪尚未放入當前物品」的舊狀態。",
         ),
         file="examples/ch06_dynamic_programming.py",
         lastmod="2026-12-07",
@@ -634,8 +634,8 @@ CHAPTERS: tuple[ChapterSpec, ...] = (
             "許多初學者與轉職工程師聽到「動態規劃（Dynamic Programming, 簡稱 DP）」就心生畏懼，"
             "但其實 DP 的本質非常單純：**「記住算過的答案，用空間換取時間，並按照依賴順序由小到大推導出最終解答」**。"
             "以經典的爬樓梯（Climbing Stairs）為例：要爬到第 n 階，最後一步一定是從第 n-1 階跨 1 步、或是從第 n-2 階跨 2 步上來，"
-            "因此方法數滿足狀態轉移方程式 `f(n) = f(n-1) + f(n-2)`。若直接寫純遞迴，`f(40)` 會重複計算 `f(20)` 上萬次，時間複雜度為恐怖的指數級 O(2^n)；"
-            "但只要我們由下而上從第 0 階、第 1 階開始往後累加，而且只保留前兩階的數值（`prev2`, `prev1`），"
+            "因此方法數滿足狀態轉移方程式 f(n) = f(n-1) + f(n-2)。若直接寫純遞迴，f(40) 會重複計算 f(20) 上萬次，時間複雜度為恐怖的指數級 O(2^n)；"
+            "但只要我們由下而上從第 0 階、第 1 階開始往後累加，而且只保留前兩階的數值（prev2, prev1），"
             "就能在 O(n) 時間、O(1) 額外空間內瞬間算出答案！"
             "本章進一步帶你掌握面試最常考的兩大進階模型：**0/1 背包一維滾動陣列**與 **O(n log n) 二分搜尋優化之最長嚴格遞增子序列（LIS）**。"
         ),
@@ -703,11 +703,11 @@ CHAPTERS: tuple[ChapterSpec, ...] = (
             ),
             InterviewFAQ(
                 question="Top-Down 記憶化搜尋（Memoization）跟 Bottom-Up 填表法（Tabulation）在實戰中該如何選擇？",
-                answer="若在時間緊迫的線上測驗（OA）或狀態轉移依賴關係較不規則（例如樹形 DP、博弈型區間 DP）時，使用 Python 3.9+ 內建的 `@functools.cache` 裝飾器搭配 Top-Down 遞迴最快且不會算到無效狀態；但在正式技術面試中，將解法改寫為 Bottom-Up 填表法並進一步展示「空間複雜度從 O(n) 壓縮至 O(1)（或從二維 O(N*W) 壓縮至一維 O(W)）」是極具說服力的 Senior 加分亮點，且能徹底免除遞迴呼叫堆疊溢位（RecursionError）的風險。",
+                answer="若在時間緊迫的線上測驗（OA）或狀態轉移依賴關係較不規則（例如樹形 DP、博弈型區間 DP）時，使用 Python 3.9+ 內建的 @functools.cache 裝飾器搭配 Top-Down 遞迴最快且不會算到無效狀態；但在正式技術面試中，將解法改寫為 Bottom-Up 填表法並進一步展示「空間複雜度從 O(n) 壓縮至 O(1)（或從二維 O(N*W) 壓縮至一維 O(W)）」是極具說服力的 Senior 加分亮點，且能徹底免除遞迴呼叫堆疊溢位（RecursionError）的風險。",
             ),
             InterviewFAQ(
                 question="為什麼求「最長嚴格遞增子序列（LIS）」能從傳統 DP 的 O(n²) 加速到 O(n log n)？關鍵直覺是什麼？",
-                answer="關鍵直覺來自「貪婪（Greedy）思維」：假設目前有兩個長度同為 3 的遞增子序列 `[2, 5, 100]` 與 `[2, 5, 7]`，為了讓後面出現的數字（例如 `8`）更容易接上去變成長度 4，我們永遠只關心「相同長度下，結尾數字越小越好」的那個代表！當我們維護一個記錄各長度最小結尾的陣列 `tails` 時，可以證明 `tails` 必然保持嚴格單調遞增，因此每讀入一個新數字 `x`，就不必像傳統 DP 往回線性掃描 O(n) 個元素，而是直接對 `tails` 執行 O(log n) 的二分搜尋（`bisect_left`）找到替換或擴展位置。",
+                answer="關鍵直覺來自「貪婪（Greedy）思維」：假設目前有兩個長度同為 3 的遞增子序列 [2, 5, 100] 與 [2, 5, 7]，為了讓後面出現的數字（例如 8）更容易接上去變成長度 4，我們永遠只關心「相同長度下，結尾數字越小越好」的那個代表！當我們維護一個記錄各長度最小結尾的陣列 tails 時，可以證明 tails 必然保持嚴格單調遞增，因此每讀入一個新數字 x，就不必像傳統 DP 往回線性掃描 O(n) 個元素，而是直接對 tails 執行 O(log n) 的二分搜尋（bisect_left）找到替換或擴展位置。",
             ),
         ),
     ),
@@ -718,7 +718,7 @@ CHAPTERS: tuple[ChapterSpec, ...] = (
         complexity="堆積 Push / Pop O(log n) ・ Top-K 篩選 O(n log k) ・ 合併 K 個排序序列 O(N log K)",
         summary="深入理解完全二元樹陣列映射與 Sift-Up / Sift-Down 機制，手寫泛型 MinHeap 並實作海量資料 Top-K 與多路合併演算法。",
         concepts=(
-            "二元堆積（Binary Heap）與陣列索引映射：堆積是一棵「完全二元樹（Complete Binary Tree）」，不需使用指標節點，直接用單一陣列即可零浪費儲存：索引 `i` 的父節點為 `(i - 1) // 2`，左子節點為 `2 * i + 1`，右子節點為 `2 * i + 2`。",
+            "二元堆積（Binary Heap）與陣列索引映射：堆積是一棵「完全二元樹（Complete Binary Tree）」，不需使用指標節點，直接用單一陣列即可零浪費儲存：索引 i 的父節點為 (i - 1) // 2，左子節點為 2 * i + 1，右子節點為 2 * i + 2。",
             "海量資料 Top-K 問題的最佳解：若要在 1 億筆資料中找出最大的前 K 筆（例如 K = 10），不需將全部資料排序（耗時 O(n log n) 且塞爆記憶體），只需維護一個容量固定為 K 的「最小堆積（Min-Heap）」，當新元素大於堆頂最小值時即替換下沉，時間複雜度僅 O(n log k)、空間僅 O(k)。",
             "多路合併（K-Way Merge）：當需要將 K 個已排序的資料流或鏈結串列合併為單一有序序列時，利用最小堆積存放每個序列當前的最小代表元素，每次彈出全局最小值後推入該序列的下一個元素，即可在 O(N log K) 時間內完成。",
         ),
@@ -739,7 +739,7 @@ CHAPTERS: tuple[ChapterSpec, ...] = (
             "我們需要的不是先進先出的普通佇列，而是**「誰的優先順序最高（或數值最小／最大），誰就優先出列」的優先佇列（Priority Queue）**。"
             "若使用未排序陣列實作，每次插入雖為 O(1)，但每次找最小值卻要花 O(n)；若每次插入都重新完整排序，單次維護又高達 O(n)。"
             "「二元堆積（Binary Heap）」完美折衷了這兩者：它規定我們不需要讓整棵樹完全排序，只需要維持「每個父節點的值都小於等於（最小堆 Min-Heap）或大於等於（最大堆 Max-Heap）其左右子節點」的堆積序性質（Heap Order Property）。"
-            "如此一來，全局最小（或最大）值永遠穩坐陣列索引 `0` 的堆頂位置（讀取 O(1)），而插入新元素的上浮（Sift-Up）與彈出堆頂後的下沉（Sift-Down）都只需沿著樹高走訪，時間複雜度嚴格控制在對數級 O(log n)！"
+            "如此一來，全局最小（或最大）值永遠穩坐陣列索引 0 的堆頂位置（讀取 O(1)），而插入新元素的上浮（Sift-Up）與彈出堆頂後的下沉（Sift-Down）都只需沿著樹高走訪，時間複雜度嚴格控制在對數級 O(log n)！"
         ),
         comparison_table=ComparisonTable(
             caption="優先佇列底層實作方案（二元堆積、未排序陣列、有序陣列與完整排序）效能對照表",
@@ -785,12 +785,12 @@ CHAPTERS: tuple[ChapterSpec, ...] = (
             PitfallItem(
                 title="陷阱二：Python 標準庫 heapq 只有最小堆積（Min-Heap），需要最大堆積時不知所措",
                 symptom="在實作雙堆積求資料流中位數（LeetCode #295）或最大優先佇列時，找不到 MaxHeap 類別可用。",
-                root_cause_and_fix="Python 的 heapq 模組僅實作了最小堆積。若需要數值型別的最大堆積，最簡潔的工程慣用法是「存入時將數值取負號 `heapq.heappush(max_heap, -val)`，取出時再加負號還原 `-heapq.heappop(max_heap)`」；因為數值越大，加上負號後越小，就會自動浮到最小堆的堆頂！",
+                root_cause_and_fix="Python 的 heapq 模組僅實作了最小堆積。若需要數值型別的最大堆積，最簡潔的工程慣用法是「存入時將數值取負號 heapq.heappush(max_heap, -val)，取出時再加負號還原 -heapq.heappop(max_heap)」；因為數值越大，加上負號後越小，就會自動浮到最小堆的堆頂！",
             ),
             PitfallItem(
-                title="陷阱三：將 `(priority, obj)` 放入 heapq 時，當 priority 相同卻因 obj 無法比較大小而拋出 TypeError",
-                symptom="在合併 K 個鏈結串列（LeetCode #23）或自訂任務排程時寫 `heappush(heap, (node.val, node))`，當兩個節點的 val 相等時拋出 `TypeError: '<' not supported between instances of 'ListNode' and 'ListNode'`。",
-                root_cause_and_fix="Python 比較 Tuple 時是逐欄由左往右比對：當第 0 欄的數值相等（Tie）時，會自動比較第 1 欄！若第 1 欄是不支援 `<` 運算子的自訂物件就會崩潰。標準解法是在中間插入一個永不重複的遞增序號或列表索引 `(val, list_idx, node)`（正如本章 `merge_k_sorted_lists` 的實作），讓平手時在第 2 欄就分出勝負。",
+                title="陷阱三：將 (priority, obj) 放入 heapq 時，當 priority 相同卻因 obj 無法比較大小而拋出 TypeError",
+                symptom="在合併 K 個鏈結串列（LeetCode #23）或自訂任務排程時寫 heappush(heap, (node.val, node))，當兩個節點的 val 相等時拋出 TypeError: '<' not supported between instances of 'ListNode' and 'ListNode'。",
+                root_cause_and_fix="Python 比較 Tuple 時是逐欄由左往右比對：當第 0 欄的數值相等（Tie）時，會自動比較第 1 欄！若第 1 欄是不支援 < 運算子的自訂物件就會崩潰。標準解法是在中間插入一個永不重複的遞增序號或列表索引 (val, list_idx, node)（正如本章 merge_k_sorted_lists 的實作），讓平手時在第 2 欄就分出勝負。",
             ),
         ),
         leetcode_problems=(
@@ -802,15 +802,15 @@ CHAPTERS: tuple[ChapterSpec, ...] = (
         interview_faqs=(
             InterviewFAQ(
                 question="為什麼完全二元樹（Complete Binary Tree）可以直接用一維陣列儲存，而一般的二元搜尋樹（BST）卻必須用指標節點（Node.left / Node.right）？",
-                answer="因為二元堆積嚴格規定樹的結構必須是「完全二元樹」——除了最後一層外每一層都完全填滿，且最後一層的節點全部緊靠左側排列，中間絕不會出現任何空洞。在沒有空洞的前提下，若按廣度優先（由上到下、由左到右）為節點編號 0, 1, 2...，就能用純數學公式 `left = 2*i + 1`、`right = 2*i + 2` 與 `parent = (i - 1) // 2` 精確算出父子關係，完全省去指標記憶體開銷；相反地，一般 BST 可能呈現任意歪斜形狀，若硬用陣列存會產生大量空白浪費。",
+                answer="因為二元堆積嚴格規定樹的結構必須是「完全二元樹」——除了最後一層外每一層都完全填滿，且最後一層的節點全部緊靠左側排列，中間絕不會出現任何空洞。在沒有空洞的前提下，若按廣度優先（由上到下、由左到右）為節點編號 0, 1, 2...，就能用純數學公式 left = 2*i + 1、right = 2*i + 2 與 parent = (i - 1) // 2 精確算出父子關係，完全省去指標記憶體開銷；相反地，一般 BST 可能呈現任意歪斜形狀，若硬用陣列存會產生大量空白浪費。",
             ),
             InterviewFAQ(
-                question="將 N 個無序元素逐一呼叫 push() 塞進空堆積需要 O(n log n)，為什麼呼叫 `heapq.heapify(arr)` 原地建堆只需要線性的 O(n) 時間？",
-                answer="因為 `heapify()` 採用的是「Floyd 自底向上下沉法（Bottom-Up Sift-Down）」：陣列後半部（約 N/2 個元素）全都是沒有子節點的葉節點，根本不需要調整（耗時 0）；倒數第二層（約 N/4 個節點）最多只需下沉 1 層；倒數第三層（約 N/8 個節點）最多只需下沉 2 層……只有唯一的根節點最多需要下沉 log2(N) 層。根據級數求和 `Σ (N / 2^(h+1)) * h`，當 h 從 1 加到 log N 時，級數收斂上界為 2N，因此總時間複雜度是嚴格的線性 O(n)！",
+                question="將 N 個無序元素逐一呼叫 push() 塞進空堆積需要 O(n log n)，為什麼呼叫 heapq.heapify(arr) 原地建堆只需要線性的 O(n) 時間？",
+                answer="因為 heapify() 採用的是「Floyd 自底向上下沉法（Bottom-Up Sift-Down）」：陣列後半部（約 N/2 個元素）全都是沒有子節點的葉節點，根本不需要調整（耗時 0）；倒數第二層（約 N/4 個節點）最多只需下沉 1 層；倒數第三層（約 N/8 個節點）最多只需下沉 2 層……只有唯一的根節點最多需要下沉 log2(N) 層。根據級數求和 Σ (N / 2^(h+1)) * h，當 h 從 1 加到 log N 時，級數收斂上界為 2N，因此總時間複雜度是嚴格的線性 O(n)！",
             ),
             InterviewFAQ(
-                question="在 `top_k_largest` 中，為什麼當 `num > min_heap[0]` 時呼叫 `heapq.heapreplace(min_heap, num)` 比先 `heappop` 再 `heappush` 更快？",
-                answer="若先呼叫 `heappop()` 再呼叫 `heappush()`，會先經歷一次完整的下沉（Sift-Down），再經歷一次從底部的上浮（Sift-Up），共兩趟樹高調整。而當我們已經確定新元素 `num` 比堆頂 `min_heap[0]` 更大時，直接呼叫 `heapq.heapreplace(min_heap, num)` 會一步到位把堆頂替換成 `num` 並只執行唯一一次下沉（Sift-Down），常數時間開銷直接減半。",
+                question="在 top_k_largest 中，為什麼當 num > min_heap[0] 時呼叫 heapq.heapreplace(min_heap, num) 比先 heappop 再 heappush 更快？",
+                answer="若先呼叫 heappop() 再呼叫 heappush()，會先經歷一次完整的下沉（Sift-Down），再經歷一次從底部的上浮（Sift-Up），共兩趟樹高調整。而當我們已經確定新元素 num 比堆頂 min_heap[0] 更大時，直接呼叫 heapq.heapreplace(min_heap, num) 會一步到位把堆頂替換成 num 並只執行唯一一次下沉（Sift-Down），常數時間開銷直接減半。",
             ),
         ),
     ),

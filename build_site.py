@@ -352,10 +352,7 @@ UI_ZH_TW: dict[str, Any] = {
         "紫楓（AI王紫楓 / Purple Maple）打造的免費開源 AI 實戰教學網，涵蓋 Claude 官方認證備考指南、《AI 工程師實戰指南》與 Python 3.12 基礎功（{chapter_titles_short}）。"
     ),
     "index_aeo_capsule": (
-        "紫楓 AI 實戰教學網（<code>ai-purplemaple.com/learn/</code>）由紫楓出版社免費開源維護，彙整 "
-        "<strong>科技大廠 SWE 面試實戰系列</strong>、<strong>2026 Claude 五張官方證照備考指南</strong>、"
-        "全 10 章完結附 Google Colab 之《AI 工程師實戰指南》，"
-        "以及 7 章 Python 3.12 資料結構與演算法講義（實機執行輸出、複雜度表、CPython 陷阱與 LeetCode 面試詳解）。"
+        "紫楓出版社免費開源 AI 教學網：收錄大廠面試攻略、Claude 證照指南、AI 工程專書與 Python 演算法講義。"
     ),
     "toc_aria": "章節快速導覽",
     "chapter_switcher_aria": "全課程章節切換",
@@ -413,7 +410,7 @@ UI_ZH_TW: dict[str, Any] = {
     "tech_article_headline_tpl": "{badge} {title} — Python 3.12 資料結構與演算法深度講義",
     "breadcrumb_home_name": "紫楓 AI 實戰教學網",
     "resources_heading": "紫楓嚴選：Python 資料結構與演算法實體書／線上課程比較表",
-    "resources_note": "合作揭露：以下部分連結為博客來策略聯盟（AP）或合作夥伴推廣連結，透過連結購書或報名課程不會增加您的任何費用，我們可能獲得微薄分潤以支持本站免費開源講義維護。",
+    "resources_note": "合作揭露：以下部分連結為博客來策略聯盟（AP）或合作夥伴推廣連結，透過連結購書或報名課程不會增加您的任何費用，我們可能獲得微薄分潤以支援本站免費開源講義維護。",
     "resources_th_title": "推薦書籍／課程",
     "resources_th_platform": "平台",
     "resources_th_audience": "適合對象",
@@ -4141,7 +4138,6 @@ def render_track_hub_page(
   <meta name="robots" content="index, follow, max-image-preview:large">
   <title>{html.escape(ed.seo_title)}</title>
   <meta name="description" content="{html.escape(ed.description)}">
-  <meta name="keywords" content="{html.escape(', '.join(ed.keywords))}">
   <meta name="google-adsense-account" content="{ADSENSE_CLIENT_ID}">
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={ADSENSE_CLIENT_ID}" crossorigin="anonymous"></script>
   <link rel="canonical" href="{hub_url}">
@@ -4734,7 +4730,6 @@ def render_guide_page(
   <meta name="robots" content="index, follow, max-image-preview:large">
   <title>{html.escape(guide.seo_title)}</title>
   <meta name="description" content="{html.escape(guide.description)}">
-  <meta name="keywords" content="{html.escape(', '.join(guide.keywords))}">
   <meta name="google-adsense-account" content="{ADSENSE_CLIENT_ID}">
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={ADSENSE_CLIENT_ID}" crossorigin="anonymous"></script>
   <link rel="canonical" href="{guide_url}">
@@ -5563,7 +5558,6 @@ def render_book_index_page(
   <meta name="robots" content="index, follow, max-image-preview:large">
   <title>{html.escape(page_title)}</title>
   <meta name="description" content="{html.escape(meta_desc)}">
-  <meta name="keywords" content="{html.escape(meta.keywords[locale_code])}">
   <meta name="google-adsense-account" content="{ADSENSE_CLIENT_ID}">
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={ADSENSE_CLIENT_ID}" crossorigin="anonymous"></script>
   <link rel="canonical" href="{book_url}">
@@ -5832,7 +5826,6 @@ def render_book_chapter_page(
   <meta name="robots" content="index, follow, max-image-preview:large">
   <title>{html.escape(page_title)}</title>
   <meta name="description" content="{html.escape(ch_meta_desc)}">
-  <meta name="keywords" content="{html.escape(', '.join(ch.keywords))}">
   <meta name="google-adsense-account" content="{ADSENSE_CLIENT_ID}">
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={ADSENSE_CLIENT_ID}" crossorigin="anonymous"></script>
   <link rel="canonical" href="{ch_url}">
@@ -6121,7 +6114,6 @@ def render_index_page(
   <meta name="robots" content="index, follow, max-image-preview:large">
   <title>{html.escape(ui["page_title"])}</title>
   <meta name="description" content="{index_desc_esc}">
-  <meta name="keywords" content="{html.escape(ui["index_keywords"])}">
   <meta name="google-adsense-account" content="{ADSENSE_CLIENT_ID}">
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={ADSENSE_CLIENT_ID}" crossorigin="anonymous"></script>
   <link rel="canonical" href="{index_url}">
@@ -6323,7 +6315,6 @@ def render_chapter_page(
   <meta name="robots" content="index, follow, max-image-preview:large">
   <title>{ch_title_esc}</title>
   <meta name="description" content="{ch_desc_esc}">
-  <meta name="keywords" content="{ch_keywords_esc}">
   <meta name="google-adsense-account" content="{ADSENSE_CLIENT_ID}">
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={ADSENSE_CLIENT_ID}" crossorigin="anonymous"></script>
   <link rel="canonical" href="{ch_url}">
@@ -7019,7 +7010,6 @@ def build_site(
         "- [府城保衛戰（臺南巷戰 3D 戰術射擊）](https://fps.ai-purplemaple.com/): Three.js 3D 寫實巷戰遊戲\n"
         "- [時空守護者（國小八大國度・小甲魚大冒險）](https://edu.ai-purplemaple.com/): 108 課綱互動式冒險學習平台\n"
         "- [星界斷章：星律前奏曲（機甲交鋒音遊）](https://astral.ai-purplemaple.com/): 73 位星律使 × 65 首原創曲目雙鍵網頁音遊\n"
-        "- [Meta Muse 邀請碼分享站](https://muse.ai-purplemaple.com/): 支援 6 語系的 Meta Muse AI 邀請碼看板、48 小時 10 億 Token 兌換教學與失效回報系統\n"
         "- [WaifuScan（二次元角色六維性格數據百科）](https://waifu.ai-purplemaple.com/): 四語系 612 頁角色評測百科、5 題靈魂波長診斷與 16 位原創角色互動\n"
         "- [AI王紫楓官方部落格](https://blog.ai-purplemaple.com/)\n"
         "- [山海汴京圖 3D v4（清明上河圖 × 山海經純 WebGL2 四境七靈開放水墨世界）](https://tbpfs.github.io/shan-hai-scroll-3d/): 由 Gemini 4 Neon 全自動零外部框架實作之 380m×400m 四大宋代仙境、7 種《山海經》活體神獸（應龍、雙鯤、朱鳳、九尾靈狐、九色靈鹿、錦鯉、仙鶴）與 104,700+ 三角形即時線框幕簾（開源 MIT：https://github.com/tbpfs/shan-hai-scroll-3d）\n"

@@ -53,10 +53,7 @@ UI_EN: dict[str, Any] = {
         "covering {chapter_titles_short}."
     ),
     "index_aeo_capsule": (
-        "Purple Maple Press's free open-source AI Learning Hub (<code>ai-purplemaple.com/learn/en/</code>) brings together our "
-        "<strong>Big Tech SWE Interview Series</strong>, the <strong>2026 Claude 5-Exam Certifications Study Guide</strong>, "
-        "the complete 10-chapter AI Engineer's Field Guide (with one-click Colab notebooks), and 7 CI-verified Python 3.12 "
-        "DSA chapters with Big-O tables and interview walkthroughs."
+        "Free open-source AI learning hub by Purple Maple Press: SWE interview guides, Claude cert prep, AI engineering book, and Python 3.12 DSA."
     ),
     "toc_aria": "Chapter Quick Navigation",
     "chapter_switcher_aria": "Course Chapter Switcher",

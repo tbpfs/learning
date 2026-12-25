@@ -329,7 +329,7 @@ class TestLearningExamples(unittest.TestCase):
             self.assertIn("https://ai-purplemaple.com/learn/ch07.html", llms_txt)
             self.assertNotIn("肉球おみくじ", llms_txt)
             self.assertNotIn("64 位繆思", llms_txt)
-            self.assertIn("Meta Muse 邀請碼分享站", llms_txt)
+            self.assertNotIn("muse.ai-purplemaple.com", llms_txt)
 
             llms_full = (Path(tmpdir) / "llms-full.txt").read_text(encoding="utf-8")
             for marker in (
