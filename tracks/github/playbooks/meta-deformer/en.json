@@ -1,0 +1,342 @@
+{
+  "slug": "meta-deformer",
+  "locale": "en",
+  "status": "published",
+  "badge": "GitHub Playbook 03",
+  "category_label": "Open-Source Audio Models & Stem Separation",
+  "seo_title": "Meta DeFormer Teardown: 12-Stem Music Separation | PM",
+  "title": "facebookresearch/DeFormer v1.0.0 Teardown: 12-Stem Latent Separation, FIS-RoPE & CC-BY-NC Bounds",
+  "short_title": "Meta DeFormer 12-Stem Teardown",
+  "description": "Source-level teardown of facebookresearch/DeFormer v1.0.0: 12-stem latent separation, FIS-RoPE De-Mix bottleneck, MoisesDB scores, and CC-BY-NC bounds.",
+  "summary": "Released by Meta FAIR and The Hebrew University of Jerusalem (ICLR 2027), facebookresearch/DeFormer v1.0.0 breaks past the standard four-stem limit (drums, bass, vocals, other) to separate stereo music into 12 instrument-family stems in one forward pass. This teardown inspects the model code, YAML configs, overlap-add pipeline, and official MoisesDB benchmarks while flagging Windows pixi limits, the cuDNN divergence bug, and strict CC-BY-NC-4.0 non-commercial terms.",
+  "aeo_capsule": "Meta DeFormer v1.0.0 separates stereo mixes into 12 instrument-family stems in one pass via latent De-Mix attention under a non-commercial CC-BY-NC-4.0 license.",
+  "date_published": "2026-12-27",
+  "date_modified": "2026-12-27",
+  "reading_minutes": 11,
+  "audience": "Audio ML engineers, music researchers, independent producers, and developers auditing open-source PyTorch models for architecture quality, local GPU fit, and licensing",
+  "quiz_intro": "These five scenario checks test your grasp of DeFormer's 12-stem latent architecture, why DeFormer-M beats the larger paper checkpoint, floored Hann overlap-add inference, Windows setup gotchas, and CC-BY-NC-4.0 boundaries.",
+  "section_headings": {
+    "diagram": "Meta DeFormer v1.0.0 Latent 12-Stem Dataflow Architecture",
+    "comparison": "Four Official Checkpoints: Config Differences & Benchmark cSDR",
+    "roadmap": "20-Minute Safe Audit & Local 12-Stem Test Roadmap",
+    "pitfalls": "Four Source-Audited Pitfalls & Verified Workarounds",
+    "quiz": "Interactive Scenario Check",
+    "faq": "Frequently Asked Questions"
+  },
+  "nav_labels": {
+    "takeaways": "Key Points",
+    "diagram": "Architecture",
+    "matrix": "Checkpoints",
+    "roadmap": "Rollout",
+    "pitfalls": "Pitfalls",
+    "quiz": "Self-Check",
+    "faq": "FAQ"
+  },
+  "keywords": [
+    "facebookresearch/DeFormer",
+    "Meta DeFormer",
+    "12-stem music source separation",
+    "FIS-RoPE",
+    "De-Mix Bottleneck",
+    "MoisesDB",
+    "PyTorch audio separation",
+    "CC-BY-NC-4.0"
+  ],
+  "takeaways": [
+    "One forward pass splits a stereo mixture into 12 fixed instrument-family slots in order: drums, bass, vocals, piano, ac_guitar, e_guitar, wind, pitched_perc, keys, sitar, sfx, strings.",
+    "Reading the YAML configs reveals why DeFormer-M (152.5M) outperforms the 155.8M paper model: it drops from 3 to 2 down/up-sampling levels while doubling De-Mix bottleneck depth from 6 to 12 layers, lifting held-out All cSDR to 7.88 dB and MoisesDB to 5.29 dB.",
+    "Even the compact 46.0M DeFormer-S beats both 155.8M paper checkpoints across internal (7.36 dB) and MoisesDB (4.93 dB) benchmarks thanks to the revised topology plus two-stage supervised and adversarial training.",
+    "Whole-song inference runs through Separator at 44.1 kHz in 176400-sample (4.0 s) windows weighted by a floored Hann window (clamp_min 1e-2) divided by realised weight sums, eliminating edge fade-in/out.",
+    "Two adoption gates must be checked upfront: pixi.toml targets only linux-64 and osx-arm64 (use pip with pyproject.toml on Windows), and the entire release is licensed CC-BY-NC-4.0 (strictly non-commercial)."
+  ],
+  "sections": [
+    {
+      "id": "why-12-stems-matter",
+      "heading": "1. Beyond Four Stems: The Two Bottlenecks DeFormer Solves",
+      "paragraphs": [
+        "For years, practical open-source music source separation stopped at four stems: vocals, drums, bass, and a catch-all other bucket. Whenever a mix stacks piano, acoustic guitar, electric guitar, synth keys, and orchestral strings together, four-stem models dump all harmonic instruments into one tangled track, limiting arrangement study, remix prototyping, and fine-grained audio analysis.",
+        "Simply scaling a standard spectrogram U-Net or band-split Transformer to 12 targets breaks down for two structural reasons. First, spectral and timbral entanglement causes adjacent families such as piano and acoustic guitar, or synth keys and strings, to bleed heavily when stems are decoded independently. Second, source sparsity means that in any given four-second slice, rare targets like sitar, wind, pitched percussion, or sound effects are silent most of the time, tempting naive objectives to hallucinate noise.",
+        "Developed by Or Tal and Yossi Adi (Meta FAIR and The Hebrew University of Jerusalem, accepted at ICLR 2027), facebookresearch/DeFormer v1.0.0 tackles both bottlenecks inside a shared latent space. One stereo forward pass emits 12 instrument-family slots in fixed order—drums, bass, vocals, piano, ac_guitar, e_guitar, wind, pitched_perc, keys, sitar, sfx, strings—backed by four downloadable PyTorch checkpoints on Hugging Face."
+      ],
+      "bullets": [
+        "Splits the traditional catch-all other track into nine dedicated instrument families covering pop, rock, orchestral, and world instruments.",
+        "Publishes per-stem cSDR tables on both an artist-disjoint internal evaluation set (12 stems) and public MoisesDB test windows (11 stems, as MoisesDB omits sitar).",
+        "Each release checkpoint is a plain torch.save dictionary (format_version 1, architecture config, and state_dict) loaded with weights_only=True to avoid unsafe pickle execution.",
+        "The CLI supports --stems to export only the slots you care about instead of writing silent tracks to disk."
+      ]
+    },
+    {
+      "id": "latent-demix-and-fis-rope",
+      "heading": "2. Source Code Walkthrough: Band-Split Encoder, De-Mix Bottleneck & FIS-RoPE",
+      "paragraphs": [
+        "Inspecting deformer/model/deformer.py, blocks.py, and layers.py reveals an unusually clean tensor pipeline. Stereo input enters a 4096-point STFT (hop_size 1024) as four real and imaginary channels and passes through BandSplitDown. Instead of applying uniform convolutions across every frequency bin, each encoder level divides frequency into low, mid, and high bands with ratios [0.175, 0.392, 0.433], strides [1, 4, 16], and depths [3, 2, 1], concentrating capacity on dense low and mid frequencies while aggressively compressing high-frequency bins.",
+        "Separation happens inside DeMixBottleneck. The deepest latent tensor is expanded into K (12) slot streams, tagged with learned additive slot embeddings, and passed through AxialJointBlock layers. Every block runs multi-head joint self-attention across all K streams along time (K*T tokens) and then along frequency (K*Fr tokens), allowing competing instruments to negotiate shared harmonics directly. To distinguish streams without losing cross-stem synchronization, layers.py implements two-axis FIS-RoPE: axis one encodes the flat concatenated stream position while axis two encodes the in-stream time or frequency index, keeping simultaneous moments phase-aligned across all 12 instruments.",
+        "After a per-slot channel affine modulation (FiLM), DeFormer folds the K slot dimension onto the batch axis ([B*K, C, Fr, T]). All 12 streams then share a single decoder stack paired with JointFusionLayer blocks—which attend jointly over each decoder stream and its encoder skip connection along time—until the final PerSlotReadout projects each slot back to complex STFT bins for iSTFT synthesis. Folding K onto batch avoids multiplying decoder parameters by 12."
+      ],
+      "bullets": [
+        "BandSplitDown preserves fine low-band resolution (stride 1) while compressing upper bands (stride 16) to keep bottleneck attention tractable.",
+        "AxialJointBlock pairs time and frequency joint attention with FIS-RoPE so all 12 streams stay time-locked yet clearly identifiable.",
+        "Folding K into the batch dimension allows 12 stems to share one JointFusion and BandSplitUp decoder before PerSlotReadout.",
+        "Because FIS-RoPE rotary indices bake the latent (Fr, T) grid for segment_samples (176400 samples, 4.0 s), arbitrary song lengths must go through Separator."
+      ],
+      "callout_title": "Config Audit Catch: Why 152.5M DeFormer-M Beats the 155.8M Paper Model",
+      "callout_body": "Comparing configs/model/ shows deformer_paper uses 3 down/up-sampling levels (dims=[4, 240, 480, 960]) and 6 De-Mix layers, whereas deformer_m shifts compute into 2 levels (dims=[4, 256, 768]) and 12 De-Mix layers—lifting held-out All cSDR from 6.56 dB to 7.88 dB with fewer parameters."
+    },
+    {
+      "id": "checkpoints-and-audit-script",
+      "heading": "3. Four Official Checkpoints & Read-Only Source Audit Script",
+      "paragraphs": [
+        "Hugging Face (facebook/DeFormer) distributes four v1.0.0 checkpoints. deformer_paper.pt (155.8M) and deformer_paper_adv.pt (155.8M) match the original three-level paper architecture without and with adversarial fine-tuning. deformer_s.pt (46.0M) and deformer_m.pt (152.5M) adopt the revised two-level configs and undergo two-stage training: supervised pretraining for up to 200k steps followed by adversarial fine-tuning for up to 100k steps, each with 20k-step early stopping on validation SI-SDR.",
+        "Looking closely at the per-stem cSDR metrics in README.md highlights where the biggest leap happened: the No-VDB average (all nine stems excluding vocals, drums, and bass) climbed from 4.08 dB on the paper model to 5.66 dB on DeFormer-M internally, and from 1.74 dB to 2.84 dB on MoisesDB. Acoustic guitar (8.83 dB), electric guitar (8.25 dB), wind (7.64 dB), piano (6.40 dB), strings (5.88 dB), and keys (5.79 dB) reach practical clarity, while sparse and diverse targets—pitched percussion (2.55 dB) and SFX (1.23 dB)—remain the hardest categories.",
+        "Before downloading multi-hundred-megabyte weights or installing dependencies, clone the repository shallowly and run a zero-dependency Python audit to confirm version, license, supported pixi platforms, and model config topologies. The snippet and output below were verified directly against the upstream main branch."
+      ],
+      "bullets": [
+        "Start with deformer_m.pt (152.5M) for highest separation accuracy across every aggregate metric (7.88 dB internal, 5.29 dB MoisesDB).",
+        "Pick deformer_s.pt (46.0M) when GPU memory or throughput is tight: at under one-third the parameter count, it still outperforms both 155.8M paper checkpoints.",
+        "Use --batch-size 1 on 8 GB to 12 GB consumer GPUs to keep peak VRAM predictable while processing four-second windows sequentially.",
+        "For sparse arrangements, post-filter near-silent exported stems by RMS energy or restrict writes upfront with --stems."
+      ],
+      "code_title": "Read-only audit of facebookresearch/DeFormer license, platforms & configs (Python 3.10+)",
+      "code_snippet": "from pathlib import Path\nimport re\n\nroot = Path(\"DeFormer\")\npy_txt = (root / \"pyproject.toml\").read_text(encoding=\"utf-8\")\npx_txt = (root / \"pixi.toml\").read_text(encoding=\"utf-8\")\nver = re.search(r'version = \"([^\"]+)\"', py_txt).group(1)\nlic = re.search(r'license = \"([^\"]+)\"', py_txt).group(1)\nplats = re.search(r'platforms = (\\[[^\\]]+\\])', px_txt).group(1)\nprint(f\"Package: deformer v{ver} | License: {lic}\")\nprint(f\"pixi.toml platforms: {plats}\")\nfor cfg in sorted((root / \"configs\" / \"model\").glob(\"*.yaml\")):\n    txt = cfg.read_text(encoding=\"utf-8\")\n    dims = re.search(r\"^dims:\\s*(\\[[^\\]]+\\])\", txt, re.M).group(1)\n    width = re.search(r\"^slot_width:\\s*(\\d+)\", txt, re.M).group(1)\n    layers = re.search(r\"^n_demix_layers:\\s*(\\d+)\", txt, re.M).group(1)\n    seg = re.search(r\"^segment_samples:\\s*(\\d+)\", txt, re.M).group(1)\n    print(f\"  - {cfg.stem:15s} dims={dims:18s} slot_width={width:3s} demix={layers:2s} seg={seg}\")",
+      "code_output": "Package: deformer v1.0.0 | License: CC-BY-NC-4.0\npixi.toml platforms: [\"linux-64\", \"osx-arm64\"]\n  - deformer_m      dims=[4, 256, 768]      slot_width=768 demix=12 seg=176400\n  - deformer_paper  dims=[4, 240, 480, 960] slot_width=896 demix=6  seg=176400\n  - deformer_s      dims=[4, 256, 512]      slot_width=512 demix=6  seg=176400"
+    },
+    {
+      "id": "inference-and-cross-platform",
+      "heading": "4. Whole-Song Overlap-Add Pipeline & Cross-Platform Setup Notes",
+      "paragraphs": [
+        "Reading deformer/inference.py and cli.py highlights careful audio engineering. Because the network expects 44.1 kHz stereo 176400-sample windows, Separator automatically duplicates mono inputs to stereo with a warning, resamples arbitrary sample rates via torchaudio to 44100 Hz, and generates sliding window offsets at the configured overlap fraction (0.5 by default, advancing every two seconds) with the final window anchored flush against the song ending.",
+        "Window-edge artifacts ruin many home-grown overlap-add wrappers. DeFormer multiplies every separated window by a periodic Hann window floored at 1e-2, accumulates both weighted stems and realised window weights across the track, and divides by the realised weight sum before resampling back and trimming to exact input length. As a result, the very first and last half-windows retain exact gain with zero fade-in or fade-out regardless of overlap ratio.",
+        "The CLI entry point deformer-separate handles batch files, 32-bit FLOAT WAV or 24-bit PCM FLAC output, stem subsetting, and configurable batch size. One practical caveat for Windows developers: while the README recommends pixi install, pixi.toml declares only linux-64 and osx-arm64. On Windows, create an isolated Python 3.10+ virtual environment, install a CUDA-matched PyTorch (>=2.6) and torchaudio build, and run pip install -e . against pyproject.toml to use deformer-separate natively."
+      ],
+      "bullets": [
+        "load_model accepts both local paths and HTTPS URLs while enforcing weights_only=True for safe checkpoint deserialization.",
+        "WAV exports default to 32-bit FLOAT to prevent clipping; pass --format flac for lossless 24-bit storage at much smaller file size.",
+        "Keep --batch-size 1 on 8 GB–12 GB GPUs and avoid running heavy local TTS or music generation servers concurrently.",
+        "For full training or reproducing official MoisesDB evaluations, run pixi install --frozen on Linux to match Python 3.12 and cuDNN 9."
+      ]
+    },
+    {
+      "id": "license-and-adoption-boundaries",
+      "heading": "5. Licensing Red Line (CC-BY-NC-4.0) & Practical Adoption Checklist",
+      "paragraphs": [
+        "For engineering teams evaluating viral GitHub audio releases, benchmark scores tell only half the story—the LICENSE file decides where the model may legally run. Both pyproject.toml and the root LICENSE file in facebookresearch/DeFormer confirm that the codebase, configs, and all four pretrained checkpoints are released strictly under Creative Commons Attribution-NonCommercial 4.0 International (CC-BY-NC-4.0).",
+        "In plain operational terms, DeFormer is safe for academic research, non-commercial benchmarking, educational breakdowns, personal arrangement study, and ad-free non-profit demos with attribution. It must not power paid separation APIs, ad-monetized web tools, commercial sample packs, monetized music releases, or client production pipelines. Any revenue-generating product still requires permissively licensed alternatives such as MIT-licensed Demucs or commercially cleared RoFormer checkpoints.",
+        "Used within its boundaries, DeFormer offers two lasting advantages: first, it is one of the cleanest, most readable PyTorch references available for multi-stream latent audio attention and FIS-RoPE; second, auditing pyproject.toml, pixi.toml, and LICENSE upfront turns hype into clear engineering governance before a single gigabyte of weights enters your workspace."
+      ],
+      "bullets": [
+        "Permitted uses: academic evaluation, music arrangement study, non-commercial four-stem vs twelve-stem technical comparisons, and educational demos with attribution.",
+        "Prohibited uses: paid SaaS stem APIs, ad-supported web separators, commercial track mastering, and billable client deliverables.",
+        "Architectural takeaways: band-split stride allocation, FIS-RoPE dual-axis phase alignment, and floored Hann overlap-add are valuable patterns to study regardless of deployment license.",
+        "Pair this teardown with our GitHub AI Workbench audit checklist to catch licensing, platform, and supply-chain constraints in under five minutes."
+      ],
+      "callout_title": "Strict Commercial Isolation Rule",
+      "callout_body": "DeFormer is licensed under CC-BY-NC-4.0 (non-commercial only). Keep both its code and separated stems isolated from ad-monetized web apps, commercial music releases, and paid client work."
+    }
+  ],
+  "diagram_caption": "Figure 1: facebookresearch/DeFormer v1.0.0 dataflow—4-second stereo windows pass through a three-band sparse encoder into the FIS-RoPE De-Mix bottleneck, fold 12 slots onto the batch dimension for shared decoding, and reconstruct full tracks via floored Hann overlap-add.",
+  "diagram_svg": "<svg viewBox=\"0 0 760 310\" role=\"img\" aria-label=\"Meta DeFormer v1.0.0 architecture diagram: 4-second stereo window passes through STFT and BandSplitDown three-band encoder into DeMixBottleneck with FIS-RoPE axial attention for 12 slots, then folds onto a shared JointFusion decoder and PerSlotReadout with floored Hann overlap-add\">\n  <rect x=\"0\" y=\"0\" width=\"760\" height=\"310\" rx=\"8\" fill=\"#f6f4ef\" stroke=\"#dcd5c7\" stroke-width=\"1.5\"/>\n  <text x=\"24\" y=\"30\" font-size=\"15\" font-weight=\"700\" fill=\"#1c1917\">facebookresearch/DeFormer v1.0.0: Latent 12-Stem Music Separation</text>\n  <text x=\"24\" y=\"49\" font-size=\"11\" fill=\"#57534e\">44.1 kHz Stereo | 4.0 s Windows (176400 samples) | 12 Instrument Families | CC-BY-NC-4.0 Non-Commercial</text>\n  <g font-family=\"sans-serif\">\n    <rect x=\"24\" y=\"68\" width=\"158\" height=\"124\" rx=\"6\" fill=\"#ffffff\" stroke=\"#146c35\" stroke-width=\"1.5\"/>\n    <text x=\"35\" y=\"90\" font-size=\"11\" font-weight=\"700\" fill=\"#146c35\">01 STFT + Sparse Enc</text>\n    <text x=\"35\" y=\"110\" font-size=\"12\" font-weight=\"700\" fill=\"#1c1917\">BandSplitDown</text>\n    <text x=\"35\" y=\"130\" font-size=\"10.5\" fill=\"#57534e\">nfft=4096, hop=1024</text>\n    <text x=\"35\" y=\"148\" font-size=\"10.5\" fill=\"#57534e\">Low / Mid / High Bands</text>\n    <text x=\"35\" y=\"166\" font-size=\"10.5\" fill=\"#57534e\">Strides [1, 4, 16]</text>\n    <text x=\"35\" y=\"182\" font-size=\"10\" font-weight=\"700\" fill=\"#166534\">DeFormer-M: 2 levels</text>\n\n    <line x1=\"182\" y1=\"130\" x2=\"198\" y2=\"130\" stroke=\"#146c35\" stroke-width=\"2\"/>\n    <polygon points=\"196,125 204,130 196,135\" fill=\"#146c35\"/>\n\n    <rect x=\"204\" y=\"68\" width=\"184\" height=\"124\" rx=\"6\" fill=\"#eef8f1\" stroke=\"#146c35\" stroke-width=\"2\"/>\n    <text x=\"215\" y=\"90\" font-size=\"11\" font-weight=\"700\" fill=\"#146c35\">02 Cross-Stem Latent</text>\n    <text x=\"215\" y=\"110\" font-size=\"12\" font-weight=\"700\" fill=\"#1c1917\">DeMixBottleneck</text>\n    <text x=\"215\" y=\"130\" font-size=\"10.5\" fill=\"#57534e\">Expand 12 slots + embeds</text>\n    <text x=\"215\" y=\"148\" font-size=\"10.5\" fill=\"#57534e\">Time + Freq Joint Attn</text>\n    <text x=\"215\" y=\"166\" font-size=\"10.5\" fill=\"#57534e\">Two-axis FIS-RoPE</text>\n    <text x=\"215\" y=\"182\" font-size=\"10\" font-weight=\"700\" fill=\"#166534\">DeFormer-M: 12 layers</text>\n\n    <line x1=\"388\" y1=\"130\" x2=\"404\" y2=\"130\" stroke=\"#1d4ed8\" stroke-width=\"2\"/>\n    <polygon points=\"402,125 410,130 402,135\" fill=\"#1d4ed8\"/>\n\n    <rect x=\"410\" y=\"68\" width=\"164\" height=\"124\" rx=\"6\" fill=\"#ffffff\" stroke=\"#1d4ed8\" stroke-width=\"1.5\"/>\n    <text x=\"421\" y=\"90\" font-size=\"11\" font-weight=\"700\" fill=\"#1d4ed8\">03 Shared Decoder</text>\n    <text x=\"421\" y=\"110\" font-size=\"12\" font-weight=\"700\" fill=\"#1c1917\">JointFusion + Up</text>\n    <text x=\"421\" y=\"130\" font-size=\"10.5\" fill=\"#57534e\">FiLM + fold K on batch</text>\n    <text x=\"421\" y=\"148\" font-size=\"10.5\" fill=\"#57534e\">Skip fusion along time</text>\n    <text x=\"421\" y=\"166\" font-size=\"10.5\" fill=\"#57534e\">Final PerSlotReadout</text>\n    <text x=\"421\" y=\"182\" font-size=\"10\" font-weight=\"700\" fill=\"#1d4ed8\">Zero 12x decoder bloat</text>\n\n    <line x1=\"574\" y1=\"130\" x2=\"590\" y2=\"130\" stroke=\"#b45309\" stroke-width=\"2\"/>\n    <polygon points=\"588,125 596,130 588,135\" fill=\"#b45309\"/>\n\n    <rect x=\"596\" y=\"68\" width=\"140\" height=\"124\" rx=\"6\" fill=\"#fff7ed\" stroke=\"#b45309\" stroke-width=\"1.5\"/>\n    <text x=\"606\" y=\"90\" font-size=\"11\" font-weight=\"700\" fill=\"#b45309\">04 Full-Song OLA</text>\n    <text x=\"606\" y=\"110\" font-size=\"12\" font-weight=\"700\" fill=\"#1c1917\">Separator</text>\n    <text x=\"606\" y=\"130\" font-size=\"10.5\" fill=\"#57534e\">Floored 1e-2 Hann</text>\n    <text x=\"606\" y=\"148\" font-size=\"10.5\" fill=\"#57534e\">Realised weight norm</text>\n    <text x=\"606\" y=\"166\" font-size=\"10.5\" fill=\"#57534e\">Exact edge gain</text>\n    <text x=\"606\" y=\"182\" font-size=\"10\" font-weight=\"700\" fill=\"#b45309\">WAV 32f / FLAC 24</text>\n\n    <rect x=\"24\" y=\"212\" width=\"712\" height=\"78\" rx=\"6\" fill=\"#161922\"/>\n    <text x=\"38\" y=\"236\" font-size=\"11.5\" font-weight=\"700\" fill=\"#e6edf3\">12 Fixed Output Slots (Single Forward Pass)</text>\n    <text x=\"38\" y=\"257\" font-size=\"10.5\" fill=\"#cbd5e1\">Core 3: drums | bass | vocals</text>\n    <text x=\"38\" y=\"277\" font-size=\"10.5\" fill=\"#fde68a\">Fine 9: piano | ac_guitar | e_guitar | wind | pitched_perc | keys | sitar | sfx | strings</text>\n  </g>\n</svg>",
+  "comparison_table": {
+    "caption": "Table 1: facebookresearch/DeFormer v1.0.0 Checkpoints — Topology & Official cSDR (dB) Benchmarks",
+    "headers": [
+      "Checkpoint",
+      "Parameters & Topology",
+      "Internal Set (All / No-VDB)",
+      "MoisesDB (11-Stem All / No-VDB)"
+    ],
+    "rows": [
+      [
+        "deformer_paper.pt",
+        "155.8M | 3 levels | 6 De-Mix layers (slot 896)",
+        "6.56 dB / 4.08 dB",
+        "4.40 dB / 1.74 dB"
+      ],
+      [
+        "deformer_paper_adv.pt",
+        "155.8M | Paper topology + adversarial fine-tuning",
+        "6.96 dB / 4.57 dB",
+        "4.62 dB / 1.97 dB"
+      ],
+      [
+        "deformer_s.pt",
+        "46.0M | 2 levels | 6 De-Mix layers (slot 512) + 2-stage",
+        "7.36 dB / 5.24 dB",
+        "4.93 dB / 2.52 dB"
+      ],
+      [
+        "deformer_m.pt (Default)",
+        "152.5M | 2 levels | 12 De-Mix layers (slot 768) + 2-stage",
+        "7.88 dB / 5.66 dB",
+        "5.29 dB / 2.84 dB"
+      ]
+    ]
+  },
+  "roadmap_table": {
+    "caption": "Table 2: 20-Minute Safe Audit & Local 12-Stem Evaluation Roadmap",
+    "headers": [
+      "Stage",
+      "Time Budget",
+      "Action",
+      "Exit Gate"
+    ],
+    "rows": [
+      [
+        "Stage 1: License & OS Check",
+        "4 min",
+        "Shallow-clone repo, confirm CC-BY-NC-4.0 scope, and check pixi.toml platform list",
+        "Verified non-commercial purpose; Windows routes to isolated venv instead of pixi"
+      ],
+      [
+        "Stage 2: Isolated Install",
+        "6 min",
+        "Run pixi install on Linux/macOS, or install PyTorch >=2.6 + pip install -e . on Windows",
+        "deformer imports cleanly with CUDA active and cuDNN 9 matched"
+      ],
+      [
+        "Stage 3: 12-Stem Smoke Run",
+        "6 min",
+        "Fetch deformer_m.pt or deformer_s.pt from Hugging Face and separate one test song with --batch-size 1 --format flac",
+        "All 12 lossless stems render cleanly with zero edge fade or OOM errors"
+      ],
+      [
+        "Stage 4: Boundary Documentation",
+        "4 min",
+        "Log per-stem quality and peak VRAM; tag DeFormer strictly for research and non-commercial workflows",
+        "Commercial tools remain isolated on MIT/Apache-2.0 separation backends"
+      ]
+    ]
+  },
+  "pitfalls": [
+    {
+      "title": "Pitfall 1: Running pixi install directly on Windows hits a platform lock",
+      "symptom": "Copying the README quickstart into Windows PowerShell fails immediately because win-64 is absent from the lockfile.",
+      "root_cause_and_fix": "Line 8 of pixi.toml declares only platforms = [\"linux-64\", \"osx-arm64\"]. On Windows, create an isolated Python 3.10+ venv, install a CUDA-matched PyTorch (>=2.6) and torchaudio wheel, then run pip install -e . to expose the deformer-separate CLI."
+    },
+    {
+      "title": "Pitfall 2: Training diverges into NaN activations after a few hundred steps",
+      "symptom": "Loss drops normally at first, then activations in decoder and fusion layers explode by orders of magnitude into NaN while weights barely move.",
+      "root_cause_and_fix": "Confirmed in the official FAQ as a cuDNN mismatch (specifically cuDNN 8.9.3 paired with CUDA 13.x on H100). Verify immediately with DEFORMER_DISABLE_CUDNN=1 before your command, and fix permanently by switching to a PyTorch build shipping cuDNN 9.x."
+    },
+    {
+      "title": "Pitfall 3: Treating public GitHub access as commercial permission",
+      "symptom": "Embedding DeFormer inside an ad-funded web separator, commercial sample library, or client production pipeline creates a direct license violation.",
+      "root_cause_and_fix": "Both pyproject.toml and LICENSE specify CC-BY-NC-4.0 (NonCommercial). Restrict usage to research, educational teardowns, and personal study; route commercial pipelines to MIT or Apache-2.0 models."
+    },
+    {
+      "title": "Pitfall 4: Passing arbitrary-length tensors straight to DeFormer.forward or feeding mono mixes",
+      "symptom": "Calling the raw nn.Module on non-4-second tensors fails with shape mismatches, while mono recordings yield weaker stem separation.",
+      "root_cause_and_fix": "FIS-RoPE rotary tables lock to segment_samples (176400 samples, 4.0 s). Always call Separator.separate() for whole-song resampling and overlap-add, and supply native stereo lossless mixes whenever possible."
+    }
+  ],
+  "quiz": [
+    {
+      "question": "Why does DeFormer-M (152.5M) outperform the slightly larger DeFormer-paper checkpoint (155.8M) on both internal and MoisesDB benchmarks?",
+      "options": [
+        "It drops back to 4 stems instead of 12 stems",
+        "It shifts compute from 3 down/up-sampling levels to 2 levels with 12 De-Mix layers and uses two-stage supervised plus adversarial training",
+        "It replaces STFT spectrograms with text-prompted synthesis"
+      ],
+      "answer_index": 1,
+      "explanation": "Comparing configs/model/ shows deformer_m doubles De-Mix depth from 6 to 12 layers while moving to 2 encoder/decoder levels, lifting held-out All cSDR from 6.56 dB to 7.88 dB."
+    },
+    {
+      "question": "How does Separator prevent fade-in or fade-out volume loss at the start and end of a track during overlap-add inference?",
+      "options": [
+        "It prepends and appends 10 seconds of silence manually",
+        "It weights windows with a Hann curve floored at 1e-2 and divides by the realised per-sample weight sum",
+        "It disables window overlap completely and concatenates hard 4-second slices"
+      ],
+      "answer_index": 1,
+      "explanation": "Dividing the weighted stem accumulator by the realised sum of floored Hann weights keeps edge samples exact under any overlap fraction."
+    },
+    {
+      "question": "Why does pixi install fail out of the box on Windows machines?",
+      "options": [
+        "DeFormer runs only inside a web browser",
+        "pixi.toml pins only linux-64 and osx-arm64; Windows users should install PyTorch >=2.6 and pip install -e . in a Python 3.10+ venv",
+        "Windows cannot read WAV or FLAC files via soundfile"
+      ],
+      "answer_index": 1,
+      "explanation": "pyproject.toml supports Python >=3.10 cross-platform, whereas pixi.toml explicitly restricts platforms to linux-64 and osx-arm64."
+    },
+    {
+      "question": "If training loss starts cleanly and then activations explode to NaN after a few hundred steps, what should you test first according to Meta's FAQ?",
+      "options": [
+        "Check for a CUDA/cuDNN mismatch (such as cuDNN 8.9.3 with CUDA 13.x) and test with DEFORMER_DISABLE_CUDNN=1",
+        "Increase batch size 16x to smooth gradients",
+        "Randomize the 12 stem slot ordering each epoch"
+      ],
+      "answer_index": 0,
+      "explanation": "Meta documents this exact activation blowup as a cuDNN mismatch; DEFORMER_DISABLE_CUDNN=1 isolates it immediately, and upgrading to cuDNN 9.x resolves it."
+    },
+    {
+      "question": "Which scenario complies with facebookresearch/DeFormer's CC-BY-NC-4.0 license?",
+      "options": [
+        "Launching an ad-supported online 12-stem separator tool",
+        "Selling separated piano and string tracks in a commercial BGM pack",
+        "Running non-commercial research, personal arrangement study, or educational benchmarks with attribution"
+      ],
+      "answer_index": 2,
+      "explanation": "CC-BY-NC-4.0 permits non-commercial sharing and adaptation with attribution while prohibiting commercial monetization."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "How does DeFormer differ from Demucs (HTDemucs)?",
+      "answer": "Standard Demucs checkpoints separate 4 or 6 stems, whereas DeFormer separates 12 distinct instrument families in a single pass via cross-stem latent De-Mix attention. On licensing, Demucs uses MIT (commercial-friendly) while DeFormer uses CC-BY-NC-4.0 (non-commercial only)."
+    },
+    {
+      "question": "Can an 8 GB or 12 GB consumer GPU run DeFormer inference locally?",
+      "answer": "Yes. DeFormer-S is 46.0M parameters and DeFormer-M is 152.5M parameters, and Separator processes four-second windows at batch_size=1 by default, fitting comfortably on mainstream 8 GB to 12 GB GPUs (or CPU when needed)."
+    },
+    {
+      "question": "Which of the four official checkpoints should I test first?",
+      "answer": "Start with deformer_m.pt (152.5M) for the highest quality across both internal (7.88 dB) and MoisesDB (5.29 dB) benchmarks. Choose deformer_s.pt (46.0M) if you want faster runs or lower memory usage—it still beats both 155.8M paper checkpoints."
+    },
+    {
+      "question": "Why does Sitar show a dash in the MoisesDB benchmark table?",
+      "answer": "Public MoisesDB contains no sitar stems, so the MoisesDB All average covers 11 stems. Sitar performance is evaluated on Meta's artist-disjoint internal 12-stem set, where DeFormer-M scores 4.35 dB."
+    },
+    {
+      "question": "Do I need to resample 48 kHz audio to 44.1 kHz before running deformer-separate?",
+      "answer": "No. Separator automatically resamples input audio to 44.1 kHz via torchaudio for inference and resamples the separated stems back to the original sample rate and exact sample length. Prefer lossless WAV or FLAC inputs for cleanest separation."
+    }
+  ],
+  "further_reading": [
+    {
+      "title": "facebookresearch/DeFormer Official GitHub Repository (CC-BY-NC-4.0)",
+      "url": "https://github.com/facebookresearch/DeFormer",
+      "note": "Review v1.0.0 source code, YAML model configs, and training or evaluation scripts"
+    },
+    {
+      "title": "DeFormer Official Project Page & Audio Demos",
+      "url": "https://facebookresearch.github.io/DeFormer/",
+      "note": "Listen to 12-stem separation audio samples and baseline comparisons online"
+    },
+    {
+      "title": "Hugging Face Model Checkpoints (facebook/DeFormer)",
+      "url": "https://huggingface.co/facebook/DeFormer",
+      "note": "Download deformer_m.pt, deformer_s.pt, and both paper checkpoints"
+    },
+    {
+      "title": "Back to GitHub AI Workbench Hub (/learn/en/github/)",
+      "url": "https://ai-purplemaple.com/learn/en/github/",
+      "note": "Browse all repository teardowns, six prompt cards, and the MIT audit skill"
+    },
+    {
+      "title": "GitHub AI Workbench Playbook: Discovery Audit, Sandbox & PR Workflow",
+      "url": "https://ai-purplemaple.com/learn/en/github/ai-agent-playbook.html",
+      "note": "Run license, supply-chain, and sandbox audits before executing third-party repositories"
+    }
+  ],
+  "software_tool": {
+    "name": "facebookresearch/DeFormer",
+    "description": "Meta FAIR open-source (CC-BY-NC-4.0 non-commercial) 12-stem music source separation model v1.0.0 combining three-band sparse encoding, FIS-RoPE, and latent De-Mix attention.",
+    "code_repository": "https://github.com/facebookresearch/DeFormer",
+    "programming_language": "Python (PyTorch)",
+    "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "version": "1.0.0",
+    "install_command": "pixi install && pixi run separate --ckpt deformer_m.pt song.wav -o separated/",
+    "heading": "Target Repo: facebookresearch/DeFormer v1.0.0 (CC-BY-NC-4.0 Non-Commercial)",
+    "cta_label": "Inspect DeFormer Source Code & Configs on GitHub ↗"
+  }
+}

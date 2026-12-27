@@ -1,0 +1,343 @@
+{
+  "slug": "meta-deformer",
+  "locale": "zh-TW",
+  "status": "published",
+  "badge": "GitHub 實戰手冊 03",
+  "category_label": "開源音訊模型與多軌分離架構",
+  "seo_title": "Meta DeFormer 實戰解析：12 軌音樂分軌架構｜紫楓",
+  "title": "facebookresearch/DeFormer v1.0.0 深度實戰解析：12 軌潛在空間分軌、FIS-RoPE 與 CC-BY-NC 紅線",
+  "short_title": "Meta DeFormer 12 軌分軌實戰解析",
+  "description": "深度拆解 facebookresearch/DeFormer v1.0.0：12 軌樂器分軌、FIS-RoPE 與 De-Mix 瓶頸、MoisesDB 實測分數、Windows 避雷與 CC-BY-NC 4.0 授權紅線。",
+  "summary": "Meta FAIR 與耶路撒冷希伯來大學開源的 facebookresearch/DeFormer（v1.0.0，入選 ICLR 2027）打破傳統開源分軌只能拆 4 軌（人聲、鼓、貝斯、其他）的瓶頸，改在共用潛在空間以跨軌道注意力一次將立體聲歌曲拆成 12 軌樂器家族。本手冊直接拆解原始碼、YAML 設定檔與推理管線，對比四組官方權重在 MoisesDB 與內部測試集的實測分數，並揭露 pixi 平台限制、cuDNN 梯度爆炸陷阱與 CC-BY-NC-4.0 非商用授權邊界。",
+  "aeo_capsule": "Meta DeFormer v1.0.0 以潛在空間 De-Mix 注意力單次拆分 12 軌樂器，採 CC-BY-NC-4.0 授權。",
+  "date_published": "2026-12-27",
+  "date_modified": "2026-12-27",
+  "reading_minutes": 11,
+  "audience": "想把音樂分軌推進至 12 軌樂器家族的音訊工程師、AI 音樂創作者、研究者，以及需要評估開源模型授權與地端 VRAM 相容性的開發者",
+  "quiz_intro": "以下五道情境題檢驗你對 DeFormer 12 軌架構、DeFormer-M 為何以更少參數超越論文版、4 秒重疊相加推理機制、Windows 安裝避雷與 CC-BY-NC-4.0 授權邊界的掌握程度。",
+  "section_headings": {
+    "diagram": "Meta DeFormer v1.0.0 潛在空間 12 軌分軌資料流架構圖",
+    "comparison": "四組官方權重架構差異與實測 cSDR 分數對照表",
+    "roadmap": "20 分鐘本機唯讀盤點與 12 軌實測四階段路線",
+    "pitfalls": "原始碼審計抓到的四大實戰陷阱與解法",
+    "quiz": "互動情境自測（即時檢核實戰判斷）",
+    "faq": "常見問答（FAQ）"
+  },
+  "nav_labels": {
+    "takeaways": "核心重點",
+    "diagram": "架構圖解",
+    "matrix": "權重對照",
+    "roadmap": "實測路線",
+    "pitfalls": "避雷清單",
+    "quiz": "互動自測",
+    "faq": "常見 FAQ"
+  },
+  "keywords": [
+    "facebookresearch/DeFormer",
+    "Meta DeFormer",
+    "音樂分軌",
+    "12 軌分軌",
+    "Music Source Separation",
+    "FIS-RoPE",
+    "De-Mix Bottleneck",
+    "MoisesDB",
+    "CC-BY-NC-4.0"
+  ],
+  "takeaways": [
+    "單次前向推理直接將立體聲混音拆出 12 軌樂器家族，依序輸出 drums, bass, vocals, piano, ac_guitar, e_guitar, wind, pitched_perc, keys, sitar, sfx, strings。",
+    "實讀 YAML 設定檔發現：改良版 DeFormer-M（152.5M）將下採樣層數從 3 層縮為 2 層並將 De-Mix 瓶頸加倍至 12 層，以更少參數把內部測試集均分推上 7.88 dB、MoisesDB 推上 5.29 dB。",
+    "甚至僅 46.0M 參數的輕量版 DeFormer-S，在兩階段訓練（監督預訓練＋對抗微調）後，於內部測試集（7.36 dB）與 MoisesDB（4.93 dB）雙雙超越 155.8M 論文原版。",
+    "全曲推理透過 Separator 將任意長度音訊重採樣至 44.1 kHz、以 176400 樣本（4 秒）切片搭配 Hann 視窗重疊相加，確保首尾半窗零衰減且精準對齊原曲長度。",
+    "導入前必查兩大紅線：pixi.toml 僅宣告 linux-64 與 osx-arm64（Windows 須改用 pip 安裝 pyproject.toml）；且程式碼與權重全數採 CC-BY-NC-4.0 授權，嚴禁商用。"
+  ],
+  "sections": [
+    {
+      "id": "why-12-stems-matter",
+      "heading": "一、為何 4 軌不夠用？DeFormer 要解決的兩大老難題",
+      "paragraphs": [
+        "過去多年來，開源音樂分軌生態幾乎清一色停留在 4 軌慣例：人聲（vocals）、鼓組（drums）、貝斯（bass），以及把所有其他樂器塞進同一袋的「其他（other）」。只要歌曲裡同時存在鋼琴、木吉他、電吉他、合成器鍵盤與弦樂，傳統 4 軌模型就會把它們整包糊在一起，對編曲研究、混音除錯或細粒度音色抽離幾乎幫不上忙。",
+        "直接把現有 U-Net 或頻譜 Transformer 擴充成 12 軌通常會大幅退化，背後藏著兩道結構性高牆：第一是「音色與頻譜糾纏（spectral entanglement）」，例如原聲鋼琴與木吉他、鍵盤與弦樂在中高頻泛音高度重疊，若各軌道各自為政，極易產生嚴重串音（bleeding）；第二是「目標稀疏與偏態（sparsity）」，在任意 4 秒音樂切片裡，西塔琴、管樂、音高打擊樂或音效往往全程靜音，傳統損失函數容易讓模型在安靜軌道生出惱人底噪。",
+        "Meta FAIR 與耶路撒冷希伯來大學團隊（Or Tal、Yossi Adi）於 ICLR 2027 論文提出的 facebookresearch/DeFormer（v1.0.0），正是為了正面突破 4 軌天花板。它將立體聲混音一次拆成 12 個固定樂器家族插槽，依輸出順序分別為 drums, bass, vocals, piano, ac_guitar, e_guitar, wind, pitched_perc, keys, sitar, sfx, strings，並於 Hugging Face 釋出四組開箱即用的 PyTorch 權重。"
+      ],
+      "bullets": [
+        "12 軌涵蓋現代流行、搖滾、管弦與世界音樂常見聲部，將傳統糊成一團的「其他」細拆成 9 條獨立樂器家族。",
+        "官方在 MoisesDB 公開測試切分（moisesdb_test_windows，不含西塔琴共計 11 軌）與內部藝人互斥測試集皆公布逐軌 cSDR 分數，透明度高。",
+        "所有釋出權重皆封裝為純 PyTorch 字典（format_version: 1、config 與 model），load_model 強制啟用 weights_only=True 降低反序列化風險。",
+        "若歌曲本身只有鋼琴與人聲，其餘靜音軌道仍會依序輸出，可於 CLI 透過 --stems 指定只寫出需要的軌道以節省磁碟寫入。"
+      ]
+    },
+    {
+      "id": "latent-demix-and-fis-rope",
+      "heading": "二、原始碼拆解：三頻帶編碼器、De-Mix 瓶頸與 FIS-RoPE",
+      "paragraphs": [
+        "直接打開 deformer/model/deformer.py、blocks.py 與 layers.py，可以清楚看見 DeFormer 的完整張量旅程：輸入立體聲混音先做 4096 點 STFT（hop_size 1024），轉成 4 通道複數實部與虛部頻譜圖，再進入 BandSplitDown 編碼器。不同於對所有頻率一視同仁的卷積，它將頻率軸依 [0.175, 0.392, 0.433] 切成低、中、高三個頻帶，分別採用步幅 [1, 4, 16] 與卷積深度 [3, 2, 1]，把最多解析度留給人耳最敏感的低頻與中頻。",
+        "真正的魔法發生在最深層的 DeMixBottleneck。編碼後的單一潛在特徵會被線性展開成 K 條（12 條）插槽串流，各自加上可學習的插槽嵌入，接著送進多層 AxialJointBlock。每一層都會先沿時間軸對全部 12 條串流做聯合自注意力（長度 K*T），再沿頻率軸做聯合自注意力（長度 K*Fr），讓 12 種樂器在潛在空間「開會協商」誰該拿走哪段泛音。最巧妙的是 layers.py 實作的雙軸旋轉位置編碼 FIS-RoPE：第一軸記錄串聯序列的展平位置，第二軸記錄各串流內部的時間或頻率座標，使不同樂器在同一瞬間保持相位對齊又能清楚區分身分。",
+        "經過 De-Mix 拆解與每軌獨立的通道仿射調變（FiLM）後，系統將插槽維度 K 直接折疊進批次維度（[B*K, C, Fr, T]），讓 12 條樂器共用同一套解碼器與 JointFusionLayer（以時間軸聯合注意力融合解碼串流與編碼跳接），直到最末層才由 PerSlotReadout 為每條樂器獨立讀出頻譜並做 iSTFT 還原波形。這個設計徹底避開「每多一軌就多養一整條解碼器」的參數量爆炸。"
+      ],
+      "bullets": [
+        "三頻帶稀疏編碼（BandSplitDown）：低頻步幅 1 保細節、高頻步幅 16 降計算量，大幅縮減瓶頸層 token 數。",
+        "跨軌軸向聯合注意力（AxialJointBlock）：時間與頻率雙軸共享權重，搭配 FIS-RoPE 同時保留跨軌辨識度與時間對齊。",
+        "共用解碼器折疊技巧（fold K on batch）：除最終 PerSlotReadout 外，全體 12 軌共用解碼參數，兼顧精準度與體積。",
+        "架構硬性綁定 4 秒窗長：因為 FIS-RoPE 座標網格在建構模型時依 segment_samples（176400 樣本）預先固定，全曲必須交由 Separator 分窗處理。"
+      ],
+      "callout_title": "原始碼對比發現：為何 152.5M 的 DeFormer-M 暴打 155.8M 論文版？",
+      "callout_body": "比對 configs/model/ 內三份 YAML 可發現：論文版採 3 層下採樣（dims=[4, 240, 480, 960]）配 6 層 De-Mix；而 DeFormer-M 改為僅 2 層下採樣（dims=[4, 256, 768]）並將 De-Mix 瓶頸加倍至 12 層，加上兩階段監督預訓練與對抗微調，在更少參數下讓內部總均分從 6.56 dB 一舉躍升至 7.88 dB。"
+    },
+    {
+      "id": "checkpoints-and-audit-script",
+      "heading": "三、四組官方權重實測盤點與本機唯讀審計腳本",
+      "paragraphs": [
+        "官方在 Hugging Face（facebook/DeFormer）一次提供四份 v1.0.0 權重：deformer_paper.pt（155.8M）與 deformer_paper_adv.pt（155.8M）忠實對應論文原始設定；deformer_s.pt（46.0M）與 deformer_m.pt（152.5M）則是重新調整編解碼層數與瓶頸深度後的改良架構。兩組改良模型皆經過兩階段訓練：第一階段監督預訓練最多 20 萬步，第二階段對抗式微調最多 10 萬步，每階段若連續 2 萬步驗證集 SI-SDR 未進步即提早停止。",
+        "細看 README 公布的逐軌 cSDR 數字，有一個非常值得實作者留意的現象：除了整體平均分數（DeFormer-M 達 7.88 dB、MoisesDB 達 5.29 dB），扣掉人聲、鼓、貝斯後的「No-VDB 9 軌均值」進步幅度最驚人——內部測試集從論文版的 4.08 dB 拉升到 DeFormer-M 的 5.66 dB，木吉他（8.83 dB）、電吉他（8.25 dB）、管樂（7.64 dB）、鋼琴（6.40 dB）、弦樂（5.88 dB）與鍵盤（5.79 dB）都具備高度實用性；相對地，音高打擊樂（2.55 dB）與音效（1.23 dB）因出現頻率極稀疏、音色高度多變，仍是現階段最吃力的兩軌。",
+        "在動手下載權重或安裝套件前，建議先淺層複製儲存庫並跑一段純 Python 標準庫唯讀審計腳本，一次核對版號、授權宣告、pixi 支援平台以及三份模型設定檔的維度差異。以下輸出為我們實際對官方主分支執行後的真實紀錄。"
+      ],
+      "bullets": [
+        "日常實測首選 deformer_m.pt（152.5M）：全部 12 軌與 No-VDB 均分皆為四版最高，且參數量反而略低於論文版。",
+        "低 VRAM 或快速批次抽測選 deformer_s.pt（46.0M）：體積不到三成，分數仍全面超越 155.8M 論文原版與對抗論文版。",
+        "單檔體積與 VRAM 考量：推理時透過 --batch-size 1 控制單次僅送入 1 個 4 秒視窗，主流 8 GB 至 12 GB 消費級顯示卡即可順暢執行。",
+        "若發現目標歌曲幾乎沒有西塔琴或音效，可在後處理階段依 RMS 能量門檻自動忽略接近靜音的空軌。"
+      ],
+      "code_title": "唯讀審計 facebookresearch/DeFormer 授權、平台與模型組態（Python 3.10+）",
+      "code_snippet": "from pathlib import Path\nimport re\n\nroot = Path(\"DeFormer\")\npy_txt = (root / \"pyproject.toml\").read_text(encoding=\"utf-8\")\npx_txt = (root / \"pixi.toml\").read_text(encoding=\"utf-8\")\nver = re.search(r'version = \"([^\"]+)\"', py_txt).group(1)\nlic = re.search(r'license = \"([^\"]+)\"', py_txt).group(1)\nplats = re.search(r'platforms = (\\[[^\\]]+\\])', px_txt).group(1)\nprint(f\"Package: deformer v{ver} | License: {lic}\")\nprint(f\"pixi.toml platforms: {plats}\")\nfor cfg in sorted((root / \"configs\" / \"model\").glob(\"*.yaml\")):\n    txt = cfg.read_text(encoding=\"utf-8\")\n    dims = re.search(r\"^dims:\\s*(\\[[^\\]]+\\])\", txt, re.M).group(1)\n    width = re.search(r\"^slot_width:\\s*(\\d+)\", txt, re.M).group(1)\n    layers = re.search(r\"^n_demix_layers:\\s*(\\d+)\", txt, re.M).group(1)\n    seg = re.search(r\"^segment_samples:\\s*(\\d+)\", txt, re.M).group(1)\n    print(f\"  - {cfg.stem:15s} dims={dims:18s} slot_width={width:3s} demix={layers:2s} seg={seg}\")",
+      "code_output": "Package: deformer v1.0.0 | License: CC-BY-NC-4.0\npixi.toml platforms: [\"linux-64\", \"osx-arm64\"]\n  - deformer_m      dims=[4, 256, 768]      slot_width=768 demix=12 seg=176400\n  - deformer_paper  dims=[4, 240, 480, 960] slot_width=896 demix=6  seg=176400\n  - deformer_s      dims=[4, 256, 512]      slot_width=512 demix=6  seg=176400"
+    },
+    {
+      "id": "inference-and-cross-platform",
+      "heading": "四、全曲推理管線與 Windows／Linux 雙端實裝重點",
+      "paragraphs": [
+        "檢視 deformer/inference.py 與 cli.py 可看出工程實作相當講究細節。由於網路固定吃 44.1 kHz 立體聲、每段 176400 樣本（4.0 秒），Separator 會先自動處理單聲道警告複製成雙聲道、用 torchaudio 將任意取樣率重採樣至 44100 Hz，接著依設定的 overlap（預設 0.5，也就是每 2 秒滑動一窗）切出覆蓋全曲且末窗貼齊結尾的切片清單。",
+        "重疊相加的細節決定了分軌接縫會不會出現「卡答」爆音或頭尾音量變小。DeFormer 採用下限鉗制在 0.01 的 Hann 視窗（clamp_min(1e-2)）做加權累加，最後再除以每個樣本點「實際累加到的權重總和」，並於重採樣回原取樣率後精準裁切到與輸入完全相同的樣本數。這代表不論 overlap 調成 0.25、0.5 還是 0.75，歌曲開頭與結尾的第一個半窗都能維持 100% 原始音量，不會莫名淡入淡出。",
+        "命令列工具 deformer-separate 支援一次處理多首曲目，並可切換 --format wav（32-bit FLOAT）或 flac（24-bit PCM）、透過 --stems 指定子集、透過 --batch-size 調整 VRAM 與速度權衡。不過跨平台安裝有個容易踩到的坑：官方 README 主推 pixi install，但 pixi.toml 只鎖定了 linux-64 與 osx-arm64 兩個平台；在 Windows 本機測試時，應建立獨立 Python 3.10+ 虛擬環境，先安裝對應 CUDA 版本的 PyTorch（>=2.6）與 torchaudio，再執行 pip install -e . 安裝 pyproject.toml 定義的套件即可原生呼叫 deformer-separate。"
+      ],
+      "bullets": [
+        "支援遠端 URL 或本機路徑載入權重：load_model 內建 weights_only=True，避免執行任意 pickle 載荷。",
+        "WAV 預設寫出 32-bit 浮點格式（避免峰值削波），若想省硬碟空間可直接加 --format flac 輸出 24-bit 無損檔。",
+        "在 8 GB 至 12 GB 顯示卡進行本機推理時，保持 --batch-size 1 且避開與其他本機 AI 音訊服務同時佔用 VRAM 即可穩定完跑。",
+        "若要自訓模型或重現 MoisesDB 評測，建議於 Linux 環境使用 pixi install --frozen 對齊官方鎖定的 Python 3.12 與 cuDNN 9 環境。"
+      ]
+    },
+    {
+      "id": "license-and-adoption-boundaries",
+      "heading": "五、授權紅線（CC-BY-NC-4.0）與實務導入決策清單",
+      "paragraphs": [
+        "對任何想把 GitHub 熱門開源模型帶進專案的團隊來說，技術分數只決定了一半，另一半由 LICENSE 檔案一錘定音。核對 DeFormer 根目錄的 LICENSE 與 pyproject.toml 可以 100% 確認：這套專案從原始碼、訓練設定到 Hugging Face 四組預訓練權重，全數採用 Creative Commons Attribution-NonCommercial 4.0 International（CC-BY-NC-4.0）授權。",
+        "用最直白的工程與商業語氣翻譯這條紅線：你可以自由在個人研究、學術基準對比、非營利技術科普、編曲拆解學習，或是無營利性質的開源評測文章中使用 DeFormer；但你不能把它包成付費或掛廣告營利的線上分軌網站，也不能拿它分離後的音軌直接投入商業音樂發行、付費素材庫或商業接案交件。任何涉及營利收益鏈的正式產品，都必須改採 MIT 或 Apache-2.0 授權的分軌模型（例如開源商用友善的 Demucs 或具寬鬆授權的 RoFormer 權重）。",
+        "總結來說，facebookresearch/DeFormer 的最大價值有二：第一，它是目前音訊研究者觀察「如何用共用潛在空間＋FIS-RoPE＋共用解碼器把多軌分離推上 12 軌」最乾淨、模組化程度極高的第一手教材；第二，它提醒我們在評估 GitHub 新星專案時，務必先讀 pyproject.toml、pixi.toml 與 LICENSE，再決定要將它定位為「非商用研究與技術內容題材」，還是「可進正式產品線的相依套件」。"
+      ],
+      "bullets": [
+        "合規適用情境：學術實驗、編曲配器分析、非營利 4 軌 vs 12 軌技術評測與教學示範。",
+        "明確禁止情境：商用 SaaS 分軌 API、廣告營利線上工具站、商業發片母帶處理與付費接案管線。",
+        "工程借鏡點：即使無法直接商用其權重，其三頻帶稀疏編碼、FIS-RoPE 雙軸定位與下限 Hann 重疊相加設計仍極具研究啟發。",
+        "與既有工作流銜接：搭配本專區的 GitHub 尋寶體檢清單，開工前 5 分鐘就能把授權、平台相容與 VRAM 風險一次排清。"
+      ],
+      "callout_title": "商用與非商用分流鐵律",
+      "callout_body": "DeFormer 全庫採 CC-BY-NC-4.0 非商用授權。凡涉及廣告收益、付費服務、商業發行或客戶專案，請嚴格隔離並改用 MIT／Apache-2.0 授權分軌方案。"
+    }
+  ],
+  "diagram_caption": "圖 1：facebookresearch/DeFormer v1.0.0 資料流全景——立體聲 4 秒切片經三頻帶稀疏編碼後，於 De-Mix 瓶頸以 FIS-RoPE 雙軸注意力完成 12 軌分離，再折疊批次共用解碼器並經下限 Hann 視窗重疊相加還原全曲。",
+  "diagram_svg": "<svg viewBox=\"0 0 760 310\" role=\"img\" aria-label=\"Meta DeFormer v1.0.0 架構圖：立體聲 4 秒切片經 STFT 與 BandSplitDown 三頻帶編碼器進入 DeMixBottleneck 搭配 FIS-RoPE 軸向注意力展開 12 軌，再折疊進共用 JointFusion 解碼器與 PerSlotReadout 輸出 12 個樂器分軌\">\n  <rect x=\"0\" y=\"0\" width=\"760\" height=\"310\" rx=\"8\" fill=\"#f6f4ef\" stroke=\"#dcd5c7\" stroke-width=\"1.5\"/>\n  <text x=\"24\" y=\"30\" font-size=\"15\" font-weight=\"700\" fill=\"#1c1917\">facebookresearch/DeFormer v1.0.0：潛在空間 12 軌音樂分軌架構</text>\n  <text x=\"24\" y=\"49\" font-size=\"11\" fill=\"#57534e\">44.1 kHz 立體聲｜4.0 秒切片（176400 樣本）｜單次輸出 12 樂器家族｜CC-BY-NC-4.0 非商用研究</text>\n  <g font-family=\"sans-serif\">\n    <rect x=\"24\" y=\"68\" width=\"158\" height=\"124\" rx=\"6\" fill=\"#ffffff\" stroke=\"#146c35\" stroke-width=\"1.5\"/>\n    <text x=\"35\" y=\"90\" font-size=\"11\" font-weight=\"700\" fill=\"#146c35\">01 STFT ＋ 稀疏編碼</text>\n    <text x=\"35\" y=\"110\" font-size=\"12\" font-weight=\"700\" fill=\"#1c1917\">BandSplitDown</text>\n    <text x=\"35\" y=\"130\" font-size=\"10.5\" fill=\"#57534e\">nfft=4096, hop=1024</text>\n    <text x=\"35\" y=\"148\" font-size=\"10.5\" fill=\"#57534e\">低/中/高三頻帶切分</text>\n    <text x=\"35\" y=\"166\" font-size=\"10.5\" fill=\"#57534e\">步幅 [1, 4, 16]</text>\n    <text x=\"35\" y=\"182\" font-size=\"10\" font-weight=\"700\" fill=\"#166534\">DeFormer-M：2 層下採樣</text>\n\n    <line x1=\"182\" y1=\"130\" x2=\"198\" y2=\"130\" stroke=\"#146c35\" stroke-width=\"2\"/>\n    <polygon points=\"196,125 204,130 196,135\" fill=\"#146c35\"/>\n\n    <rect x=\"204\" y=\"68\" width=\"184\" height=\"124\" rx=\"6\" fill=\"#eef8f1\" stroke=\"#146c35\" stroke-width=\"2\"/>\n    <text x=\"215\" y=\"90\" font-size=\"11\" font-weight=\"700\" fill=\"#146c35\">02 跨軌潛在瓶頸（核心）</text>\n    <text x=\"215\" y=\"110\" font-size=\"12\" font-weight=\"700\" fill=\"#1c1917\">DeMixBottleneck</text>\n    <text x=\"215\" y=\"130\" font-size=\"10.5\" fill=\"#57534e\">展開 12 插槽＋嵌入向量</text>\n    <text x=\"215\" y=\"148\" font-size=\"10.5\" fill=\"#57534e\">時間／頻率雙軸聯合注意力</text>\n    <text x=\"215\" y=\"166\" font-size=\"10.5\" fill=\"#57534e\">FIS-RoPE 雙軸旋轉定位</text>\n    <text x=\"215\" y=\"182\" font-size=\"10\" font-weight=\"700\" fill=\"#166534\">DeFormer-M：12 層 De-Mix</text>\n\n    <line x1=\"388\" y1=\"130\" x2=\"404\" y2=\"130\" stroke=\"#1d4ed8\" stroke-width=\"2\"/>\n    <polygon points=\"402,125 410,130 402,135\" fill=\"#1d4ed8\"/>\n\n    <rect x=\"410\" y=\"68\" width=\"164\" height=\"124\" rx=\"6\" fill=\"#ffffff\" stroke=\"#1d4ed8\" stroke-width=\"1.5\"/>\n    <text x=\"421\" y=\"90\" font-size=\"11\" font-weight=\"700\" fill=\"#1d4ed8\">03 共用解碼與融合</text>\n    <text x=\"421\" y=\"110\" font-size=\"12\" font-weight=\"700\" fill=\"#1c1917\">JointFusion ＋ 上採樣</text>\n    <text x=\"421\" y=\"130\" font-size=\"10.5\" fill=\"#57534e\">FiLM 仿射後折疊 K 進批次</text>\n    <text x=\"421\" y=\"148\" font-size=\"10.5\" fill=\"#57534e\">時間聯合注意力融合跳接</text>\n    <text x=\"421\" y=\"166\" font-size=\"10.5\" fill=\"#57534e\">末層 PerSlotReadout 讀出</text>\n    <text x=\"421\" y=\"182\" font-size=\"10\" font-weight=\"700\" fill=\"#1d4ed8\">大幅節省多軌解碼參數</text>\n\n    <line x1=\"574\" y1=\"130\" x2=\"590\" y2=\"130\" stroke=\"#b45309\" stroke-width=\"2\"/>\n    <polygon points=\"588,125 596,130 588,135\" fill=\"#b45309\"/>\n\n    <rect x=\"596\" y=\"68\" width=\"140\" height=\"124\" rx=\"6\" fill=\"#fff7ed\" stroke=\"#b45309\" stroke-width=\"1.5\"/>\n    <text x=\"606\" y=\"90\" font-size=\"11\" font-weight=\"700\" fill=\"#b45309\">04 全曲拼接輸出</text>\n    <text x=\"606\" y=\"110\" font-size=\"12\" font-weight=\"700\" fill=\"#1c1917\">Separator OLA</text>\n    <text x=\"606\" y=\"130\" font-size=\"10.5\" fill=\"#57534e\">下限 1e-2 Hann 視窗</text>\n    <text x=\"606\" y=\"148\" font-size=\"10.5\" fill=\"#57534e\">除以實際權重總和</text>\n    <text x=\"606\" y=\"166\" font-size=\"10.5\" fill=\"#57534e\">首尾零淡入淡出</text>\n    <text x=\"606\" y=\"182\" font-size=\"10\" font-weight=\"700\" fill=\"#b45309\">WAV 32f / FLAC 24</text>\n\n    <rect x=\"24\" y=\"212\" width=\"712\" height=\"78\" rx=\"6\" fill=\"#161922\"/>\n    <text x=\"38\" y=\"236\" font-size=\"11.5\" font-weight=\"700\" fill=\"#e6edf3\">12 軌固定輸出插槽（單次前向推理完成）</text>\n    <text x=\"38\" y=\"257\" font-size=\"10.5\" fill=\"#cbd5e1\">基礎 3 軌：drums（鼓）｜ bass（貝斯）｜ vocals（人聲）</text>\n    <text x=\"38\" y=\"277\" font-size=\"10.5\" fill=\"#fde68a\">細分 9 軌：piano｜ac_guitar｜e_guitar｜wind｜pitched_perc｜keys｜sitar｜sfx｜strings</text>\n  </g>\n</svg>",
+  "comparison_table": {
+    "caption": "表 1：facebookresearch/DeFormer v1.0.0 四組官方權重架構組態與官方實測 cSDR（dB）對照",
+    "headers": [
+      "權重檔案",
+      "參數量與核心結構",
+      "內部測試集（All / No-VDB）",
+      "MoisesDB（11 軌 All / No-VDB）"
+    ],
+    "rows": [
+      [
+        "deformer_paper.pt",
+        "155.8M｜3 層下採樣｜6 層 De-Mix（slot 896）",
+        "6.56 dB / 4.08 dB",
+        "4.40 dB / 1.74 dB"
+      ],
+      [
+        "deformer_paper_adv.pt",
+        "155.8M｜論文架構＋對抗式微調",
+        "6.96 dB / 4.57 dB",
+        "4.62 dB / 1.97 dB"
+      ],
+      [
+        "deformer_s.pt",
+        "46.0M｜2 層下採樣｜6 層 De-Mix（slot 512）＋兩階段訓練",
+        "7.36 dB / 5.24 dB",
+        "4.93 dB / 2.52 dB"
+      ],
+      [
+        "deformer_m.pt（推薦）",
+        "152.5M｜2 層下採樣｜12 層 De-Mix（slot 768）＋兩階段訓練",
+        "7.88 dB / 5.66 dB",
+        "5.29 dB / 2.84 dB"
+      ]
+    ]
+  },
+  "roadmap_table": {
+    "caption": "表 2：20 分鐘安全審計與本機實測 DeFormer 12 軌分軌四階段路線",
+    "headers": [
+      "階段",
+      "時間預算",
+      "執行動作",
+      "驗收門檻"
+    ],
+    "rows": [
+      [
+        "第 1 階段：授權與環境盤點",
+        "4 分鐘",
+        "淺層複製儲存庫並確認 LICENSE 為 CC-BY-NC-4.0、檢查 pixi.toml 平台支援範圍",
+        "確認用途為純非商用研究或教學，Windows 改走獨立 venv 避開 pixi 平台失敗"
+      ],
+      [
+        "第 2 階段：安裝隔離環境",
+        "6 分鐘",
+        "Linux／macOS 跑 pixi install；Windows 建 Python 3.10+ venv 裝 PyTorch >=2.6 後 pip install -e .",
+        "成功匯入 deformer 並確認 torch.cuda.is_available() 與 cuDNN 9 版本吻合"
+      ],
+      [
+        "第 3 階段：單曲 12 軌實測",
+        "6 分鐘",
+        "自 Hugging Face 下載 deformer_m.pt 或 deformer_s.pt，以 --batch-size 1 --format flac 試拆一首非商用測試曲",
+        "順利產出 12 個無損音軌，確認鋼琴／木吉他／電吉他分離度且首尾無音量驟降"
+      ],
+      [
+        "第 4 階段：工作流分流歸檔",
+        "4 分鐘",
+        "記錄各軌表現與 VRAM 峰值，將 DeFormer 標記為非商用研究專區工具，商用需求另行隔離",
+        "團隊文件清楚標示授權邊界，零混入商用網站或發行音訊管線風險"
+      ]
+    ]
+  },
+  "pitfalls": [
+    {
+      "title": "陷阱 1：在 Windows 直接照貼 pixi install 導致平台不相容失敗",
+      "symptom": "於 Windows PowerShell 依照 README 執行 pixi install 時，立刻回報不支援 win-64 平台。",
+      "root_cause_and_fix": "檢視 pixi.toml 第 8 行可知官方僅鎖定 platforms = [\"linux-64\", \"osx-arm64\"]。Windows 本機推理請改用獨立 Python 3.10+ 虛擬環境，先裝好 CUDA 版 PyTorch（>=2.6）與 torchaudio，再執行 pip install -e . 使用 pyproject.toml 定義的 deformer-separate CLI。"
+    },
+    {
+      "title": "陷阱 2：訓練幾百步後活化值突然暴衝成 NaN",
+      "symptom": "微調或重訓模型時前期損失正常下降，數百步後解碼器與融合層活化值暴增數個數量級並變成 NaN，調整學習率完全無效。",
+      "root_cause_and_fix": "官方 README 已證實此為 PyTorch 搭配不匹配 cuDNN 版本（特別是 CUDA 13.x 誤搭 cuDNN 8.9.3 於 H100）所致。短期繞過可在指令前加上環境變數 DEFORMER_DISABLE_CUDNN=1；根治方案是升級為 CUDA 12.x／13.x 對應的 cuDNN 9.x 版 PyTorch。"
+    },
+    {
+      "title": "陷阱 3：忽略 CC-BY-NC-4.0 授權紅線，直接拿去接案或開營利分軌站",
+      "symptom": "誤以為 Meta 掛在 GitHub 公開下載就等同 MIT／Apache 可商用，將分離音軌投入商業發行或掛廣告線上工具站，埋下法務違約風險。",
+      "root_cause_and_fix": "pyproject.toml 與 LICENSE 明確標示 CC-BY-NC-4.0（禁止商用）。請嚴格限定於非商用研究、學術實驗、編曲分析與純教學示範；商業音樂或營利工具請改選 MIT／Apache-2.0 授權模型。"
+    },
+    {
+      "title": "陷阱 4：強行傳入非 4 秒張量給底層 DeFormer.forward，或誤以為單聲道效果等同立體聲",
+      "symptom": "直接對模型本體輸入任意長度音訊觸發形狀錯誤，或輸入單聲道錄音後發現分離品質明顯低於雙聲道混音。",
+      "root_cause_and_fix": "因 FIS-RoPE 座標網格在建構時依 segment_samples（176400 樣本，4 秒）寫死，全曲務必走 Separator.separate() 自動分窗與重採樣；同時模型以立體聲訓練，單聲道僅會被複製為雙聲道並跳警告，實測應優先提供原始立體聲無損檔。"
+    }
+  ],
+  "quiz": [
+    {
+      "question": "比較 DeFormer-M（152.5M）與論文原版 DeFormer-paper（155.8M），為何 DeFormer-M 參數量更少卻在 MoisesDB 與內部測試集大幅勝出？",
+      "options": [
+        "因為 DeFormer-M 把 12 軌減回傳統 4 軌，降低了題目難度",
+        "因為它將下採樣層數從 3 層縮為 2 層、把 De-Mix 瓶頸加倍至 12 層，並採兩階段監督預訓練與對抗微調",
+        "因為它移除了 STFT 改用純文字提示詞生成音訊"
+      ],
+      "answer_index": 1,
+      "explanation": "比對 configs/model/ 可見 DeFormer-M 把算力集中到 12 層 De-Mix 跨軌注意力瓶頸，加上兩階段訓練，以 152.5M 參數把內部均分推上 7.88 dB（論文版 6.56 dB）。"
+    },
+    {
+      "question": "DeFormer 在進行全曲重疊相加（overlap-add）推理時，如何避免歌曲開頭與結尾的第一個半窗出現音量淡入淡出失真？",
+      "options": [
+        "在歌曲前後各補上 10 秒靜音再手動切掉",
+        "使用下限鉗制在 1e-2 的 Hann 視窗加權，最後除以每個樣本實際累加到的權重總和",
+        "放棄重疊視窗，直接把歌曲硬切成不重疊的 4 秒片段拼接"
+      ],
+      "answer_index": 1,
+      "explanation": "deformer/inference.py 明確以 floored Hann window 累加並除以實際權重總和（acc / norm），讓任何 overlap 設定下的首尾樣本都維持精準振幅。"
+    },
+    {
+      "question": "在 Windows 電腦上想試跑 facebookresearch/DeFormer 推理，為何不建議直接執行 pixi install？",
+      "options": [
+        "因為 DeFormer 不支援 Python，只能在瀏覽器執行",
+        "因為 pixi.toml 僅宣告 linux-64 與 osx-arm64 平台，Windows 應改用獨立 Python 3.10+ 環境以 pip 安裝 pyproject.toml",
+        "因為 Windows 無法讀取 WAV 或 FLAC 音訊檔案"
+      ],
+      "answer_index": 1,
+      "explanation": "pixi.toml 僅鎖定 Linux 與 Apple Silicon macOS；Windows 開發者透過獨立 venv 搭配 PyTorch >=2.6 與 pip install -e . 即可正常執行 deformer-separate。"
+    },
+    {
+      "question": "訓練或微調 DeFormer 時，若損失在前幾百步正常下降卻突然在解碼器與融合層爆炸成 NaN，官方建議的第一個排查方向為何？",
+      "options": [
+        "檢查 PyTorch 的 CUDA 與 cuDNN 版本是否匹配（如誤用 cuDNN 8.9.3 配 CUDA 13.x），並可先用 DEFORMER_DISABLE_CUDNN=1 驗證",
+        "把 batch_size 調高 16 倍以增加梯度雜訊",
+        "把 12 軌輸出順序改成隨機排列"
+      ],
+      "answer_index": 0,
+      "explanation": "官方 FAQ 明確記錄該數值爆炸來自 cuDNN 版本錯配，設 DEFORMER_DISABLE_CUDNN=1 可立即驗證繞過，長期應升級對齊 cuDNN 9.x。"
+    },
+    {
+      "question": "下列哪種使用情境完全符合 facebookresearch/DeFormer 的 CC-BY-NC-4.0 授權規定？",
+      "options": [
+        "架設掛載廣告或付費點數制的線上 12 軌音樂分軌工具站",
+        "拿分離出來的鋼琴與弦樂音軌直接混音販售商用 BGM 素材包",
+        "在非營利技術教學與本機個人編曲研究中使用，並正確標示出處"
+      ],
+      "answer_index": 2,
+      "explanation": "CC-BY-NC-4.0 僅授權非商業用途並要求姓名標示；凡涉及付費服務、廣告變現或商業音樂發行皆超出授權範圍。"
+    }
+  ],
+  "faqs": [
+    {
+      "question": "DeFormer 和傳統 Demucs（HTDemucs）最大的差別是什麼？",
+      "answer": "傳統 Demucs 主力模型多拆 4 軌或 6 軌，而 DeFormer 在單次前向推理直接輸出 12 個細分樂器家族（把原本擠在 other 的木吉他、電吉他、鍵盤、管樂、弦樂與音效分開），且透過潛在空間 De-Mix 注意力降低相鄰樂器串音。不過授權上 Demucs 採 MIT 可商用，DeFormer 則為 CC-BY-NC-4.0 限非商用。"
+    },
+    {
+      "question": "一般消費級顯示卡（例如 8 GB 或 12 GB VRAM）跑得動 DeFormer 推理嗎？",
+      "answer": "跑得動。deformer_s.pt 僅 46.0M 參數、deformer_m.pt 為 152.5M 參數，且 Separator 預設以 batch_size=1 逐窗處理 4 秒立體聲切片，VRAM 佔用隨 batch_size 線性成長；單窗推理在主流 8 GB–12 GB 顯示卡皆可順利執行，必要時也可改跑 CPU。"
+    },
+    {
+      "question": "四個權重檔我該先下載哪一個來試聽？",
+      "answer": "建議直接從 deformer_m.pt（152.5M）開始，它在內部測試集（7.88 dB）與公開 MoisesDB（5.29 dB）均為四版最高；若硬體資源較緊或希望推理更快，可改用 deformer_s.pt（46.0M），其分離品質仍高於 155.8M 的論文原版。"
+    },
+    {
+      "question": "為什麼 MoisesDB 測試表裡 Sitar（西塔琴）顯示橫線沒有分數？",
+      "answer": "因為公開資料集 MoisesDB 本身未收錄西塔琴分軌，所以官方在 MoisesDB 基準的 All 平均是以其餘 11 軌計算，而西塔琴的實測分數則列在包含完整 12 軌的內部藝人互斥測試集表格中（DeFormer-M 達 4.35 dB）。"
+    },
+    {
+      "question": "輸入 MP3、FLAC 或 48 kHz 音檔前需要自己先轉成 44.1 kHz WAV 嗎？",
+      "answer": "不需要手動轉取樣率。deformer.inference.Separator 會讀取音訊原始取樣率，自動以 torchaudio 重採樣至 44.1 kHz 分離，最後再轉回原取樣率並精準對齊原長度；唯獨檔案格式須為本機 libsndfile／soundfile 支援讀取的格式（建議優先用 WAV 或 FLAC 無損檔以獲得最佳分離度）。"
+    }
+  ],
+  "further_reading": [
+    {
+      "title": "facebookresearch/DeFormer 官方 GitHub 儲存庫（CC-BY-NC-4.0）",
+      "url": "https://github.com/facebookresearch/DeFormer",
+      "note": "檢視 v1.0.0 完整程式碼、三份模型 YAML 組態與訓練／評測腳本"
+    },
+    {
+      "title": "DeFormer 官方試聽展示頁（Project Page）",
+      "url": "https://facebookresearch.github.io/DeFormer/",
+      "note": "直接線上試聽 12 軌分離音訊範例與基準模型聽感對比"
+    },
+    {
+      "title": "Hugging Face 官方權重頁（facebook/DeFormer）",
+      "url": "https://huggingface.co/facebook/DeFormer",
+      "note": "下載 deformer_m.pt、deformer_s.pt 與論文版四組 v1.0.0 權重"
+    },
+    {
+      "title": "返回 GitHub AI 實戰專區總覽（/learn/github/）",
+      "url": "https://ai-purplemaple.com/learn/github/",
+      "note": "瀏覽所有開源專案深度拆解、6 張指令卡與 MIT 體檢技能"
+    },
+    {
+      "title": "GitHub AI 工作台實戰手冊：尋寶體檢、沙盒與 PR 協作",
+      "url": "https://ai-purplemaple.com/learn/github/ai-agent-playbook.html",
+      "note": "在試跑任何開源 AI 模型前先完成授權、供應鏈與沙盒風險審計"
+    }
+  ],
+  "software_tool": {
+    "name": "facebookresearch/DeFormer",
+    "description": "Meta FAIR 開源（CC-BY-NC-4.0 非商用）12 軌音樂源分離模型 v1.0.0：以三頻帶稀疏編碼、FIS-RoPE 與潛在空間 De-Mix 注意力單次拆出 12 類樂器家族。",
+    "code_repository": "https://github.com/facebookresearch/DeFormer",
+    "programming_language": "Python (PyTorch)",
+    "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "version": "1.0.0",
+    "install_command": "pixi install && pixi run separate --ckpt deformer_m.pt song.wav -o separated/",
+    "heading": "解析標的：facebookresearch/DeFormer v1.0.0（CC-BY-NC-4.0 非商用）",
+    "cta_label": "前往 GitHub 審閱 DeFormer 原始碼與模型組態 ↗"
+  }
+}

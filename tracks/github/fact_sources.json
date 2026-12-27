@@ -112,6 +112,62 @@
       "value": "DemoLab README documents agy plugin install for Antigravity",
       "url": "https://raw.githubusercontent.com/google-gemini/demolab/main/README.md",
       "quote": "agy plugin install https://github.com/google-gemini/demolab"
+    },
+    {
+      "id": "deformer-version-and-license",
+      "doc": "playbooks/meta-deformer/zh-TW.json",
+      "doc_quote": "CC-BY-NC-4.0",
+      "value": "facebookresearch/DeFormer pyproject.toml declares version 1.0.0 under CC-BY-NC-4.0",
+      "url": "https://raw.githubusercontent.com/facebookresearch/DeFormer/main/pyproject.toml",
+      "quote": "license = \"cc-by-nc-4.0\""
+    },
+    {
+      "id": "deformer-12-stems-order",
+      "doc": "playbooks/meta-deformer/zh-TW.json",
+      "doc_quote": "drums, bass, vocals, piano, ac_guitar, e_guitar, wind, pitched_perc, keys, sitar, sfx, strings",
+      "value": "DeFormer outputs 12 fixed instrument-family stems in canonical order",
+      "url": "https://raw.githubusercontent.com/facebookresearch/DeFormer/main/README.md",
+      "quote": "drums, bass, vocals, piano, ac_guitar, e_guitar, wind, pitched_perc, keys, sitar, sfx, strings"
+    },
+    {
+      "id": "deformer-internal-benchmark",
+      "doc": "playbooks/meta-deformer/zh-TW.json",
+      "doc_quote": "7.88 dB",
+      "value": "DeFormer internal held-out All cSDR: 6.56 / 6.96 / 7.36 / 7.88 dB",
+      "url": "https://raw.githubusercontent.com/facebookresearch/DeFormer/main/README.md",
+      "quote": "all 6.56 6.96 7.36 7.88"
+    },
+    {
+      "id": "deformer-moisesdb-benchmark",
+      "doc": "playbooks/meta-deformer/zh-TW.json",
+      "doc_quote": "5.29 dB",
+      "value": "DeFormer MoisesDB 11-stem All cSDR: 4.40 / 4.62 / 4.93 / 5.29 dB",
+      "url": "https://raw.githubusercontent.com/facebookresearch/DeFormer/main/README.md",
+      "quote": "all 4.40 4.62 4.93 5.29"
+    },
+    {
+      "id": "deformer-pixi-platforms",
+      "doc": "playbooks/meta-deformer/zh-TW.json",
+      "doc_quote": "linux-64 與 osx-arm64",
+      "value": "DeFormer pixi.toml locks platforms to linux-64 and osx-arm64 only",
+      "url": "https://raw.githubusercontent.com/facebookresearch/DeFormer/main/pixi.toml",
+      "quote": "platforms = [\"linux-64\", \"osx-arm64\"]"
+    },
+    {
+      "id": "deformer-cudnn-workaround",
+      "doc": "playbooks/meta-deformer/zh-TW.json",
+      "doc_quote": "DEFORMER_DISABLE_CUDNN=1",
+      "value": "DeFormer README documents DEFORMER_DISABLE_CUDNN=1 for cuDNN mismatch NaN explosions",
+      "url": "https://raw.githubusercontent.com/facebookresearch/DeFormer/main/README.md",
+      "quote": "deformer_disable_cudnn=1"
+    },
+    {
+      "id": "deformer-m-segment-samples",
+      "doc": "playbooks/meta-deformer/zh-TW.json",
+      "doc_quote": "176400",
+      "value": "DeFormer-M uses 176400 segment_samples (4.0 s at 44.1 kHz) and 12 De-Mix layers",
+      "url": "https://raw.githubusercontent.com/facebookresearch/DeFormer/main/configs/model/deformer_m.yaml",
+      "quote": "segment_samples: 176400"
     }
   ]
 }
