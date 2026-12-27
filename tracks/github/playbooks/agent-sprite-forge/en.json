@@ -1,0 +1,345 @@
+{
+  "slug": "agent-sprite-forge",
+  "locale": "en",
+  "status": "published",
+  "badge": "GitHub Playbook 04",
+  "category_label": "AI Game Art Pipelines & Agent Skills",
+  "seo_title": "Agent Sprite Forge Guide: AI Sprite Pipeline | Purple Maple",
+  "title": "0x0funky/agent-sprite-forge v1.1.0 Deep Dive: Signal-Color Motion, Voxel 32-View Props & Safe Keying",
+  "short_title": "Agent Sprite Forge Pipeline Guide",
+  "description": "Deep dive into agent-sprite-forge v1.1.0: 5-skill architecture, signal-color motion, 32-angle voxel props, 0.5% despill guard & Windows sandbox test.",
+  "summary": "Agent Sprite Forge (0x0funky/agent-sprite-forge, v1.1.0, MIT license) is not another prompt collection for pretty illustrations. It separates AI drawing from deterministic Python QA to build game-ready 2D sprites, animations, and props. This playbook dissects its 5-skill architecture, signal-color image-only motion, voxel-backed 32-view breakable props with normal maps, the 0.5% interior despill guard, and real Windows 11 sandbox results.",
+  "aeo_capsule": "Agent Sprite Forge v1.1.0 pairs AI drawing with deterministic Python QA for signal-color sprite motion, 32-view voxel props, and 0.5% safe keying (MIT).",
+  "date_published": "2026-12-27",
+  "date_modified": "2026-12-27",
+  "reading_minutes": 11,
+  "audience": "Indie game developers bringing AI art into 2D engines, creators using Antigravity / Claude Code / Codex, and engineering teams evaluating agent-skill sandboxing and output licensing",
+  "quiz_intro": "Test your grasp of signal-color limb restoration, 1536×1024 grid cell measurements, the 0.5% interior despill threshold, Blender requirements, and MIT licensing boundaries.",
+  "section_headings": {
+    "diagram": "Agent Sprite Forge v1.1.0 Four-Stage Pipeline Architecture",
+    "comparison": "Comparing Four 2D Game Art Production Pipelines",
+    "roadmap": "Four-Stage Safe Sandbox-to-Project Rollout",
+    "pitfalls": "Four Pitfalls Found in Windows Sandbox & Upstream Docs",
+    "quiz": "Interactive Scenario Check",
+    "faq": "Frequently Asked Questions"
+  },
+  "nav_labels": {
+    "takeaways": "Key Points",
+    "diagram": "Architecture",
+    "matrix": "Comparison",
+    "roadmap": "Rollout",
+    "pitfalls": "Pitfalls",
+    "quiz": "Self-Check",
+    "faq": "FAQ"
+  },
+  "keywords": [
+    "agent-sprite-forge",
+    "0x0funky/agent-sprite-forge",
+    "AI game art",
+    "sprite sheet pipeline",
+    "pixel art",
+    "Antigravity CLI",
+    "Godot 4",
+    "chroma keying",
+    "agent skills"
+  ],
+  "takeaways": [
+    "Clean separation of concerns: AI handles master stills, key poses, and orthographic skins, while deterministic Python scripts own keying, head-box scaling, loop selection, voxel normals, and engine packaging.",
+    "v1.1.0 painted_motion.py dyes ambiguous limbs with 7 high-chroma signal colors, restores them (plus shading drift) in OKLab space, and locks 1536×1024 sheets to CELLS = (8, 4).",
+    "solid_forms.py projects a single AI-painted orthographic sheet onto minimal voxel solids, derives smooth Gaussian-gradient normals for 32 angles plus breakable shards, and applies a 1 px outline after rotation.",
+    "forge_matte.py guards against eating character colors via KEY_MATERIAL_SHARE_MAX = 0.005: once >0.5% of subject pixels resemble the key color, interior despill shuts off automatically.",
+    "Always isolate ASF in a sandbox or per-project --dest folder rather than global skills directories, and remember MIT covers the code only—not third-party AI image/video outputs."
+  ],
+  "sections": [
+    {
+      "id": "why-ai-sprites-break",
+      "heading": "1. Why Raw AI Art Breaks in 2D Games: 5 Skills & Media Routing",
+      "paragraphs": [
+        "Anyone trying to put raw AI images straight into a 2D game hits five stubborn walls: dirty key fringes, body height jumping across frames, sliding feet, soft anti-aliased edges on pixel sprites, and mismatched limb or weapon lengths. Prompt tweaking rarely solves these because image models are not geometric layout engines.",
+        "0x0funky/agent-sprite-forge (v1.1.0, MIT) solves this by splitting creative drawing from deterministic QA across 5 collaborating skills: generate2dsprite (master stills, pixel finish, v1.1 motion and props), video2dsprite (image-to-video action sets), generate2dmap (maps, parallax, and HD-2D playable HTML pages), generate2dmedia (unified routing and spend ledger), and codeart2d (code-drawn fallback when no media route exists).",
+        "Every generated image or clip flows through generate2dmedia/scripts/route_media.py and writes an entry to .forge/ledger.jsonl with estimated cost, job ID, and artifact SHA-256. Routing walks three strict tiers: configured paid API keys first (OpenAI, Google Gemini, xAI, BytePlus ModelArk, fal.ai); then local signed-in CLI subscriptions (Codex, Antigravity, then xAI CLI for images; xAI ACP for video); and finally codeart2d only as a last resort."
+      ],
+      "bullets": [
+        "Approve one Master Still per actor first: identity and proportions live in master.json as the single source of truth for downstream actions.",
+        "Numeric QA never replaces visual inspection: scripts catch scale drift, sliding feet, and duplicate colors, but humans or agents must still inspect grips and faces zoomed in.",
+        "Antigravity CLI (agy) is supported natively both as a local image route (antigravity-cli) and as the orchestrating agent.",
+        "Built-in spend caps (--budget-usd, --max-calls, FORGE_SESSION_IMAGES) keep batch runs bounded."
+      ]
+    },
+    {
+      "id": "signal-color-painted-motion",
+      "heading": "2. v1.1.0 Signal-Color Painted Motion: Key Poses Without Video",
+      "paragraphs": [
+        "Traditional video-to-sprite pipelines shine for fluid loops, but fast melee swings and quadruped gaits frequently smear weapons or swap near and far legs. v1.1.0 introduces painted_motion.py: classic key-drawings-first animation performed directly by an image model, producing 6 key poses and in-betweens with zero video route required.",
+        "To keep hands and legs from swapping across poses, the script maintains SIGNALS—seven distinct high-chroma colors (cyan, pink, red, blue, violet, yellow, lime)—and temporarily dyes ambiguous parts using the colors farthest from the sprite's palette. Because painters systematically drift tinted shadows (shading pink toward crimson, yellow toward brown, violet toward magenta), the SHADED lookup table and OKLab hue matching restore both dyed pixels and nearby dark outlines cleanly.",
+        "A second breakthrough is head-box scale locking (measure). Scaling by full-body bounding box distorts crouches and overhead sword swings. Instead, painted_motion.py searches for a rigid reference patch (usually the head or face) across 0.6× to 2.05× scale and ±28° rotation, then snaps the entire freehand drawing back to exact sprite pixel dimensions."
+      ],
+      "bullets": [
+        "Ideal for heavy weapon swings and four-legged creatures where limbs repeatedly cross the torso.",
+        "December sheet benchmarks on 1536×1024 canvases show divisors matter: 4 px squares held on 81 of 110 sheets and 8 px on 8 of 10, while 5 px managed only 6 of 24 and 7 px hit 0 of 2.",
+        "The check subcommand flags oversized rows and individual frames by percentage so you only repaint single bad drawings.",
+        "Output uses the same clips.json schema as video2dsprite, feeding directly into Godot, Aseprite, or web players."
+      ],
+      "callout_title": "Reusable Takeaway: Give Image Models Divisible Grids & Rigid Anchors",
+      "callout_body": "Even without installing ASF, you can borrow two rules immediately: request 1536×1024 sheets on 4×4 or 8×8 squares, and rescale multi-frame poses using head height rather than full-body bounding boxes."
+    },
+    {
+      "id": "voxel-turning-and-matte-audit",
+      "heading": "3. Voxel 32-View Breakable Props, 0.5% Despill Guard & Audit Script",
+      "paragraphs": [
+        "Ask an image model to paint a cart or stone lantern from 8 angles separately and every view drifts. solid_forms.py flips the workflow: the agent assembles 15–30 plain voxel solids (box, rod, ball, prism, turned, plus boolean cut), the image model paints clean, outline-free orthographic views once (front, right, top), and the script projects each painted pixel back onto the surface voxel whose normal faces that view most directly. Hidden seams inherit color from same-part neighbors via distance transform.",
+        "Smooth normals are derived from a Gaussian-filtered occupancy field (form_normals), generating 32-angle sprites, Normal Maps for dynamic 2D lighting, and part-grouped breakable shards (pieces). Crucially, the 1 px dark outline (outlined) is added only after each angle is rendered, eliminating jagged rotated outlines.",
+        "For keying and registration, shared/forge_matte.py and register_clip.py enforce two production guards. First, KEY_MATERIAL_SHARE_MAX = 0.005 automatically disables interior despill whenever more than 0.5% of subject pixels resemble the key color, complemented by --protect-color for critical hues. Second, register_frame records the exact input scale and anchor offset prior to video generation and applies its exact inverse afterward, removing 2–5% body-scale pumping."
+      ],
+      "bullets": [
+        "For characters wearing pink, magenta, or crimson (cat ears, red eyes, scarves), avoid the default magenta key—switch to green screen or pass --protect-color.",
+        "Voxel grids cap at 220 dots per side; size props against your hero's sprite height rather than arbitrary canvas space.",
+        "Run the read-only Python audit script below against any local checkout to inspect its 5 skills, grid constants, signal colors, and scipy dependency with zero API cost."
+      ],
+      "code_title": "Read-Only Audit of agent-sprite-forge v1.1.0 Constants & Dependencies (Python 3.10+)",
+      "code_snippet": "from pathlib import Path\nimport re\n\nroot = Path(\"agent-sprite-forge\")\nskills = sorted(p.name for p in (root / \"skills\").iterdir() if p.is_dir())\npm = (root / \"skills/generate2dsprite/scripts/painted_motion.py\").read_text(encoding=\"utf-8\")\nsf = (root / \"skills/generate2dsprite/scripts/solid_forms.py\").read_text(encoding=\"utf-8\")\nfm = (root / \"shared/forge_matte.py\").read_text(encoding=\"utf-8\")\n\ncells_pm = re.search(r\"^CELLS\\s*=\\s*\\([^)]+\\)\", pm, re.M).group(0)\ncells_sf = re.search(r\"^CELLS\\s*=\\s*\\([^)]+\\)\", sf, re.M).group(0)\nkey_max = re.search(r\"^KEY_MATERIAL_SHARE_MAX\\s*=\\s*[0-9.]+\", fm, re.M).group(0)\nsig_block = \"\\n\".join(pm.splitlines()[113:120])\nsig_names = re.findall(r'\"([a-z]+)\":\\s*\\(\\(', sig_block)\n\nprint(f\"Skills ({len(skills)}): {', '.join(skills)}\")\nprint(f\"painted_motion.py -> {cells_pm} | SIGNALS ({len(sig_names)}): {', '.join(sig_names)}\")\nprint(f\"solid_forms.py    -> {cells_sf} | imports scipy: {'from scipy' in sf}\")\nprint(f\"forge_matte.py    -> {key_max}\")",
+      "code_output": "Skills (5): codeart2d, generate2dmap, generate2dmedia, generate2dsprite, video2dsprite\npainted_motion.py -> CELLS = (8, 4) | SIGNALS (7): cyan, pink, red, blue, violet, yellow, lime\nsolid_forms.py    -> CELLS = (8, 7, 6, 5, 4) | imports scipy: True\nforge_matte.py    -> KEY_MATERIAL_SHARE_MAX = 0.005"
+    },
+    {
+      "id": "windows-sandbox-and-agent-benchmarks",
+      "heading": "4. Windows 11 Zero-Cost Sandbox Test & 3-Agent Benchmark",
+      "paragraphs": [
+        "Upstream development targets Windows 11, so we ran a zero-cost sandbox audit on Windows 11 with no API keys. forge_doctor.py reported 0 FAIL, 3 WARN, and 8 MISSING, detected local Antigravity CLI 1.5.24 for image generation and edits, auto-discovered Blender 5.3.1 with OPTIX via hd2d_stage.py blender, and passed real VP9 alpha and libx264 round-trip checks inside video2dsprite.py doctor.",
+        "Our live test uncovered one real gap: forge_doctor.py lists missing scipy only as WARN (citing a numpy fallback in forge_core), yet running solid_forms.py show on a sample stone lantern exited immediately with code 1 (missing Python module(s): scipy) because voxel normals and distance filling call scipy.ndimage directly.",
+        "For actual painting runs, docs/validation-2026-12-27.md compares three agent setups on the exact same two-handed robot hammer strike: Claude Opus 5.6 steering Codex CLI took 64 minutes for 17 frames (10 images, most time spent repairing); Codex CLI alone (GPT-6.3 Astra) took 8 minutes for 10 clean frames (4 images); and Antigravity CLI alone (Nano Banana 3) produced 8 frames (2 images) in 23 minutes before hitting its image quota for about 41 hours."
+      ],
+      "bullets": [
+        "Engine export verification scope: 5 sets (149 drawings in 20 clips) loaded headlessly in Godot 4.5.1 with correct counts, timings, and loops—none yet inspected inside a rendered Godot scene.",
+        "Unity, Aseprite, Phaser, PixiJS, and LDtk outputs are verified at parse level only; Tiled was additionally re-rendered without opening the GUI.",
+        "Playable HD-2D battles and depth-lit side-scrollers ship as 14–21 MB standalone HTML files; their lighting and wind rigs do not yet export to Godot or Unity."
+      ]
+    },
+    {
+      "id": "sandbox-adoption-and-licensing",
+      "heading": "5. Sandbox Isolation & Licensing Boundaries Before Production",
+      "paragraphs": [
+        "With 5 full skills, long reference manuals, and over 1,000 files, installing ASF globally clutters every unrelated coding or writing session with heavy game-art instructions and risks accidental skill triggers. Keeping it in a sandbox folder first lets you audit behavior, check quotas, and extract patterns with zero collateral bloat.",
+        "When you do want full tooling on one game repository, install project-locally via --dest <project>/.agents/skills (the global Antigravity command documented in README.md is python tools/install_skills.py --apply --host agents, which you can scope down with --dest). Keep .forge/ledger.jsonl and raw test sheets out of your main game branch.",
+        "Finally, split licensing review in two: the repository's scripts and docs are MIT-licensed for free commercial modification, but generated images and videos fall strictly under each model provider's terms (and Gemini API outputs carry SynthID watermarks). Use original characters and retain provider records for commercial releases."
+      ],
+      "bullets": [
+        "On Antigravity-only setups without API keys, pack 4–6 frames into one sprite sheet rather than firing separate image calls to stay well inside quota limits.",
+        "If you only want 32-angle props from solid_forms.py, spin up an isolated venv with numpy, Pillow, and scipy and invoke the script offline.",
+        "Always review zoomed-in hands, grips, and weapon lengths manually before shipping final atlases."
+      ],
+      "callout_title": "License Boundary: MIT Covers the Code, Not AI Outputs",
+      "callout_body": "Before shipping commercial assets, separate the MIT-licensed pipeline scripts from model-provider output terms, keep .forge/ledger.jsonl receipts, and avoid prompting third-party copyrighted characters."
+    }
+  ],
+  "diagram_caption": "Figure 1: Agent Sprite Forge v1.1.0 four-stage dataflow—master stills and voxel solids route through APIs or local CLIs into deterministic Python QA (OKLab signal-color restoration, voxel normal projection, 0.5% despill guard) and export to Godot, Aseprite, or standalone HTML.",
+  "diagram_svg": "<svg viewBox=\"0 0 760 310\" role=\"img\" aria-label=\"Agent Sprite Forge v1.1.0 four-stage architecture: master stills or voxel forms route through API or local CLIs, pass through deterministic Python QA for OKLab signal-color cleanup, voxel normals, and 0.5% despill guarding, and export to Godot, Aseprite, or HTML\"><rect x=\"0\" y=\"0\" width=\"760\" height=\"310\" rx=\"8\" fill=\"#f6f4ef\" stroke=\"#dcd5c7\" stroke-width=\"1.5\"/><text x=\"24\" y=\"30\" font-size=\"15\" font-weight=\"700\" fill=\"#1c1917\">0x0funky/agent-sprite-forge v1.1.0: AI Drawing + Deterministic QA</text><text x=\"24\" y=\"49\" font-size=\"11\" fill=\"#57534e\">5 Agent Skills | Signal-Color Motion | 32-View Voxel Props | KEY_MATERIAL_SHARE_MAX = 0.005 | MIT</text><g font-family=\"sans-serif\"><rect x=\"24\" y=\"70\" width=\"160\" height=\"126\" rx=\"6\" fill=\"#ffffff\" stroke=\"#146c35\" stroke-width=\"1.5\"/><text x=\"35\" y=\"92\" font-size=\"11\" font-weight=\"700\" fill=\"#146c35\">01 Canonical Inputs</text><text x=\"35\" y=\"112\" font-size=\"12\" font-weight=\"700\" fill=\"#1c1917\">Still / Voxel Form</text><text x=\"35\" y=\"132\" font-size=\"10.5\" fill=\"#57534e\">Approved master still</text><text x=\"35\" y=\"150\" font-size=\"10.5\" fill=\"#57534e\">Head-box measure lock</text><text x=\"35\" y=\"168\" font-size=\"10.5\" fill=\"#57534e\">15-30 solid primitives</text><text x=\"35\" y=\"184\" font-size=\"10\" font-weight=\"700\" fill=\"#166534\">Single-source JSON</text><line x1=\"184\" y1=\"133\" x2=\"198\" y2=\"133\" stroke=\"#146c35\" stroke-width=\"2\"/><polygon points=\"196,128 204,133 196,138\" fill=\"#146c35\"/><rect x=\"204\" y=\"70\" width=\"176\" height=\"126\" rx=\"6\" fill=\"#eef8f1\" stroke=\"#146c35\" stroke-width=\"2\"/><text x=\"215\" y=\"92\" font-size=\"11\" font-weight=\"700\" fill=\"#146c35\">02 Media Router</text><text x=\"215\" y=\"112\" font-size=\"12\" font-weight=\"700\" fill=\"#1c1917\">route_media.py</text><text x=\"215\" y=\"132\" font-size=\"10.5\" fill=\"#57534e\">1. API: OpenAI / Gemini</text><text x=\"215\" y=\"150\" font-size=\"10.5\" fill=\"#57534e\">   xAI / BytePlus / fal.ai</text><text x=\"215\" y=\"168\" font-size=\"10.5\" fill=\"#57534e\">2. CLI: Codex / agy / xAI</text><text x=\"215\" y=\"184\" font-size=\"10\" font-weight=\"700\" fill=\"#166534\">3. Fallback: codeart2d</text><line x1=\"380\" y1=\"133\" x2=\"394\" y2=\"133\" stroke=\"#146c35\" stroke-width=\"2\"/><polygon points=\"392,128 400,133 392,138\" fill=\"#146c35\"/><rect x=\"400\" y=\"70\" width=\"184\" height=\"126\" rx=\"6\" fill=\"#ffffff\" stroke=\"#146c35\" stroke-width=\"1.5\"/><text x=\"411\" y=\"92\" font-size=\"11\" font-weight=\"700\" fill=\"#146c35\">03 Deterministic Python</text><text x=\"411\" y=\"112\" font-size=\"12\" font-weight=\"700\" fill=\"#1c1917\">Restore &amp; Matte QA</text><text x=\"411\" y=\"132\" font-size=\"10.5\" fill=\"#57534e\">OKLab undo 7 signal hues</text><text x=\"411\" y=\"150\" font-size=\"10.5\" fill=\"#57534e\">Voxel skin &amp; normal map</text><text x=\"411\" y=\"168\" font-size=\"10.5\" fill=\"#57534e\">Inverse-transform align</text><text x=\"411\" y=\"184\" font-size=\"10\" font-weight=\"700\" fill=\"#166534\">0.5% despill auto-guard</text><line x1=\"584\" y1=\"133\" x2=\"598\" y2=\"133\" stroke=\"#146c35\" stroke-width=\"2\"/><polygon points=\"596,128 604,133 596,138\" fill=\"#146c35\"/><rect x=\"604\" y=\"70\" width=\"132\" height=\"126\" rx=\"6\" fill=\"#fef3c7\" stroke=\"#b45309\" stroke-width=\"1.5\"/><text x=\"615\" y=\"92\" font-size=\"11\" font-weight=\"700\" fill=\"#92400e\">04 Engine Export</text><text x=\"615\" y=\"112\" font-size=\"12\" font-weight=\"700\" fill=\"#1c1917\">Packed Delivery</text><text x=\"615\" y=\"132\" font-size=\"10.5\" fill=\"#57534e\">Sprite Sheet PNG</text><text x=\"615\" y=\"150\" font-size=\"10.5\" fill=\"#57534e\">VP9 Alpha WebM</text><text x=\"615\" y=\"168\" font-size=\"10.5\" fill=\"#57534e\">Godot / Aseprite</text><text x=\"615\" y=\"184\" font-size=\"10\" font-weight=\"700\" fill=\"#92400e\">Normal Map + HTML</text><rect x=\"24\" y=\"216\" width=\"712\" height=\"72\" rx=\"6\" fill=\"#fff7ed\" stroke=\"#c2410c\" stroke-width=\"1.2\"/><text x=\"38\" y=\"238\" font-size=\"11.5\" font-weight=\"700\" fill=\"#9a3412\">Verified Guardrails (Windows Sandbox &amp; Upstream Validation)</text><text x=\"38\" y=\"258\" font-size=\"10.5\" fill=\"#431407\">• 1536×1024 canvases lock CELLS = (8, 4): 4 px kept 81/110, 5 px kept 6/24, 7 px kept 0/2</text><text x=\"38\" y=\"275\" font-size=\"10.5\" fill=\"#431407\">• solid_forms.py requires scipy (doctor only warns); every call logs to .forge/ledger.jsonl</text></g></svg>",
+  "comparison_table": {
+    "caption": "Table 1: Comparing Agent Sprite Forge v1.1.0 Against Other 2D Game Art Workflows",
+    "headers": [
+      "Dimension",
+      "ASF Signal-Color Motion (v1.1.0)",
+      "ASF Video Pipeline (video2dsprite)",
+      "Commercial Sprite SaaS",
+      "Hand-Drawn / Aseprite"
+    ],
+    "rows": [
+      [
+        "Limb & weapon consistency",
+        "High (7-hue dyeing + rigid head-box lock)",
+        "Medium (fast swings smear; retakes needed)",
+        "Medium (depends on character lock tier)",
+        "Very high (full artist control)"
+      ],
+      [
+        "Dependencies & cost",
+        "Image route only (no video or Blender)",
+        "Needs video route (xAI/BytePlus/fal.ai API or local CLI)",
+        "Monthly subscription or credit packs",
+        "Zero API cost; highest labor time"
+      ],
+      [
+        "Multi-angle & lighting",
+        "32 views + Normal Map via solid_forms.py",
+        "Flat action clips + alpha WebM",
+        "Usually 4 or 8 flat directions",
+        "Manual redraw or hand-painted normals"
+      ],
+      [
+        "Control & licensing",
+        "MIT code, local audit; provider output terms",
+        "MIT code; video provider terms apply",
+        "Closed pipeline with platform limits",
+        "Full IP ownership, zero third-party risk"
+      ]
+    ]
+  },
+  "roadmap_table": {
+    "caption": "Table 2: Four-Stage Zero-Pollution Adoption Roadmap",
+    "headers": [
+      "Stage",
+      "Action",
+      "Est. Time",
+      "Exit Criteria"
+    ],
+    "rows": [
+      [
+        "Stage 1: Sandbox Audit",
+        "Shallow-clone into a separate folder; run forge_doctor.py and route_media.py resolve",
+        "5 min",
+        "Know exact Python, scipy, FFmpeg, Blender, and CLI/API route status (zero quota)"
+      ],
+      [
+        "Stage 2: Borrow Principles",
+        "Skip installation; reuse signal-color prompts, 4×4/8×8 grids, and head-box scaling",
+        "15 min",
+        "Existing character attack frames stop pumping; green screen preserves pink/red hues"
+      ],
+      [
+        "Stage 3: Project-Local Install",
+        "Create a venv with scipy and install with --dest into one game repo only",
+        "10 min",
+        "Global chats stay lean; solid_forms.py show outputs clean 8-view previews"
+      ],
+      [
+        "Stage 4: Engine Check",
+        "Export clips.json, Normal Maps, and PNG atlases; inspect zoomed frames manually",
+        "30–60 min",
+        "Loads cleanly in Godot/web with intact grips, weapons, and grounded feet"
+      ]
+    ]
+  },
+  "pitfalls": [
+    {
+      "title": "Pitfall 1: Treating forge_doctor's scipy WARN as harmless breaks solid_forms.py",
+      "symptom": "Doctor reports 0 FAIL and labels scipy as WARN (citing a numpy fallback), yet solid_forms.py show exits with code 1 immediately.",
+      "root_cause_and_fix": "Core utilities in forge_core do fall back to numpy, but v1.1.0 solid_forms.py directly requires scipy.ndimage for Gaussian normal smoothing and distance transforms. Install scipy inside an isolated venv using the exact Python interpreter reported by doctor."
+    },
+    {
+      "title": "Pitfall 2: Installing globally bloats unrelated sessions and risks wrong triggers",
+      "symptom": "Unrelated coding, writing, or database sessions start loading long game-art skill instructions at startup.",
+      "root_cause_and_fix": "The repo contains 5 skills and 1,000+ files. Use --dest <game-repo>/.agents/skills for project-only installation, or keep ASF in a sandbox and invoke individual scripts offline."
+    },
+    {
+      "title": "Pitfall 3: Default magenta key eats pink, crimson, or scarlet character details",
+      "symptom": "Cat ears, red eyes, scarves, or bright purple accents turn hollow or gray-green after keying.",
+      "root_cause_and_fix": "Magenta sits too close to pink and red. Regenerate on pure green screen when possible; otherwise verify KEY_MATERIAL_SHARE_MAX = 0.005 auto-protection fired and pass --protect-color for critical swatches."
+    },
+    {
+      "title": "Pitfall 4: Antigravity-only quota exhaustion and off-grid 5 px / 7 px requests",
+      "symptom": "Multi-sheet animation stops mid-way with quota exhausted for over a day, or returned pixel sheets misalign on slicing.",
+      "root_cause_and_fix": "Upstream's robot trial exhausted Antigravity (Nano Banana 3) image quota after 2 pictures for about 41 hours, and 1536×1024 grids failed on 5 px (6/24) and 7 px (0/2). Pack 4–6 poses per sheet and stick strictly to CELLS = (8, 4)."
+    }
+  ],
+  "quiz": [
+    {
+      "question": "Why does painted_motion.py in v1.1.0 temporarily dye left/right arms or legs with high-chroma signal colors and maintain a SHADED table?",
+      "options": [
+        "To ship final neon rainbow costumes in the game",
+        "To prevent the image model from swapping ambiguous limbs and undo predictable shading drift cleanly in OKLab space",
+        "To shrink PNG file sizes for faster web delivery"
+      ],
+      "answer_index": 1,
+      "explanation": "Signal dyes exist strictly during painting and checking so limbs stay separable; OKLab matching plus SHADED mappings restore original colors afterward."
+    },
+    {
+      "question": "Based on December 1536×1024 sheet benchmarks, which two square cell sizes should you request from an image model?",
+      "options": [
+        "5 px and 7 px squares because primes resist compression",
+        "4 px and 8 px squares because they divide 1536×1024 evenly and stay locked",
+        "Any random size followed by bilinear upscaling"
+      ],
+      "answer_index": 1,
+      "explanation": "Upstream recorded 81 of 110 sheets keeping 4 px and 8 of 10 keeping 8 px, versus 6/24 for 5 px and 0/2 for 7 px, so painted_motion.py locks CELLS = (8, 4)."
+    },
+    {
+      "question": "What does forge_matte.py do when more than 0.5% (KEY_MATERIAL_SHARE_MAX = 0.005) of subject pixels share the key color?",
+      "options": [
+        "It deletes the source video immediately",
+        "It automatically disables interior despill and restricts cleanup to edges to avoid erasing character colors",
+        "It converts the entire sprite to grayscale"
+      ],
+      "answer_index": 1,
+      "explanation": "The 0.5% threshold protects key-adjacent clothing or accents inside the silhouette; pairing green screen with --protect-color remains the safest baseline."
+    },
+    {
+      "question": "When is Blender 4.2+ actually required in Agent Sprite Forge v1.1.0?",
+      "options": [
+        "For every single command including basic 2D character sprites",
+        "Only for depth-lit HD-2D battles and side-scrolling levels—not for painted_motion.py or top-down living maps",
+        "Only for editing character audio files"
+      ],
+      "answer_index": 1,
+      "explanation": "Painted moves, voxel props, and top-down maps run on Python plus an image route; Blender 4.2+ is solely for baking 3D stage lighting on HD-2D and side-view scenes."
+    },
+    {
+      "question": "Which statement accurately reflects Agent Sprite Forge's licensing for commercial games?",
+      "options": [
+        "Because the repo is MIT, all generated artwork automatically inherits MIT commercial clearance",
+        "MIT covers the repo's code and docs only; generated images and videos follow each provider's terms and must stay original IP",
+        "Local CLI routes remove all provider usage terms"
+      ],
+      "answer_index": 1,
+      "explanation": "README.md explicitly separates the MIT pipeline code from model-provider output terms, noting Gemini API images also include SynthID watermarks."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Can I test Agent Sprite Forge without a dedicated GPU or paid API keys?",
+      "answer": "Yes. Generation runs through APIs or signed-in CLIs (Codex, Antigravity, xAI CLI). Environment checks, matte/alignment scripts, and offline QA consume zero generation quota."
+    },
+    {
+      "question": "Do solid_forms.py 32-angle props and Normal Maps work straight inside Godot 4?",
+      "answer": "Outputs include PNG atlases, Normal Maps, and clips.json; upstream loaded 5 sets (149 drawings in 20 clips) headlessly in Godot 4.5.1. Rendered normal-map lighting in Godot/Unity has not yet been visually verified upstream, so test light direction on one prop first."
+    },
+    {
+      "question": "What is the best strategy if I only have Antigravity CLI?",
+      "answer": "Antigravity handles images and reference edits (no video) and hit a ~41-hour image quota after 2 pictures in upstream's solo robot trial. Batch 4–6 poses onto a single sprite sheet per call, or borrow the rigid head-box, signal-color, and green-screen despill rules in your own pipeline."
+    },
+    {
+      "question": "How do I save a character with pink ears or red eyes already rendered on magenta?",
+      "answer": "Re-rendering on green screen gives the cleanest edge. Otherwise pass --protect-color for critical pink/red hues and inspect the matte report to ensure KEY_MATERIAL_SHARE_MAX = 0.005 kept interior despill disabled."
+    },
+    {
+      "question": "Does v1.1.0 export full playable Godot or Unity projects directly?",
+      "answer": "No. Sprites, clips, and top-down map data export to Godot, Tiled, or LDtk, whereas the v1.0 HD-2D battles and depth-lit side-scrollers output 14–21 MB standalone HTML files whose dynamic lighting and wind are not yet exported to game engines."
+    }
+  ],
+  "further_reading": [
+    {
+      "title": "0x0funky/agent-sprite-forge GitHub Repository (MIT)",
+      "url": "https://github.com/0x0funky/agent-sprite-forge",
+      "note": "Browse all 5 skills, docs, and shared deterministic Python modules"
+    },
+    {
+      "title": "Agent Sprite Forge v1.1.0 Release Notes",
+      "url": "https://github.com/0x0funky/agent-sprite-forge/releases/tag/v1.1.0",
+      "note": "See signal-color painted moves, 32-view breakable props, and 8-direction sprites"
+    },
+    {
+      "title": "Upstream Validation Record (validation-2026-12-27.md)",
+      "url": "https://github.com/0x0funky/agent-sprite-forge/blob/main/docs/validation-2026-12-27.md",
+      "note": "Inspect 1536×1024 grid cell success rates and 3-agent robot benchmark logs"
+    },
+    {
+      "title": "Back to GitHub AI Playbooks Hub (/learn/en/github/)",
+      "url": "https://ai-purplemaple.com/learn/en/github/",
+      "note": "Explore more open-source deep dives and AI agent workflows"
+    },
+    {
+      "title": "GitHub AI Workbench Playbook: Safe Audits, Sandboxes & PRs",
+      "url": "https://ai-purplemaple.com/learn/en/github/ai-agent-playbook.html",
+      "note": "Use repeatable sandbox and read-only audit patterns for any new repo"
+    }
+  ],
+  "software_tool": {
+    "name": "0x0funky/agent-sprite-forge",
+    "description": "Open-source (MIT) 2D game art and playable prototype agent-skill suite v1.1.0 covering signal-color motion, 32-view voxel props, safe keying, and Godot/Aseprite/HTML export.",
+    "code_repository": "https://github.com/0x0funky/agent-sprite-forge",
+    "programming_language": "Python / JavaScript (Agent Skills)",
+    "license_url": "https://opensource.org/licenses/MIT",
+    "version": "1.1.0",
+    "install_command": "git clone --depth 1 https://github.com/0x0funky/agent-sprite-forge.git && python tools/install_skills.py --apply --dest .agents/skills",
+    "heading": "Target Repo: 0x0funky/agent-sprite-forge v1.1.0 (MIT)",
+    "cta_label": "Inspect Agent Sprite Forge Source on GitHub ↗"
+  }
+}

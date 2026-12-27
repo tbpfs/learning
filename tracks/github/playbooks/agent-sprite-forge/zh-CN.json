@@ -1,0 +1,345 @@
+{
+  "slug": "agent-sprite-forge",
+  "locale": "zh-CN",
+  "status": "published",
+  "badge": "GitHub 实战手册 04",
+  "category_label": "AI 游戏美术管线与多代理 Skill 架构",
+  "seo_title": "Agent Sprite Forge 实战：AI 游戏精灵图管线｜紫枫",
+  "title": "0x0funky/agent-sprite-forge v1.1.0 深度实战解析：信号色纯图动作、体素 32 面道具与抗溢色抠图",
+  "short_title": "Agent Sprite Forge 精灵图管线解析",
+  "description": "深度拆解 agent-sprite-forge v1.1.0：五大 Skill 分工、信号色动作与头部量尺、32 面体素法线道具、0.5% 自动去溢色与 Windows 沙盒实测。",
+  "summary": "Agent Sprite Forge（0x0funky/agent-sprite-forge，v1.1.0，MIT 协议）不是又一个「生成一张好看插画」的提示词包，而是把 AI 绘制与确定性 Python 品控拆开运作的 2D 游戏美术管线。本文拆解其五大 Skill 架构、信号色纯图生成动作、一图投影 32 面可破坏体素道具、0.5% 抗溢色抠图与逆变换对齐，并附上 Windows 11 沙盒零成本实测数据与项目级无侵入导入策略。",
+  "aeo_capsule": "Agent Sprite Forge v1.1.0 以「AI 绘制＋Python 确定性品控」串联信号色动作、体素 32 面道具与 0.5% 抗溢色抠图，采用 MIT 协议。",
+  "date_published": "2026-12-27",
+  "date_modified": "2026-12-27",
+  "reading_minutes": 11,
+  "audience": "想把 AI 美术真正放进 2D 游戏引擎的独立游戏开发者、使用 Antigravity／Claude Code／Codex 的创作者，以及需要评估多代理 Skill 隔离策略与素材授权风险的技术团队",
+  "quiz_intro": "以下五道情境题检验你对信号色暂染还原、1536×1024 画布方块实测、0.5% 自动去溢色阈值、Blender 依赖边界与 MIT 授权范围的理解。",
+  "section_headings": {
+    "diagram": "Agent Sprite Forge v1.1.0 四阶段精灵图管线架构图",
+    "comparison": "四种 2D 游戏角色／道具美术产线实战对照表",
+    "roadmap": "沙盒体检到单项目隔离导入的四阶段路线",
+    "pitfalls": "Windows 沙盒实测与官方文档抓出的四大陷阱",
+    "quiz": "互动情境自测（即时核验实战判断）",
+    "faq": "常见问题（FAQ）"
+  },
+  "nav_labels": {
+    "takeaways": "核心重点",
+    "diagram": "架构图解",
+    "matrix": "产线对照",
+    "roadmap": "导入路线",
+    "pitfalls": "避坑清单",
+    "quiz": "互动自测",
+    "faq": "常见 FAQ"
+  },
+  "keywords": [
+    "agent-sprite-forge",
+    "0x0funky/agent-sprite-forge",
+    "AI 游戏美术",
+    "Sprite Sheet",
+    "像素艺术",
+    "Antigravity CLI",
+    "Godot 4",
+    "抠图对齐",
+    "Agent Skills"
+  ],
+  "takeaways": [
+    "核心分工明确：AI 只负责定妆图、关键帧与三视图材质，所有抠图、头部量尺缩放、循环检测、体素法线与打包全交给确定性 Python 脚本。",
+    "v1.1.0 信号色纯图动作（painted_motion.py）以 7 组高彩度暂染区分左右手与四肢，再经 OKLab 色彩空间还原并以 1536×1024 画布的 CELLS = (8, 4) 方块锁定像素格。",
+    "solid_forms.py 通过极简体素积木搭配一次正交三视图贴皮，自动计算平滑法线并输出 32 角度、Normal Map 与可爆碎片，最后才补 1 像素深色描边避免旋转锯齿。",
+    "forge_matte.py 以 KEY_MATERIAL_SHARE_MAX = 0.005 控制自动内部去溢色：角色本体只要含有超过 0.5% 键色相近像素，就改为只做边缘去溢色并可加 --protect-color。",
+    "实务务必采用沙盒或单项目 --dest 隔离安装，切勿直接灌进全局技能文件夹；同时注意 MIT 协议仅涵盖代码，AI 生成图像仍受各供应商商务条款约束。"
+  ],
+  "sections": [
+    {
+      "id": "why-ai-sprites-break",
+      "heading": "一、为何 AI 画的图不能直接进游戏？五大 Skill 与路由设计",
+      "paragraphs": [
+        "多数开发者用 AI 画 2D 游戏角色时，很快会撞上五道实战高墙：背景去不干净留下粉红或绿色残边、每一张动作的角色身高忽大忽小、脚底在地面左右滑动、像素边缘糊成半透明渐变，以及相邻帧的手脚或武器长度对不上。这些问题靠不断改写提示词几乎无解，因为生图模型本来就不是几何排版引擎。",
+        "0x0funky/agent-sprite-forge（v1.1.0，MIT 协议）的解法是「把创意与品控切开」：整套项目拆成 5 个协作 Skill，分别负责角色静态与像素定稿（generate2dsprite）、图生视频动作化（video2dsprite）、地图与 HD-2D 可玩网页（generate2dmap）、统一媒体路由与记账（generate2dmedia），以及完全无生图通道时的纯代码后备（codeart2d）。",
+        "所有外部生成请求都统一经过 generate2dmedia/scripts/route_media.py，并把每笔估算费用、任务编号与文件哈希写入项目下的 .forge/ledger.jsonl。路由顺序固定为三层：先读取已配置的付费 API 密钥（OpenAI、Google Gemini、xAI、BytePlus ModelArk、fal.ai）；若无密钥或额度拒收，才自动回退到本地已登录的 CLI 订阅额度（生图依次试 Codex CLI、Antigravity CLI、xAI CLI；视频走 xAI ACP）；只有完全没有任何可用路线时，才会启用最后兜底 codeart2d。"
+      ],
+      "bullets": [
+        "先核准一张定妆图（Master Still）：每个角色先产候选图定案，记录外形与比例，后续所有动作与三视图都以它为唯一真相源。",
+        "数值品控与人眼分工明确：脚本可量出尺寸漂移、脚滑与多余色块，但「手有没有握紧武器」「脸有没有画崩」仍必须放大逐帧人工或代理检视。",
+        "Antigravity CLI（agy）已列入官方支持：既能当作本地生图路由（antigravity-cli），也能在项目目录加载 Skills 直接执行整套流程。",
+        "花费护栏内置于账本：可搭配 --budget-usd、--max-calls 或 FORGE_SESSION_IMAGES 设置单次上限，防止循环失控。"
+      ]
+    },
+    {
+      "id": "signal-color-painted-motion",
+      "heading": "二、v1.1.0 信号色纯图动作：不用视频也能稳画攻击与跳跃",
+      "paragraphs": [
+        "过去做流畅攻击或跳跃动作必须依赖图生视频，但视频模型在快速挥剑或四足奔跑时经常出现残影、武器变形或前后腿互换。v1.1.0 新增的 painted_motion.py 改采传统动画「关键帧先行、补间随后」的思路，直接让生图模型一次画 6 张关键姿势，再补齐中间帧，完全不需要视频路由。",
+        "为了防止 AI 把左手与右手、或近端腿与远端腿画混，脚本设计了 SIGNALS 七组信号色（青、粉、红、蓝、紫、黄、莱姆绿），自动挑出与角色原本配色距离最远的颜色，暂时染在容易混淆的肢体或手套上。更关键的是，作者还整理了 SHADED 偏移对照表——实测发现绘图模型常把粉红阴影画偏深红、黄色阴影画偏棕色、紫色偏往洋红，因此还原时会用 OKLab 色彩空间连同阴影色与邻近深色描边一并退回角色原色。",
+        "另一个决定性的设计是「头部量尺」（measure）。AI 自由绘制多格动作时很容易把角色越画越高，若直接用全身外框缩放，蹲低或举剑的姿势就会被硬拉变形。painted_motion.py 改成要求用户在定妆图圈出「不会变形的区块」（通常是头部或脸部），在生成图上以 0.6 倍至 2.05 倍缩放与正负 28 度旋转搜索最佳匹配，把整张动作等比拉回精准像素格。"
+      ],
+      "bullets": [
+        "四足怪物或双手重武特别有效：当近端与远端肢体在画面上反复交错时，先各自上信号色再写死整条肢体描述，能大幅降低多手或换边错误。",
+        "1536×1024 画布实测显示像素方块必须能整除画布：要求 4 点方块（81/110，官方记录为 81 of 110）与 8 点方块（8/10）最稳；要求 5 点方块仅 6/24 达标、7 点方块则是 0/2。",
+        "若某一行或某一格被 AI 画大或画小，check 指令会直接标出偏移百分比，让你可以只重画单张问题图而不必整组作废。",
+        "最终产出的 clips.json 与既有视频管线格式完全一致，可直接进 Godot、Aseprite 或网页检视器播放。"
+      ],
+      "callout_title": "核心心法：别只叫 AI「画清楚一点」，给它整除的网格与量尺",
+      "callout_body": "就算你不安装整套 Agent Sprite Forge，也能直接借走两招：第一，要求多帧图时指定 1536×1024 画布搭配 4×4 或 8×8 的整数方块；第二，后处理缩放时一律量「头部高度」而不是全身外框，跳跃、蹲姿与高举武器才不会忽大忽小。"
+    },
+    {
+      "id": "voxel-turning-and-matte-audit",
+      "heading": "三、体素 32 面可破坏道具、0.5% 抗溢色抠图与只读审计脚本",
+      "paragraphs": [
+        "推车、水井、石灯笼或补给箱这类场景道具，如果请 AI 分开画 8 个角度，几乎每次木板数与屋顶弧度都对不起来。solid_forms.py 的做法极其聪明：先让代理用 15 到 30 个简单几何体（box、rod、ball、prism、turned 与挖空 cut）搭出体素粗形，再把无描边的正视、侧视、俯视平涂图交给 AI「贴皮一次」。程序会依照每个体素表面法线朝哪个视图最正，将画好的材质投影回表面，看不到的小缝隙则用距离变换从同零件邻居延伸填色。",
+        "接着，脚本对体素占据场做高斯平滑再计算梯度（form_normals），自动产出可供 2D 动态火把受光的法线贴图（Normal Map），并依零件分群切出可飞散的碎片（pieces）。外框深色描边（outlined）刻意留到每一个角度旋转渲染完毕后才统一补上 1 像素，彻底消除「先画边再旋转」会出现的锯齿杂点。",
+        "至于角色抠图与视频对齐，shared/forge_matte.py 与 register_clip.py 藏着两道很实用的工程防线：第一是 KEY_MATERIAL_SHARE_MAX = 0.005，系统会自动计算角色本体有多少像素与背景键色接近，只要超过 0.5%，就停用内部全域去溢色以免咬烂服装或红瞳，并支持 --protect-color 锁定角色关键色票；第二是「先记变换再逆还原」，送去图生视频前先记录定妆图缩放与锚点位置，回来后用同一组逆变换拉回基准格，消除 2% 到 5% 的身体呼吸缩放感。"
+      ],
+      "bullets": [
+        "对粉红、洋红或红色系角色（如猫耳、红瞳、红围巾），严禁盲用默认洋红幕，应改用纯绿幕或显式加上 --protect-color。",
+        "solid_forms.py 的体素尺寸上限为 220 格，超过就不再适合像素风且运算变慢；道具高度应以主角像素高度为基准比例换算。",
+        "下面这段只读 Python 审计脚本可直接扫描本地副本的五大 Skill、像素格常数、信号色清单与 scipy 依赖状态，完全不会修改任何文件或消耗额度。"
+      ],
+      "code_title": "只读审计 agent-sprite-forge v1.1.0 核心常数与依赖状态（Python 3.10+）",
+      "code_snippet": "from pathlib import Path\nimport re\n\nroot = Path(\"agent-sprite-forge\")\nskills = sorted(p.name for p in (root / \"skills\").iterdir() if p.is_dir())\npm = (root / \"skills/generate2dsprite/scripts/painted_motion.py\").read_text(encoding=\"utf-8\")\nsf = (root / \"skills/generate2dsprite/scripts/solid_forms.py\").read_text(encoding=\"utf-8\")\nfm = (root / \"shared/forge_matte.py\").read_text(encoding=\"utf-8\")\n\ncells_pm = re.search(r\"^CELLS\\s*=\\s*\\([^)]+\\)\", pm, re.M).group(0)\ncells_sf = re.search(r\"^CELLS\\s*=\\s*\\([^)]+\\)\", sf, re.M).group(0)\nkey_max = re.search(r\"^KEY_MATERIAL_SHARE_MAX\\s*=\\s*[0-9.]+\", fm, re.M).group(0)\nsig_block = \"\\n\".join(pm.splitlines()[113:120])\nsig_names = re.findall(r'\"([a-z]+)\":\\s*\\(\\(', sig_block)\n\nprint(f\"Skills ({len(skills)}): {', '.join(skills)}\")\nprint(f\"painted_motion.py -> {cells_pm} | SIGNALS ({len(sig_names)}): {', '.join(sig_names)}\")\nprint(f\"solid_forms.py    -> {cells_sf} | imports scipy: {'from scipy' in sf}\")\nprint(f\"forge_matte.py    -> {key_max}\")",
+      "code_output": "Skills (5): codeart2d, generate2dmap, generate2dmedia, generate2dsprite, video2dsprite\npainted_motion.py -> CELLS = (8, 4) | SIGNALS (7): cyan, pink, red, blue, violet, yellow, lime\nsolid_forms.py    -> CELLS = (8, 7, 6, 5, 4) | imports scipy: True\nforge_matte.py    -> KEY_MATERIAL_SHARE_MAX = 0.005"
+    },
+    {
+      "id": "windows-sandbox-and-agent-benchmarks",
+      "heading": "四、Windows 11 沙盒零成本实测与三组代理横向数据",
+      "paragraphs": [
+        "作者全程于 Windows 11 开发与验证，我们也在本机 Windows 11 独立沙盒执行了零费用体检（不消耗任何 API 或生图额度）。结果显示：forge_doctor.py 回报 0 FAIL、3 WARN、8 MISSING，自动检测到已安装的 Antigravity CLI（1.5.24）并列为本地生图与编辑路由；hd2d_stage.py blender 不必手动设置环境变量便抓到 Blender 5.3.1 与 OPTIX；video2dsprite.py doctor 的 VP9 透明视频与 libx264 往返测试双双通过。",
+        "不过实测也抓到一个容易忽略的落差：forge_doctor.py 虽然把缺少 scipy 标记为 WARN，并注明核心模块会退回 numpy 运算，但当我们实际执行 solid_forms.py show 测试石灯笼 JSON 时，程序仍直接报错退出（missing Python module(s): scipy），因为形体法线的高斯平滑与距离变换直接依赖 scipy.ndimage。",
+        "至于真正跑生图时的耗时与稳定度，官方 docs/validation-2026-12-27.md 公布了同一个「机器人双手挥锤重击」题目在三种代理组合下的实测结果：Claude Opus 5.6 搭配 Codex CLI 绘图费时 64 分钟产出 17 帧（10 张图，多数时间用于细修）；单独使用 Codex CLI（GPT-6.3 Astra）仅 8 分钟就产出干净的 10 帧（4 张图）；而单独使用 Antigravity CLI（Nano Banana 3）花 23 分钟产出 8 帧（2 张图），随后图片配额便耗尽，需冷却约 41 小时。"
+      ],
+      "bullets": [
+        "官方引擎导出验证度要看清楚：Godot 4.5.1 已以无窗口模式加载 5 组素材（共 149 帧、20 段动作），确认帧数、时间与循环正确，但尚未在完整场景中人工检视。",
+        "Unity、Aseprite、Phaser、PixiJS 与 LDtk 目前仅达文件格式解析层级验证；Tiled 另完成重新渲染比对，但未于 GUI 打开。",
+        "HD-2D 战斗与横卷景深关卡输出的是单一 HTML 网页（约 14–21 MB），其动态光影与风场目前尚不能一键导出为 Godot 或 Unity 项目。"
+      ]
+    },
+    {
+      "id": "sandbox-adoption-and-licensing",
+      "heading": "五、为何一定要沙盒／项目级隔离安装？与授权边界提醒",
+      "paragraphs": [
+        "这套项目收录 5 个完整 Skill 与大量参考手册，总文件数超过 1,000 个，光单一 SKILL.md 便高达 10 至 20 KB。若直接执行全局安装塞进日常使用的技能目录，不只让每次无关的代码或文案对话都先背负沉重的系统说明额度，还可能在需要一般网页图片或视频时误触发游戏美术流程。",
+        "建议采取「两段式无侵入导入」：第一阶段先放进独立沙盒文件夹跑 forge_doctor.py 与阅读核心脚本，直接把信号色提示、头部量尺与绿幕去溢色阈值移植回你原本的工作流；第二阶段只有当某个游戏项目真的需要完整管线时，才使用 --dest 指定写入该项目自己的 .agents/skills 目录（Antigravity 官方全局指令为 python tools/install_skills.py --apply --host agents，项目级则改接 --dest）。",
+        "授权方面务必分开审核：仓库本身的代码与文档采用宽松的 MIT 协议，可自由修改与商用；但通过任何 AI 模型生成的图片与视频，并不包含在 MIT 协议范围内，必须遵守该模型供应商的使用条款，且若走 Google Gemini API 生图会带有 SynthID 水印。商业项目一律应使用原创角色与自有 IP，避免提示受版权保护的第三方角色。"
+      ],
+      "bullets": [
+        "不要把 .forge/ledger.jsonl 或数十 MB 测试图混进正式游戏主干，建议加入 .gitignore 或留在独立美术构建目录。",
+        "若团队以 Antigravity 为主力且没有额外 API 密钥，实作长动作建议改用「单张 Sprite Sheet 一次排 4 至 6 帧」，比连续调用单张生成更能避开配额冷却。",
+        "仅需单一工具（例如 solid_forms.py 产 32 面道具）时，可在独立虚拟环境安装 numpy、Pillow、scipy 当成离线小工具使用。"
+      ],
+      "callout_title": "开源授权红线：MIT 只保护脚本，不替 AI 产出背书",
+      "callout_body": "正式商转或接案前，请逐项留存该批素材的供应商条款截图与生成记录（.forge/ledger.jsonl），确认不包含未授权角色特征，并区分「程序框架 MIT」与「生成媒体归属条款」两件事。"
+    }
+  ],
+  "diagram_caption": "图 1：Agent Sprite Forge v1.1.0 四阶段数据流——从核准定妆图／体素积木出发，经统一媒体路由（API 或本地 CLI）生成信号色动作或正交三视图，再交由确定性 Python 管线完成还原、量尺对齐、法线投影与抗溢色抠图，最终交付引擎或单文件网页。",
+  "diagram_svg": "<svg viewBox=\"0 0 760 310\" role=\"img\" aria-label=\"Agent Sprite Forge v1.1.0 四阶段架构图：定妆图或体素积木经由 API 与本地 CLI 路由生成素材，再进入 Python 确定性品控管线进行信号色还原、体素法线投影与 0.5% 抗溢色抠图，最后导出 Godot、Aseprite 与 HTML 单文件\"><rect x=\"0\" y=\"0\" width=\"760\" height=\"310\" rx=\"8\" fill=\"#f6f4ef\" stroke=\"#dcd5c7\" stroke-width=\"1.5\"/><text x=\"24\" y=\"30\" font-size=\"15\" font-weight=\"700\" fill=\"#1c1917\">0x0funky/agent-sprite-forge v1.1.0：AI 绘制与确定性品控双轨架构</text><text x=\"24\" y=\"49\" font-size=\"11\" fill=\"#57534e\">5 大协作 Skill｜信号色纯图动作｜32 面体素法线道具｜KEY_MATERIAL_SHARE_MAX = 0.005｜MIT 协议</text><g font-family=\"sans-serif\"><rect x=\"24\" y=\"70\" width=\"160\" height=\"126\" rx=\"6\" fill=\"#ffffff\" stroke=\"#146c35\" stroke-width=\"1.5\"/><text x=\"35\" y=\"92\" font-size=\"11\" font-weight=\"700\" fill=\"#146c35\">01 设计基准输入</text><text x=\"35\" y=\"112\" font-size=\"12\" font-weight=\"700\" fill=\"#1c1917\">定妆图 / 体素积木</text><text x=\"35\" y=\"132\" font-size=\"10.5\" fill=\"#57534e\">Master Still 锁比例</text><text x=\"35\" y=\"150\" font-size=\"10.5\" fill=\"#57534e\">measure 圈出头部量尺</text><text x=\"35\" y=\"168\" font-size=\"10.5\" fill=\"#57534e\">15-30 块几何 Form</text><text x=\"35\" y=\"184\" font-size=\"10\" font-weight=\"700\" fill=\"#166534\">写入唯一真相源 JSON</text><line x1=\"184\" y1=\"133\" x2=\"198\" y2=\"133\" stroke=\"#146c35\" stroke-width=\"2\"/><polygon points=\"196,128 204,133 196,138\" fill=\"#146c35\"/><rect x=\"204\" y=\"70\" width=\"176\" height=\"126\" rx=\"6\" fill=\"#eef8f1\" stroke=\"#146c35\" stroke-width=\"2\"/><text x=\"215\" y=\"92\" font-size=\"11\" font-weight=\"700\" fill=\"#146c35\">02 统一媒体路由</text><text x=\"215\" y=\"112\" font-size=\"12\" font-weight=\"700\" fill=\"#1c1917\">route_media.py</text><text x=\"215\" y=\"132\" font-size=\"10.5\" fill=\"#57534e\">1. API：OpenAI / Gemini</text><text x=\"215\" y=\"150\" font-size=\"10.5\" fill=\"#57534e\">   xAI / BytePlus / fal.ai</text><text x=\"215\" y=\"168\" font-size=\"10.5\" fill=\"#57534e\">2. CLI：Codex / agy / xAI</text><text x=\"215\" y=\"184\" font-size=\"10\" font-weight=\"700\" fill=\"#166534\">3. 兜底：codeart2d</text><line x1=\"380\" y1=\"133\" x2=\"394\" y2=\"133\" stroke=\"#146c35\" stroke-width=\"2\"/><polygon points=\"392,128 400,133 392,138\" fill=\"#146c35\"/><rect x=\"400\" y=\"70\" width=\"184\" height=\"126\" rx=\"6\" fill=\"#ffffff\" stroke=\"#146c35\" stroke-width=\"1.5\"/><text x=\"411\" y=\"92\" font-size=\"11\" font-weight=\"700\" fill=\"#146c35\">03 Python 确定性品控</text><text x=\"411\" y=\"112\" font-size=\"12\" font-weight=\"700\" fill=\"#1c1917\">几何还原与抗溢色</text><text x=\"411\" y=\"132\" font-size=\"10.5\" fill=\"#57534e\">OKLab 退除 7 信号色</text><text x=\"411\" y=\"150\" font-size=\"10.5\" fill=\"#57534e\">体素投影与法线计算</text><text x=\"411\" y=\"168\" font-size=\"10.5\" fill=\"#57534e\">逆变换消灭缩放呼吸感</text><text x=\"411\" y=\"184\" font-size=\"10\" font-weight=\"700\" fill=\"#166534\">0.5% 自动停用内部去溢色</text><line x1=\"584\" y1=\"133\" x2=\"598\" y2=\"133\" stroke=\"#146c35\" stroke-width=\"2\"/><polygon points=\"596,128 604,133 596,138\" fill=\"#146c35\"/><rect x=\"604\" y=\"70\" width=\"132\" height=\"126\" rx=\"6\" fill=\"#fef3c7\" stroke=\"#b45309\" stroke-width=\"1.5\"/><text x=\"615\" y=\"92\" font-size=\"11\" font-weight=\"700\" fill=\"#92400e\">04 引擎与网页交付</text><text x=\"615\" y=\"112\" font-size=\"12\" font-weight=\"700\" fill=\"#1c1917\">资产打包输出</text><text x=\"615\" y=\"132\" font-size=\"10.5\" fill=\"#57534e\">Sprite Sheet PNG</text><text x=\"615\" y=\"150\" font-size=\"10.5\" fill=\"#57534e\">VP9 Alpha WebM</text><text x=\"615\" y=\"168\" font-size=\"10.5\" fill=\"#57534e\">Godot / Aseprite</text><text x=\"615\" y=\"184\" font-size=\"10\" font-weight=\"700\" fill=\"#92400e\">Normal Map ＋ HTML</text><rect x=\"24\" y=\"216\" width=\"712\" height=\"72\" rx=\"6\" fill=\"#fff7ed\" stroke=\"#c2410c\" stroke-width=\"1.2\"/><text x=\"38\" y=\"238\" font-size=\"11.5\" font-weight=\"700\" fill=\"#9a3412\">实战关键护栏（本地沙盒与官方实测验证）</text><text x=\"38\" y=\"258\" font-size=\"10.5\" fill=\"#431407\">• 1536×1024 画布锁定 CELLS = (8, 4)：4 点方块 81/110 达标，5 点方块仅 6/24、7 点为 0/2</text><text x=\"38\" y=\"275\" font-size=\"10.5\" fill=\"#431407\">• solid_forms.py 强制依赖 scipy（forge_doctor 仅标 WARN）；每笔调用写入 .forge/ledger.jsonl 记账</text></g></svg>",
+  "comparison_table": {
+    "caption": "表 1：Agent Sprite Forge v1.1.0 与其他 2D 游戏美术产线的核心取舍比较",
+    "headers": [
+      "比较维度",
+      "ASF 信号色纯图动作（v1.1.0）",
+      "ASF 图生视频管线（video2dsprite）",
+      "商业 SaaS 精灵图平台",
+      "人工手绘／Aseprite"
+    ],
+    "rows": [
+      [
+        "肢体与武器一致性",
+        "高（7 色暂染防混淆，头部量尺锁定比例）",
+        "中（快速挥击易残影，需重抽与修帧）",
+        "中（视平台锁角色模型能力而定）",
+        "极高（完全由美术掌控）"
+      ],
+      [
+        "外部依赖与成本",
+        "仅需生图路由（免视频额度、免 Blender）",
+        "需视频路由（xAI／BytePlus／fal.ai API 或本地 CLI）",
+        "月费订阅制或按点数计费",
+        "零 API 费，但人力工时最高"
+      ],
+      [
+        "多角度与动态光影",
+        "道具搭 solid_forms.py 可输出 32 面＋Normal Map",
+        "主要输出平面动态序列与透明 WebM",
+        "多数仅支持固定 4 或 8 方向平面图",
+        "需逐角度重绘或自建法线贴图"
+      ],
+      [
+        "可控性与授权风险",
+        "代码 MIT，本地可审计；生成物依供应商条款",
+        "代码 MIT；需遵守视频供应商条款",
+        "封闭黑盒管线，受平台条款与输出限制",
+        "完全自有著作权，无第三方争议"
+      ]
+    ]
+  },
+  "roadmap_table": {
+    "caption": "表 2：零污染导入 Agent Sprite Forge 的四阶段实测路线",
+    "headers": [
+      "阶段",
+      "建议动作",
+      "耗时估计",
+      "验收标准"
+    ],
+    "rows": [
+      [
+        "第 1 步：独立沙盒体检",
+        "浅层克隆至独立文件夹，执行 forge_doctor.py 与 route_media.py resolve",
+        "5 分钟",
+        "掌握 Python、scipy、FFmpeg、Blender 与可用 CLI／API 路由（零额度消耗）"
+      ],
+      [
+        "第 2 步：零安装借走心法",
+        "不装 Skill，直接把信号色提示、4×4/8×8 网格与头部量尺规则套回既有生图流程",
+        "15 分钟",
+        "既有角色的连续攻击帧比例不再跳动，红粉部位改用绿幕不再被咬边"
+      ],
+      [
+        "第 3 步：单项目隔离挂载",
+        "建立独立 venv 补齐 scipy，并用 install_skills.py --dest 装进单一游戏项目",
+        "10 分钟",
+        "全局对话不受 1,000+ 文件规则干扰，且 solid_forms.py show 顺利输出 8 视角预览"
+      ],
+      [
+        "第 4 步：引擎导入与检视",
+        "产出 clips.json、Normal Map 与 PNG 图集，放大逐帧人眼确认手部握持与脚底接地",
+        "30–60 分钟",
+        "Godot／Web 实机测试通过，无多手、武器缩水或脚滑现象"
+      ]
+    ]
+  },
+  "pitfalls": [
+    {
+      "title": "陷阱 1：看到 forge_doctor 把 scipy 标为 WARN 就以为不用装，结果 solid_forms.py 直接报错",
+      "symptom": "环境诊断显示 0 FAIL、scipy 仅标 WARN（退回 numpy 备用），但执行 solid_forms.py show 立刻返回错误码 1 并中断。",
+      "root_cause_and_fix": "核心几何工具 forge_core 确实有 numpy 备用，但 v1.1.0 新增的体素工具 solid_forms.py 需使用 scipy.ndimage 进行高斯法线平滑与距离填色。请在独立虚拟环境执行 pip install scipy（建议一并对齐 python3.10+ 明确路径，避开 WindowsApps 别名）。"
+    },
+    {
+      "title": "陷阱 2：直接装进全局技能目录，拖垮日常对话额度与工具触发准确率",
+      "symptom": "执行全局安装后，连处理一般网页文案、数据库排查或文档整理时，对话开头都先加载庞大的游戏美术规则。",
+      "root_cause_and_fix": "项目内含 5 个完整 Skill 与大量长篇参考手册，总数超过 1,000 个文件。请改用 --dest <游戏项目>/.agents/skills 做项目级隔离，或只在独立沙盒文件夹离线调用需要的单一 Python 脚本。"
+    },
+    {
+      "title": "陷阱 3：粉红／红色系角色套用默认洋红幕，猫耳、红瞳或红围巾被抠图吃掉",
+      "symptom": "角色边缘或内部亮紫色、桃红色与深红区块出现破洞，或色偏成灰绿色。",
+      "root_cause_and_fix": "默认洋红键色与紫红、粉红相近。对这类角色请改用纯绿幕生成；若只能处理既有洋红背景，务必确认 KEY_MATERIAL_SHARE_MAX = 0.005 自动保护是否启动，并显式加上 --protect-color 锁定角色关键色票。"
+    },
+    {
+      "title": "陷阱 4：单跑 Antigravity 连画多张图撞上配额冷却，且乱填 5×5 / 7×7 方块导致格点跑偏",
+      "symptom": "做到一半图片额度归零卡住超过一天，或 AI 返回的 Sprite Sheet 像素方块大小与预期不符、切格错位。",
+      "root_cause_and_fix": "官方同题实测显示单独使用 Antigravity（Nano Banana 3）画出 2 张图后便耗尽配额、冷却约 41 小时；且 1536×1024 画布下要求 5 点方块仅 6/24 成功、7 点则是 0/2。建议长动作改用单张大图排版多帧，并一律锁定 4 或 8 点方块（CELLS = (8, 4)）。"
+    }
+  ],
+  "quiz": [
+    {
+      "question": "在 Agent Sprite Forge v1.1.0 的 painted_motion.py 中，暂时帮左右手或四只脚染上高彩度「信号色」并建立 SHADED 表的真正目的是什么？",
+      "options": [
+        "为了让最终游戏画面呈现七彩霓虹特效",
+        "避免 AI 在连续动作中混淆或交换相似肢体，并确保阴影色偏也能用 OKLab 精准退回角色原色",
+        "为了压缩 PNG 文件体积以加速网页加载"
+      ],
+      "answer_index": 1,
+      "explanation": "信号色只在绘制与检查阶段暂时存在，专门防止多手、换边与四足错乱；完成后脚本会连同绘图模型常见的阴影色偏（如粉偏深红、黄偏棕）一并还原成角色原本配色。"
+    },
+    {
+      "question": "根据官方 1536×1024 画布实测记录，要求 AI 绘制像素动作图时应优先指定哪两种方块大小？",
+      "options": [
+        "5 点与 7 点方块，因为质数比较不容易被压缩",
+        "4 点与 8 点方块，因为能整除 1536×1024 画布且实测稳定度最高",
+        "随意填写，交给双线性插值自动放大即可"
+      ],
+      "answer_index": 1,
+      "explanation": "官方实测 4 点方块有 81/110（81 of 110）维持正确格点、8 点为 8/10；相对地 5 点仅 6/24、7 点为 0/2，因此 painted_motion.py 直接锁定 CELLS = (8, 4)。"
+    },
+    {
+      "question": "当角色本体有超过 0.5%（KEY_MATERIAL_SHARE_MAX = 0.005）的像素接近背景键色时，forge_matte.py 会如何处理？",
+      "options": [
+        "直接终止程序并删除原始视频",
+        "自动停用「内部全域去溢色」，改为只处理边缘去溢色以防咬伤角色原本配色",
+        "强制把角色所有相近颜色转成黑白灰阶"
+      ],
+      "answer_index": 1,
+      "explanation": "这个 0.5% 阈值是避免角色本身的紫红、粉红或绿色服装被误判为背景反光而遭到抹色；高风险角色仍建议优先改换不冲突的背景键色并加上 --protect-color。"
+    },
+    {
+      "question": "关于 Agent Sprite Forge v1.1.0 的 Blender 依赖性，下列叙述哪项正确？",
+      "options": [
+        "所有功能（包含单纯产出 2D 角色动作）都必须安装 Blender 才能启动",
+        "纯角色动作、painted_motion.py 与俯视活地图不需 Blender；仅 HD-2D 战斗与真实景深横卷需要 Blender 4.2+ 计算动态光影",
+        "Blender 只用来编辑角色音效文件"
+      ],
+      "answer_index": 1,
+      "explanation": "v1.1.0 的信号色纯图动作与体素道具都只需 Python（含 scipy）与生图路由；只有想制作带真实 3D 光影烘焙的 HD-2D 战斗与横卷关卡才需要 Blender 4.2+。"
+    },
+    {
+      "question": "若打算将 Agent Sprite Forge 导入商业游戏开发，关于授权边界哪个判断正确？",
+      "options": [
+        "因为仓库是 MIT 协议，所以用它生成的任何角色与图片都自动取得 MIT 商业授权保障",
+        "MIT 仅涵盖此仓库的代码与文档；AI 模型生成的图与视频仍须遵守各供应商条款，且不可用来提示他人版权角色",
+        "只要开启本地 CLI 模式就完全没有任何使用条款限制"
+      ],
+      "answer_index": 1,
+      "explanation": "官方 README 明确区分「工具代码为 MIT」与「生成媒体受各家模型条款约束」，且 Gemini API 产出的图片会带 SynthID 水印；商用应使用原创 IP 并留存供应商条款记录。"
+    }
+  ],
+  "faqs": [
+    {
+      "question": "没有独立显卡或没有付费 API 密钥，也能试跑 Agent Sprite Forge 吗？",
+      "answer": "可以。它本身不在本地跑生图扩散模型，而是通过已登录的 Codex CLI、Antigravity CLI（agy）或 xAI 本地 CLI 走订阅额度。若只是想检查环境或用现有素材跑抠图、对齐、像素检查，连额度都完全不会消耗。"
+    },
+    {
+      "question": "solid_forms.py 产出的 32 面道具与法线贴图可以直接放进 Godot 4 吗？",
+      "answer": "可以导出 PNG 图集、Normal Map 与 clips.json，官方也已用 Godot 4.5.1 无窗口加载验证 5 组动作共 149 帧。但法线贴图在 Godot／Unity 实际打光的效果官方尚未逐一开窗口验证，建议先拿一个道具进你的场景实测光向与 y 轴翻转。"
+    },
+    {
+      "question": "只有 Antigravity CLI 的话，最推荐怎么搭配使用？",
+      "answer": "官方实测单跑 Antigravity 容易在连续生多张图时撞上配额冷却（约 41 小时），且目前 Antigravity 路线仅支持生图与编辑、不支持视频。最适合的用法是搭配「单张 Sprite Sheet 排版 4–6 帧」一次省下额度，或把 ASF 当成参考架构，只取用它的头部量尺、信号色提示与 Python 抠图脚本。"
+    },
+    {
+      "question": "如果我的角色已经画好在洋红背景上，且身上有粉红猫耳或红瞳，该怎么救？",
+      "answer": "优先重新以纯绿幕生成会最干净。若无法重画，处理时请务必启用 --protect-color 指定需要保留的粉红与红色色票，并检查 KEY_MATERIAL_SHARE_MAX = 0.005 的报表确认脚本没有对角色内部启动全域去溢色。"
+    },
+    {
+      "question": "v1.1.0 已经能直接一键产出完整的 Godot 或 Unity 游戏项目吗？",
+      "answer": "还不行。角色精灵图、动作设定与俯视地图数据可导出给 Godot、Tiled 或 LDtk，但 v1.0 主打的「HD-2D 战斗与带真实光影的横向卷轴」最终输出是 14–21 MB 的单一 HTML 网页，动态光影与风场目前尚无法一键转成 Godot 或 Unity 场景。"
+    }
+  ],
+  "further_reading": [
+    {
+      "title": "0x0funky/agent-sprite-forge 官方 GitHub 仓库（MIT）",
+      "url": "https://github.com/0x0funky/agent-sprite-forge",
+      "note": "检视五大 Skill 源码、README 与共用 Python 模块"
+    },
+    {
+      "title": "Agent Sprite Forge v1.1.0 发布说明",
+      "url": "https://github.com/0x0funky/agent-sprite-forge/releases/tag/v1.1.0",
+      "note": "查看纯图信号色动作、32 面体素可破坏道具与八方向角色展示"
+    },
+    {
+      "title": "官方实测数据记录（validation-2026-12-27.md）",
+      "url": "https://github.com/0x0funky/agent-sprite-forge/blob/main/docs/validation-2026-12-27.md",
+      "note": "查阅 1536×1024 方块成功率与三套代理同题机器人完整数据"
+    },
+    {
+      "title": "返回 GitHub AI 实战专区总览（/learn/zh-cn/github/）",
+      "url": "https://ai-purplemaple.com/learn/zh-cn/github/",
+      "note": "浏览其他开源项目深度解析与 AI 代理工作台教学"
+    },
+    {
+      "title": "GitHub AI 工作台实战手册：寻宝体检、沙盒与 PR 协作",
+      "url": "https://ai-purplemaple.com/learn/zh-cn/github/ai-agent-playbook.html",
+      "note": "用标准化沙盒与只读审计流程安全评估任何陌生开源项目"
+    }
+  ],
+  "software_tool": {
+    "name": "0x0funky/agent-sprite-forge",
+    "description": "开源（MIT）2D 游戏美术与原型自动化 Skill 集合 v1.1.0：串联信号色纯图动作、体素 32 面法线道具、抗溢色抠图与 Godot／Aseprite／HTML 交付。",
+    "code_repository": "https://github.com/0x0funky/agent-sprite-forge",
+    "programming_language": "Python / JavaScript (Agent Skills)",
+    "license_url": "https://opensource.org/licenses/MIT",
+    "version": "1.1.0",
+    "install_command": "git clone --depth 1 https://github.com/0x0funky/agent-sprite-forge.git && python tools/install_skills.py --apply --dest .agents/skills",
+    "heading": "解析标的：0x0funky/agent-sprite-forge v1.1.0（MIT 协议）",
+    "cta_label": "前往 GitHub 审阅 Agent Sprite Forge 源码 ↗"
+  }
+}

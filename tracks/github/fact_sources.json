@@ -168,6 +168,62 @@
       "value": "DeFormer-M uses 176400 segment_samples (4.0 s at 44.1 kHz) and 12 De-Mix layers",
       "url": "https://raw.githubusercontent.com/facebookresearch/DeFormer/main/configs/model/deformer_m.yaml",
       "quote": "segment_samples: 176400"
+    },
+    {
+      "id": "asf-license-mit",
+      "doc": "playbooks/agent-sprite-forge/zh-TW.json",
+      "doc_quote": "MIT",
+      "value": "0x0funky/agent-sprite-forge repository code is licensed under MIT",
+      "url": "https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/main/LICENSE",
+      "quote": "mit license"
+    },
+    {
+      "id": "asf-antigravity-install",
+      "doc": "playbooks/agent-sprite-forge/zh-TW.json",
+      "doc_quote": "install_skills.py --apply --host agents",
+      "value": "Antigravity CLI skill installation uses tools/install_skills.py --apply --host agents",
+      "url": "https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/main/README.md",
+      "quote": "python tools/install_skills.py --apply --host agents"
+    },
+    {
+      "id": "asf-grid-squares-benchmark",
+      "doc": "playbooks/agent-sprite-forge/zh-TW.json",
+      "doc_quote": "81 of 110",
+      "value": "On 1536x1024 canvases, 4 px squares held on 81 of 110 sheets",
+      "url": "https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/main/docs/validation-2026-12-27.md",
+      "quote": "81 of 110"
+    },
+    {
+      "id": "asf-robot-three-agents",
+      "doc": "playbooks/agent-sprite-forge/zh-TW.json",
+      "doc_quote": "41 小時",
+      "value": "Antigravity alone hit its image quota for about 41 hours after 2 pictures",
+      "url": "https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/main/docs/validation-2026-12-27.md",
+      "quote": "for about 41 hours"
+    },
+    {
+      "id": "asf-godot-headless-check",
+      "doc": "playbooks/agent-sprite-forge/zh-TW.json",
+      "doc_quote": "Godot 4.5.1",
+      "value": "Five sets totaling 149 drawings in 20 clips loaded headlessly in Godot 4.5.1",
+      "url": "https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/main/docs/known-limitations.md",
+      "quote": "149 drawings in 20 clips, were loaded in godot 4.5.1 without a window"
+    },
+    {
+      "id": "asf-key-material-share",
+      "doc": "playbooks/agent-sprite-forge/zh-TW.json",
+      "doc_quote": "0.5%",
+      "value": "Auto interior despill shuts off above 0.5% key-colored subject pixels (KEY_MATERIAL_SHARE_MAX = 0.005)",
+      "url": "https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/main/skills/video2dsprite/references/matte.md",
+      "quote": "0.5% of the master's subject pixels"
+    },
+    {
+      "id": "asf-painted-motion-cells",
+      "doc": "playbooks/agent-sprite-forge/zh-TW.json",
+      "doc_quote": "CELLS = (8, 4)",
+      "value": "painted_motion.py locks square pixel grid cells to (8, 4) for 1536x1024 sheets",
+      "url": "https://raw.githubusercontent.com/0x0funky/agent-sprite-forge/main/skills/generate2dsprite/scripts/painted_motion.py",
+      "quote": "cells = (8, 4)"
     }
   ]
 }

@@ -1194,6 +1194,7 @@ LEARN_TO_PORTFOLIO_ARTICLE_LINKS: dict[str, list[dict[str, str]]] = {
     "github/ai-agent-playbook": [_ART_CLOUDRUN, _ART_BUILD_PUBLIC],
     "github/gemini-demolab": [_ART_BUILD_PUBLIC, _ART_CLOUDRUN],
     "github/meta-deformer": [_ART_BUILD_PUBLIC, _ART_CLOUDRUN],
+    "github/agent-sprite-forge": [_ART_BUILD_PUBLIC, _ART_CLOUDRUN],
 }
 
 
@@ -4704,6 +4705,7 @@ def render_guide_page(
         "ai-agent-playbook": "learn_eeat_env_github_workbench",
         "gemini-demolab": "learn_eeat_env_github_workbench",
         "meta-deformer": "learn_eeat_env_github_workbench",
+        "agent-sprite-forge": "learn_eeat_env_github_workbench",
     }.get(guide.slug, "learn_eeat_env_interview")
     guide_eeat_head = render_article_eeat_header(
         locale_code,

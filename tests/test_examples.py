@@ -387,11 +387,11 @@ class TestLearningExamples(unittest.TestCase):
                 self.assertTrue(ap.is_file(), f"Missing copied asset {asset_name}")
                 self.assertLess(ap.stat().st_size, 100_000, f"Asset {asset_name} exceeds 100 KB")
 
-            # 1) Exact 84 canonical HTML URLs in sitemap.xml (24 legacy + 15 guides + 12 GitHub track + 3 Book 1 covers + 30 Book 1 Ch.01-10)
+            # 1) Exact 87 canonical HTML URLs in sitemap.xml (24 legacy + 15 guides + 15 GitHub track + 3 Book 1 covers + 30 Book 1 Ch.01-10)
             sitemap = (root / "sitemap.xml").read_text(encoding="utf-8")
             locs = re.findall(r"<loc>(.*?)</loc>", sitemap)
-            self.assertEqual(len(locs), 84, f"Expected 84 URLs in sitemap.xml, got {len(locs)}")
-            self.assertEqual(len(set(locs)), 84)
+            self.assertEqual(len(locs), 87, f"Expected 87 URLs in sitemap.xml, got {len(locs)}")
+            self.assertEqual(len(set(locs)), 87)
 
             ch_ids = ("ch01", "ch02", "ch03", "ch04", "ch05", "ch06", "ch07")
             all_pages: tuple[str | None, ...] = (
@@ -400,6 +400,7 @@ class TestLearningExamples(unittest.TestCase):
                 "github/ai-agent-playbook.html",
                 "github/gemini-demolab.html",
                 "github/meta-deformer.html",
+                "github/agent-sprite-forge.html",
                 "guides/ai-coding-algorithm-traps.html",
                 "guides/llm-rag-agent-system-design-interview.html",
                 "guides/code-review-ai-debugging-interview.html",
@@ -710,12 +711,12 @@ class TestLearningExamples(unittest.TestCase):
             ):
                 self.assertIn(url_marker, llms_txt)
 
-            # 4) Verify .github/workflows/pages.yml IndexNow JSON payload matches sitemap.xml EXACTLY (84 HTML URLs)
+            # 4) Verify .github/workflows/pages.yml IndexNow JSON payload matches sitemap.xml EXACTLY (87 HTML URLs)
             wf_text = (REPO_ROOT / ".github" / "workflows" / "pages.yml").read_text(encoding="utf-8")
             m_json = re.search(r"-d\s*'(\{.*?\})'", wf_text, flags=re.DOTALL)
             self.assertIsNotNone(m_json, "IndexNow JSON payload missing in pages.yml")
             idx_payload = json.loads(m_json.group(1))
-            self.assertEqual(len(idx_payload["urlList"]), 84)
+            self.assertEqual(len(idx_payload["urlList"]), 87)
             self.assertEqual(set(idx_payload["urlList"]), set(locs))
 
 
@@ -1023,7 +1024,7 @@ class TestGuideModelsAndSafetyGates(unittest.TestCase):
         self.assertLessEqual(len(en_ex), 40)
         self.assertTrue(en_ex.endswith("word…"))
 
-        # Empty guides_dir builds cleanly with 69 pages (57 base + 12 GitHub track), zero broken Book 1 guide links, primary CTA preserved, stale guides purged
+        # Empty guides_dir builds cleanly with 72 pages (57 base + 15 GitHub track), zero broken Book 1 guide links, primary CTA preserved, stale guides purged
         with tempfile.TemporaryDirectory() as tmpdir:
             out = Path(tmpdir) / "_site"
             stale_file = out / "guides" / "stale-old-guide.html"
@@ -1035,7 +1036,7 @@ class TestGuideModelsAndSafetyGates(unittest.TestCase):
             build_site(out, guides_dir=empty_guides)
             self.assertFalse(stale_file.exists(), "Stale orphan guide HTML was not cleaned on rebuild")
             sm = (out / "sitemap.xml").read_text(encoding="utf-8")
-            self.assertEqual(sm.count("<loc>"), 69)
+            self.assertEqual(sm.count("<loc>"), 72)
             home_html = (out / "index.html").read_text(encoding="utf-8")
             self.assertNotIn('id="ai-guides"', home_html)
             self.assertIn('class="btn btn-primary"', home_html)
@@ -1441,8 +1442,9 @@ class TestGuideModelsAndSafetyGates(unittest.TestCase):
                 single_article_rels.append(f"{pfx}github/ai-agent-playbook.html")
                 single_article_rels.append(f"{pfx}github/gemini-demolab.html")
                 single_article_rels.append(f"{pfx}github/meta-deformer.html")
+                single_article_rels.append(f"{pfx}github/agent-sprite-forge.html")
 
-            self.assertEqual(len(single_article_rels), 75)
+            self.assertEqual(len(single_article_rels), 78)
             for rel in single_article_rels:
                 raw_html = (out_dir / rel).read_text(encoding="utf-8")
                 parser = _ArticleMetricsParser()
@@ -1516,6 +1518,7 @@ class TestGuideModelsAndSafetyGates(unittest.TestCase):
                     ("ai-agent-playbook.html", skill_url),
                     ("gemini-demolab.html", "https://github.com/google-gemini/demolab"),
                     ("meta-deformer.html", "https://github.com/facebookresearch/DeFormer"),
+                    ("agent-sprite-forge.html", "https://github.com/0x0funky/agent-sprite-forge"),
                 )
                 max_t = 60 if subdir == "en" else 36
                 max_d = 155 if subdir == "en" else 120
@@ -1546,7 +1549,7 @@ class TestGuideModelsAndSafetyGates(unittest.TestCase):
                     self.assertLessEqual(len(md.group(1).strip()), max_d, f"{subdir}/{page_lbl} desc too long")
 
             # 2) Strict zh-TW lexical purity on generated Hub and Playbooks
-            for rel in ("github/index.html", "github/ai-agent-playbook.html", "github/gemini-demolab.html", "github/meta-deformer.html"):
+            for rel in ("github/index.html", "github/ai-agent-playbook.html", "github/gemini-demolab.html", "github/meta-deformer.html", "github/agent-sprite-forge.html"):
                 raw_tw = (root / rel).read_text(encoding="utf-8")
                 no_sw = re.sub(r'<nav class="lang-switcher"[^>]*>.*?</nav>', "", raw_tw, flags=re.S)
                 for bad in ZH_TW_BANNED_MAINLAND_TERMS:
