@@ -254,6 +254,7 @@
       ],
       "key_topics": ["Local LLM", "LM Studio", "Ollama", "GGUF Quantization", "VRAM Estimation", "SHA-256 Checkpoint Cache"],
       "youtube_references": [
+        "紫楓出版社（白瀬アイリ） - 12GB顯卡跑Local LLM卻狂爆OOM？艾莉精算GGUF量化顯存＋SHA-256斷點快取（Ch.08） (https://www.youtube.com/watch?v=cOA17LCNdjo)",
         "NetworkChuck - Host Your Own Local AI with Ollama & LM Studio",
         "Matthew Berman - Local LLM Quantization & Hardware Guide"
       ]
